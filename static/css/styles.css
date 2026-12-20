@@ -1,0 +1,148 @@
+/* Cards */
+.card {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.stat-card {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card:hover {
+    border-color: #3f3f46;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+/* CodeMirror */
+.CodeMirror {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 13px !important;
+    background: #09090b !important;
+    border: none !important;
+    line-height: 1.6 !important;
+}
+
+.CodeMirror-gutters {
+    background: #09090b !important;
+    border-right: 1px solid #18181b !important;
+}
+
+.CodeMirror-linenumber {
+    color: #3f3f46 !important;
+}
+
+.CodeMirror-cursor {
+    border-left-color: #818cf8 !important;
+}
+
+.CodeMirror-selected {
+    background: #818cf820 !important;
+}
+
+/* Lesson body */
+.lesson-body strong {
+    color: #818cf8;
+    font-weight: 600;
+}
+
+.lesson-body code {
+    background: #27272a;
+    color: #c084fc;
+    padding: 0.15em 0.45em;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}
+
+/* KaTeX */
+.katex {
+    font-size: 1.05em !important;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-content {
+    animation: fadeIn 0.25s ease-out;
+}
+
+.stat-card {
+    animation: slideUp 0.4s ease-out both;
+}
+
+.stat-card:nth-child(2) { animation-delay: 0.05s; }
+.stat-card:nth-child(3) { animation-delay: 0.1s; }
+.stat-card:nth-child(4) { animation-delay: 0.15s; }
+
+/* Sidebar */
+.sidebar-arrow {
+    transition: transform 0.2s ease;
+}
+
+.sidebar-section.expanded .sidebar-arrow {
+    transform: rotate(90deg);
+}
+
+/* Quiz animations */
+.quiz-option {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.quiz-option:active {
+    transform: scale(0.98);
+}
+
+/* Selection */
+::selection {
+    background: #818cf840;
+    color: #fafafa;
+}
+
+/* Focus */
+*:focus-visible {
+    outline: 2px solid #818cf880;
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* Gradient text utility */
+.gradient-text {
+    background: linear-gradient(135deg, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}

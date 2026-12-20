@@ -1,0 +1,80 @@
+{
+  "id": "bayes-theorem",
+  "section": "probability-statistics",
+  "number": 4,
+  "title": "Bayes' Theorem",
+  "read_time_minutes": 14,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Idea",
+        "body": "Bayes' theorem lets you **update beliefs with evidence**. You start with a prior belief, observe data, and get an updated (posterior) belief.\n\nP(A|B) = P(B|A) · P(A) / P(B)\n\n- **P(A)** = Prior — your belief before seeing evidence\n- **P(B|A)** = Likelihood — how likely is the evidence if A is true?\n- **P(B)** = Evidence — total probability of seeing this evidence\n- **P(A|B)** = Posterior — your updated belief after seeing evidence"
+      },
+      {
+        "heading": "The Classic Example: Medical Testing",
+        "body": "A disease affects 1 in 1,000 people. A test is 99% accurate (catches 99% of sick people, and correctly clears 99% of healthy people).\n\nYou test positive. What's the probability you're sick?\n\nP(sick|+) = P(+|sick) × P(sick) / P(+)\n= 0.99 × 0.001 / (0.99 × 0.001 + 0.01 × 0.999)\n= 0.00099 / 0.01098\n≈ **9%**\n\nOnly 9%! The disease is so rare that most positives are false alarms. This is the **base rate fallacy** — ignoring how rare the condition is.",
+        "example": {
+          "title": "Spam Detection at Gmail",
+          "body": "Gmail's spam filter is a Bayesian classifier. It starts with a prior P(spam) based on global rates, then updates based on words in the email.\n\nSees 'free money' → strong update toward spam.\nSees 'meeting tomorrow' → update toward not-spam.\n\nEach word is a piece of evidence that shifts the posterior. After processing all words, if P(spam|words) > threshold → spam folder."
+        }
+      },
+      {
+        "heading": "Law of Total Probability",
+        "body": "The denominator P(B) is computed using the **Law of Total Probability**:\n\nP(B) = Σ P(B|Aᵢ) · P(Aᵢ)\n\nThis sums over all possible states. In the medical example:\nP(+) = P(+|sick)·P(sick) + P(+|healthy)·P(healthy)\n\nIt ensures the denominator accounts for ALL ways you could test positive."
+      },
+      {
+        "heading": "Bayesian Thinking in ML",
+        "body": "Bayes' theorem underpins much of ML:\n\n- **Naive Bayes classifiers** (Section 06) — compute P(class|features) using Bayes\n- **Bayesian optimization** — tuning hyperparameters by updating beliefs about what works\n- **Bayesian neural networks** — treating weights as distributions, not fixed values\n- **A/B testing** — Bayesian methods give \"probability that B is better than A\" directly"
+      }
+    ],
+    "key_formulas": [
+      {"name": "Bayes' Theorem", "latex": "P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}"},
+      {"name": "Total Probability", "latex": "P(B) = \\sum_i P(B|A_i) \\cdot P(A_i)"},
+      {"name": "Odds Form", "latex": "\\frac{P(A|B)}{P(\\bar{A}|B)} = \\frac{P(B|A)}{P(B|\\bar{A})} \\cdot \\frac{P(A)}{P(\\bar{A})}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "In Bayes' theorem, what is the 'prior'?",
+      "options": ["P(B|A) — the likelihood", "P(A) — your belief before seeing evidence", "P(A|B) — the posterior", "P(B) — the evidence"],
+      "correct": 1,
+      "explanation": "The prior P(A) is your belief about A before observing any evidence B."
+    },
+    {
+      "question": "A rare disease (1 in 10,000) has a 95% accurate test. You test positive. Is the probability you're sick closer to:",
+      "options": ["95%", "50%", "1%", "0.1%"],
+      "correct": 2,
+      "explanation": "With such a rare disease, most positives are false. P(sick|+) ≈ 0.95 × 0.0001 / (0.95 × 0.0001 + 0.05 × 0.9999) ≈ 0.19%, so about 1% order of magnitude."
+    },
+    {
+      "question": "What does the base rate fallacy involve?",
+      "options": ["Ignoring the accuracy of the test", "Ignoring how rare or common the condition is", "Using the wrong formula", "Confusing correlation with causation"],
+      "correct": 1,
+      "explanation": "The base rate fallacy occurs when people ignore P(A) — the prior probability — and focus only on the test's accuracy."
+    }
+  ],
+  "exercise": {
+    "title": "Bayesian Classifier",
+    "description": "Implement a simple Bayesian spam classifier. Given prior probabilities and word likelihoods, compute the posterior probability that a message is spam.",
+    "difficulty": "Medium",
+    "starter_code": "def spam_probability(prior_spam, word_probs, message_words):\n    \"\"\"Compute P(spam|words) using Bayes' theorem.\n    Args:\n        prior_spam: P(spam) - float\n        word_probs: dict mapping word -> (P(word|spam), P(word|not_spam))\n        message_words: list of words in the message\n    Returns: P(spam|words) as a float\n    \"\"\"\n    pass",
+    "test_cases": [
+      {
+        "call": "spam_probability(0.3, {'free': (0.8, 0.1), 'money': (0.7, 0.05)}, ['free', 'money'])",
+        "check": "abs(result - 0.9796) < 0.01",
+        "label": "'free money' → ~98% spam"
+      },
+      {
+        "call": "spam_probability(0.3, {'meeting': (0.05, 0.6), 'tomorrow': (0.1, 0.5)}, ['meeting', 'tomorrow'])",
+        "check": "result < 0.05",
+        "label": "'meeting tomorrow' → low spam probability"
+      },
+      {
+        "call": "spam_probability(0.5, {'hello': (0.5, 0.5)}, ['hello'])",
+        "check": "abs(result - 0.5) < 0.01",
+        "label": "Neutral word with equal prior → 50%"
+      }
+    ],
+    "solution": "def spam_probability(prior_spam, word_probs, message_words):\n    p_spam = prior_spam\n    p_not_spam = 1 - prior_spam\n    for word in message_words:\n        if word in word_probs:\n            p_w_spam, p_w_not = word_probs[word]\n            p_spam *= p_w_spam\n            p_not_spam *= p_w_not\n    total = p_spam + p_not_spam\n    return p_spam / total if total > 0 else 0.5"
+  }
+}

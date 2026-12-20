@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}{{ info.chapter.title }} — Epoch{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-[13px] text-dim mb-6">
+    <a href="/course" class="hover:text-cream transition-colors">Curriculum</a>
+    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span class="text-muted">{{ info.section.title }}</span>
+    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span class="text-cream">Chapter {{ '%02d'|format(info.chapter.number) }}</span>
+</div>
+
+<div class="mb-8">
+    <h1 class="text-2xl lg:text-3xl font-bold tracking-tight mb-2">{{ info.chapter.title }}</h1>
+    <p class="text-sm text-muted">
+        {{ info.section.title }}
+        {% if content %}&middot; {{ content.read_time_minutes }} min read{% endif %}
+    </p>
+</div>
+
+{% if not content %}
+<div class="card p-12 text-center">
+    <div class="w-12 h-12 rounded-2xl bg-surface2 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6 text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+    </div>
+    <p class="text-cream font-medium mb-1">Content coming soon</p>
+    <p class="text-sm text-dim">This chapter's lesson, quiz, and code exercise are being prepared.</p>
+</div>
+{% else %}
+
+<!-- Tabs -->
+<div class="flex gap-1 mb-8 bg-surface/80 backdrop-blur-sm rounded-xl p-1 border border-border-subtle">
+    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 bg-surface2 text-cream shadow-sm" data-tab="read">
+        Read
+    </button>
+    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="practice">
+        Practice
+    </button>
+    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="code">
+        Code
+    </button>
+</div>
+
+<!-- READ TAB -->
+<div id="tab-read" class="tab-content">
+    <div class="space-y-5">
+        {% for section in content.lesson.sections %}
+        <div class="card p-6 lg:p-8">
+            <h2 class="text-lg font-bold tracking-tight mb-4">{{ section.heading }}</h2>
+            <div class="text-[14px] leading-[1.8] text-cream/85 whitespace-pre-line lesson-body">{{ section.body }}</div>
+            {% if section.example %}
+            <div class="mt-6 rounded-xl bg-gradient-to-r from-accent/5 to-transparent border border-accent/15 p-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-5 h-5 rounded-md bg-accent/10 flex items-center justify-center">
+                        <svg class="w-3 h-3 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                    </div>
+                    <span class="text-[11px] font-semibold text-accent uppercase tracking-wider">Real-World Example</span>
+                </div>
+                <p class="text-[14px] font-semibold mb-1.5">{{ section.example.title }}</p>
+                <p class="text-[13px] text-cream/70 leading-relaxed">{{ section.example.body }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if content.lesson.key_formulas %}
+        <div class="card p-6 lg:p-8">
+            <h2 class="text-lg font-bold tracking-tight mb-4">Key Formulas</h2>
+            <div class="space-y-2">
+                {% for f in content.lesson.key_formulas %}
+                <div class="flex items-center gap-4 bg-surface2/50 rounded-xl px-5 py-3">
+                    <span class="text-[13px] text-muted w-36 flex-shrink-0 font-medium">{{ f.name }}</span>
+                    <span class="formula text-cream">$${{ f.latex }}$$</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Mark as Read -->
+        <div class="flex items-center justify-between card p-4">
+            {% if progress and progress.read_complete %}
+            <div class="flex items-center gap-2 text-success">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span class="text-[13px] font-medium">Marked as read</span>
+            </div>
+            {% else %}
+            <span class="text-[13px] text-muted">Done reading?</span>
+            <button id="btn-mark-read" class="bg-accent hover:bg-accent-hover text-white px-5 py-2 rounded-lg text-[13px] font-medium transition-all duration-200 shadow-sm">
+                Mark Complete
+            </button>
+            {% endif %}
+            <button class="text-[13px] text-accent hover:text-accent-hover transition-colors font-medium" onclick="switchTab('practice')">
+                Practice &rarr;
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PRACTICE TAB -->
+<div id="tab-practice" class="tab-content hidden">
+    <div class="card p-6 lg:p-8">
+        <div class="mb-6">
+            <h2 class="text-lg font-bold tracking-tight mb-1">Practice Quiz</h2>
+            <p class="text-[13px] text-muted">{{ content.quiz|length }} questions &middot; Best: {% if progress and progress.quiz_score is not none %}<span class="text-cream font-medium">{{ progress.quiz_score }}%</span>{% else %}&mdash;{% endif %}</p>
+        </div>
+
+        <div id="quiz-container" class="space-y-8">
+            {% for q in content.quiz %}
+            {% set q_idx = loop.index0 %}
+            <div class="quiz-question" data-index="{{ q_idx }}">
+                <p class="text-[14px] font-medium mb-4 leading-relaxed">{{ loop.index }}. {{ q.question }}</p>
+                <div class="space-y-2">
+                    {% for opt in q.options %}
+                    <button class="quiz-option w-full text-left px-4 py-3 rounded-xl border border-border-subtle text-[13px] hover:border-accent/40 hover:bg-accent-glow transition-all duration-200 group/opt" data-question="{{ q_idx }}" data-option="{{ loop.index0 }}">
+                        <span class="inline-flex w-6 h-6 rounded-lg bg-surface2 group-hover/opt:bg-accent/15 items-center justify-center text-[11px] mr-2.5 font-mono font-medium text-dim group-hover/opt:text-accent transition-colors">{{ ['A','B','C','D'][loop.index0] }}</span>
+                        {{ opt }}
+                    </button>
+                    {% endfor %}
+                </div>
+                <div class="quiz-feedback hidden mt-3 text-[13px] rounded-xl p-4"></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="quiz-result" class="hidden mt-8 p-6 rounded-2xl text-center">
+            <p class="text-3xl font-bold" id="quiz-score-display"></p>
+            <p class="text-[13px] text-muted mt-1" id="quiz-score-detail"></p>
+            <div class="flex gap-3 justify-center mt-5">
+                <button id="btn-retry-quiz" class="px-5 py-2 rounded-xl border border-border-subtle text-[13px] hover:bg-surface2 transition-all duration-200 font-medium">Retry</button>
+                <button class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-[13px] font-medium transition-all duration-200" onclick="switchTab('code')">Code &rarr;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CODE TAB -->
+<div id="tab-code" class="tab-content hidden">
+    <div class="card p-6 mb-4">
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-bold tracking-tight">{{ content.exercise.title }}</h2>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-surface2 text-dim font-medium">{{ content.exercise.difficulty }}</span>
+        </div>
+        <p class="text-[13px] text-cream/75 leading-relaxed">{{ content.exercise.description }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Editor -->
+        <div class="rounded-xl border border-border-subtle overflow-hidden bg-surface">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-border-subtle bg-surface2/50">
+                <span class="text-[11px] text-dim font-mono">solution.py</span>
+                <div class="flex gap-2">
+                    <button id="btn-run" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] bg-success-bg text-success hover:bg-success/20 transition-colors font-medium">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Run
+                    </button>
+                    <button id="btn-submit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] bg-accent-glow text-accent hover:bg-accent/20 transition-colors font-medium">Submit</button>
+                </div>
+            </div>
+            <div id="code-editor" class="text-sm"></div>
+        </div>
+
+        <!-- Output -->
+        <div class="rounded-xl border border-border-subtle overflow-hidden bg-surface">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-border-subtle bg-surface2/50">
+                <span class="text-[11px] text-dim font-mono">output</span>
+                <button id="btn-clear-output" class="text-[11px] text-dim hover:text-muted transition-colors">Clear</button>
+            </div>
+            <div id="code-output" class="p-4 font-mono text-[12px] min-h-[300px] max-h-[500px] overflow-y-auto bg-[#09090b]">
+                <span class="text-dim">Run your code to see output here...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Results -->
+    <div id="test-results" class="hidden mt-3 card p-4">
+        <h3 class="text-[13px] font-semibold mb-3">Test Results</h3>
+        <div id="test-results-list" class="space-y-2"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-4 flex items-center gap-3">
+        {% if progress and progress.code_passed %}
+        <span class="text-[13px] text-success flex items-center gap-1.5 font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            All tests passed
+        </span>
+        {% endif %}
+        <button id="btn-solution" class="text-[13px] text-dim hover:text-accent transition-colors">Show Solution</button>
+        {% if next_chapter %}
+        <a href="/chapter/{{ next_chapter[0] }}" class="ml-auto inline-flex items-center gap-1.5 text-[13px] text-accent hover:text-accent-hover transition-colors font-medium">
+            Next Chapter
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% endif %}
+
+<script>
+    const CHAPTER_ID = "{{ info.chapter.id }}";
+    const SECTION_ID = "{{ info.section.id }}";
+    const STARTER_CODE = {{ (content.exercise.starter_code if content and content.exercise else '')|tojson }};
+    const QUIZ_DATA = {{ (content.quiz if content else [])|tojson }};
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/editor.js"></script>
+<script src="/static/js/quiz.js"></script>
+{% endblock %}

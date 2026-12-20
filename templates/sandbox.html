@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Sandbox — Epoch{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold tracking-tight mb-1">Sandbox</h1>
+    <p class="text-muted text-sm">Experiment freely &mdash; write and run Python code with no constraints.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <div class="rounded-xl border border-border-subtle overflow-hidden bg-surface">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-border-subtle bg-surface2/50">
+            <div class="flex items-center gap-2">
+                <div class="flex gap-1">
+                    <div class="w-2.5 h-2.5 rounded-full bg-danger/60"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-warning/60"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-success/60"></div>
+                </div>
+                <span class="text-[11px] text-dim font-mono ml-1">sandbox.py</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] text-dim hidden sm:inline">Ctrl+Enter to run</span>
+                <button id="btn-run-sandbox" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] bg-success-bg text-success hover:bg-success/20 transition-colors font-medium">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Run
+                </button>
+            </div>
+        </div>
+        <div id="sandbox-editor" class="text-sm"></div>
+    </div>
+    <div class="rounded-xl border border-border-subtle overflow-hidden bg-surface">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-border-subtle bg-surface2/50">
+            <span class="text-[11px] text-dim font-mono">output</span>
+            <button id="btn-clear-sandbox" class="text-[11px] text-dim hover:text-muted transition-colors">Clear</button>
+        </div>
+        <div id="sandbox-output" class="p-4 font-mono text-[12px] min-h-[400px] max-h-[600px] overflow-y-auto bg-[#09090b]">
+            <span class="text-dim">Run your code to see output here...</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const editor = CodeMirror(document.getElementById('sandbox-editor'), {
+        value: '# Experiment freely\nimport math\n\n# Try anything:\nfor i in range(5):\n    print(f"2^{i} = {2**i}")\n',
+        mode: 'python',
+        theme: 'material-darker',
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: true,
+        extraKeys: {
+            'Tab': (cm) => cm.replaceSelection('    '),
+            'Ctrl-Enter': () => runSandbox(),
+            'Cmd-Enter': () => runSandbox()
+        }
+    });
+    editor.setSize(null, 450);
+
+    const output = document.getElementById('sandbox-output');
+
+    async function runSandbox() {
+        output.innerHTML = '<span class="text-warning">Running...</span>';
+        try {
+            const resp = await fetch('/api/run', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({code: editor.getValue()})
+            });
+            const data = await resp.json();
+            let html = '';
+            if (data.stdout) html += `<pre class="text-success whitespace-pre-wrap">${escapeHtml(data.stdout)}</pre>`;
+            if (data.stderr) html += `<pre class="text-danger whitespace-pre-wrap">${escapeHtml(data.stderr)}</pre>`;
+            if (!data.stdout && !data.stderr) html = '<span class="text-dim">No output</span>';
+            html += `<div class="text-dim mt-3 text-[10px]">Completed in ${data.time}s</div>`;
+            output.innerHTML = html;
+        } catch (e) {
+            output.innerHTML = `<pre class="text-danger">${e.message}</pre>`;
+        }
+    }
+
+    function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    document.getElementById('btn-run-sandbox').addEventListener('click', runSandbox);
+    document.getElementById('btn-clear-sandbox').addEventListener('click', () => {
+        output.innerHTML = '<span class="text-dim">Run your code to see output here...</span>';
+    });
+});
+</script>
+{% endblock %}

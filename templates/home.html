@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Epoch — Your ML Journey{% endblock %}
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-3xl font-bold tracking-tight mb-1">Welcome back</h1>
+    <p class="text-muted text-sm">Here's where you left off in your machine learning journey.</p>
+</div>
+
+<!-- Continue Learning Card -->
+{% if current_chapter %}
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent/10 via-purple-bg to-surface border border-accent/20 p-6 lg:p-8 mb-10 group">
+    <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-accent/5 to-transparent rounded-full blur-3xl"></div>
+    <div class="relative flex items-center justify-between flex-wrap gap-6">
+        <div>
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center">
+                    <div class="w-2 h-2 rounded-full bg-accent animate-pulse"></div>
+                </div>
+                <span class="text-xs font-semibold text-accent uppercase tracking-wider">Continue learning</span>
+            </div>
+            <h2 class="text-xl lg:text-2xl font-bold tracking-tight">{{ current_chapter.chapter.title }}</h2>
+            <p class="text-sm text-muted mt-1.5">{{ current_chapter.section.title }} &middot; Section {{ '%02d'|format(current_chapter.section.number) }}</p>
+        </div>
+        <a href="/chapter/{{ current_chapter.chapter.id }}" class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white px-6 py-3 rounded-xl font-medium text-sm transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/30 hover:-translate-y-0.5">
+            Resume
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+    <div class="stat-card group">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-success-bg flex items-center justify-center">
+                <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-dim uppercase tracking-wider">Completed</span>
+        </div>
+        <p class="text-3xl font-bold tracking-tight text-cream">{{ stats.completed }}</p>
+        <p class="text-[11px] text-dim mt-0.5">chapters finished</p>
+    </div>
+    <div class="stat-card group">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-warning-bg flex items-center justify-center">
+                <svg class="w-4 h-4 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-dim uppercase tracking-wider">Streak</span>
+        </div>
+        <p class="text-3xl font-bold tracking-tight text-cream">{{ stats.streak }}</p>
+        <p class="text-[11px] text-dim mt-0.5">day{{ 's' if stats.streak != 1 }}</p>
+    </div>
+    <div class="stat-card group">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-purple-bg flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-dim uppercase tracking-wider">Quiz Avg</span>
+        </div>
+        <p class="text-3xl font-bold tracking-tight text-cream">{{ stats.avg_quiz }}<span class="text-lg text-muted">%</span></p>
+        <p class="text-[11px] text-dim mt-0.5">average score</p>
+    </div>
+    <div class="stat-card group">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-accent-glow flex items-center justify-center">
+                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-dim uppercase tracking-wider">Time</span>
+        </div>
+        <p class="text-3xl font-bold tracking-tight text-cream">{{ stats.total_time_hours }}<span class="text-lg text-muted">h</span></p>
+        <p class="text-[11px] text-dim mt-0.5">total invested</p>
+    </div>
+</div>
+
+<!-- Two columns: Progress + Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- Section Progress -->
+    <div class="lg:col-span-3 card">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-sm font-semibold">Section Progress</h3>
+            <span class="text-[11px] text-dim">25 sections</span>
+        </div>
+        <div class="space-y-2.5" id="section-progress">
+            {% for phase in curriculum.phases %}
+            {% for section in phase.sections %}
+            {% set total = section.chapters|length %}
+            {% set completed = [] %}
+            {% for ch in section.chapters %}
+                {% if progress_map.get(ch.id, {}).get('status') == 'completed' %}
+                    {% if completed.append(1) %}{% endif %}
+                {% endif %}
+            {% endfor %}
+            {% set done = completed|length %}
+            {% set pct = (done / total * 100)|round if total > 0 else 0 %}
+            <a href="/course" class="flex items-center gap-3 group/row hover:bg-surface2/30 rounded-lg px-2 py-1.5 -mx-2 transition-colors">
+                <span class="text-[11px] text-dim w-5 font-mono">{{ '%02d'|format(section.number) }}</span>
+                <span class="text-[13px] flex-shrink-0 w-44 truncate group-hover/row:text-cream transition-colors">{{ section.title }}</span>
+                <div class="flex-1 bg-surface2 rounded-full h-1.5 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-accent to-purple rounded-full transition-all duration-700" style="width: {{ pct }}%"></div>
+                </div>
+                <span class="text-[11px] text-dim w-12 text-right font-mono">{{ done }}/{{ total }}</span>
+            </a>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="lg:col-span-2 card">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-sm font-semibold">Activity</h3>
+            <span class="text-[11px] text-dim">Last 90 days</span>
+        </div>
+        <div id="activity-heatmap" class="grid grid-cols-[repeat(13,1fr)] gap-[3px]">
+        </div>
+        <div class="flex items-center justify-end gap-1.5 mt-3 text-[10px] text-dim">
+            <span>Less</span>
+            <div class="w-2.5 h-2.5 rounded-[3px] bg-surface2"></div>
+            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/25"></div>
+            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/55"></div>
+            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent"></div>
+            <span>More</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+<script>
+    const activityData = {{ activity|tojson }};
+    if (typeof renderHeatmap === 'function') renderHeatmap(activityData);
+</script>
+{% endblock %}

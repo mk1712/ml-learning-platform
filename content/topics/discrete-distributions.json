@@ -1,0 +1,85 @@
+{
+  "id": "discrete-distributions",
+  "section": "probability-statistics",
+  "number": 5,
+  "title": "Discrete Distributions",
+  "read_time_minutes": 14,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Why Named Distributions?",
+        "body": "Many real-world processes share the same probability patterns. Rather than deriving each from scratch, we name them and reuse their properties.\n\nThe four essential discrete distributions:\n1. **Bernoulli** — a single yes/no trial\n2. **Binomial** — number of successes in n trials\n3. **Poisson** — count of rare events in a fixed window\n4. **Geometric** — number of trials until first success"
+      },
+      {
+        "heading": "Bernoulli Distribution",
+        "body": "The simplest distribution: one trial, two outcomes.\n\nX ~ Bernoulli(p)\n- P(X=1) = p (success)\n- P(X=0) = 1-p (failure)\n- E[X] = p\n- Var(X) = p(1-p)\n\n**Example**: One coin flip with P(heads) = 0.6 → Bernoulli(0.6)"
+      },
+      {
+        "heading": "Binomial Distribution",
+        "body": "Count successes in n independent Bernoulli trials.\n\nX ~ Binomial(n, p)\nP(X=k) = C(n,k) · pᵏ · (1-p)ⁿ⁻ᵏ\n\nwhere C(n,k) = n! / (k!(n-k)!)\n\n- E[X] = np\n- Var(X) = np(1-p)\n\n**Example**: 100 website visitors, each has a 5% chance of buying. How many sales? X ~ Binomial(100, 0.05). Expected: 5 sales.",
+        "example": {
+          "title": "Quality Control at Tesla",
+          "body": "If a factory produces 10,000 battery cells per day with a 0.1% defect rate, the number of defective cells follows Binomial(10000, 0.001). Expected: 10 defects/day. Quality engineers use this to set inspection thresholds and decide when a production line needs attention."
+        }
+      },
+      {
+        "heading": "Poisson Distribution",
+        "body": "Counts events in a fixed interval when events are rare and independent.\n\nX ~ Poisson(λ)\nP(X=k) = e⁻λ · λᵏ / k!\n\n- λ = average rate (events per interval)\n- E[X] = λ\n- Var(X) = λ\n\n**Key**: Mean = Variance. If your data's mean ≈ variance, Poisson might fit.\n\n**Examples**:\n- Emails per hour (λ = 12)\n- Server crashes per month (λ = 0.5)\n- Typos per page (λ = 2)"
+      },
+      {
+        "heading": "Geometric Distribution",
+        "body": "Number of trials until the first success.\n\nX ~ Geometric(p)\nP(X=k) = (1-p)ᵏ⁻¹ · p\n\n- E[X] = 1/p\n- Var(X) = (1-p)/p²\n\n**Memoryless property**: Past failures don't change future probability. The 100th coin flip has the same P(heads) as the first.\n\n**Example**: If 2% of cold calls result in a sale, expected calls until first sale = 1/0.02 = 50."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Binomial PMF", "latex": "P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}"},
+      {"name": "Poisson PMF", "latex": "P(X=k) = \\frac{e^{-\\lambda} \\lambda^k}{k!}"},
+      {"name": "Geometric PMF", "latex": "P(X=k) = (1-p)^{k-1} p"},
+      {"name": "Binomial Mean", "latex": "E[X] = np"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "10 coin flips with P(heads)=0.4. What distribution models the number of heads?",
+      "options": ["Poisson(4)", "Bernoulli(0.4)", "Binomial(10, 0.4)", "Geometric(0.4)"],
+      "correct": 2,
+      "explanation": "Counting successes in n independent trials = Binomial(n, p)."
+    },
+    {
+      "question": "A call center gets an average of 8 calls per hour. Which distribution models the number of calls?",
+      "options": ["Binomial(8, 0.5)", "Poisson(8)", "Geometric(8)", "Bernoulli(8)"],
+      "correct": 1,
+      "explanation": "Counting rare independent events in a fixed interval → Poisson(λ=8)."
+    },
+    {
+      "question": "What is the expected number of coin flips (P(heads)=0.25) until the first heads?",
+      "options": ["0.25", "2", "4", "25"],
+      "correct": 2,
+      "explanation": "Geometric distribution: E[X] = 1/p = 1/0.25 = 4 flips."
+    }
+  ],
+  "exercise": {
+    "title": "Poisson Probability Calculator",
+    "description": "Implement the Poisson PMF from scratch (no scipy). Given λ and k, return P(X=k). Also implement a function that returns the probability of seeing at most k events.",
+    "difficulty": "Easy",
+    "starter_code": "import math\n\ndef poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass",
+    "test_cases": [
+      {
+        "call": "poisson_pmf(3, 3)",
+        "check": "abs(result - 0.2240) < 0.001",
+        "label": "Poisson(3): P(X=3) ≈ 0.224"
+      },
+      {
+        "call": "poisson_pmf(5, 0)",
+        "check": "abs(result - 0.00674) < 0.001",
+        "label": "Poisson(5): P(X=0) ≈ 0.0067"
+      },
+      {
+        "call": "poisson_cdf(2, 2)",
+        "check": "abs(result - 0.6767) < 0.01",
+        "label": "Poisson(2): P(X≤2) ≈ 0.677"
+      }
+    ],
+    "solution": "import math\n\ndef poisson_pmf(lam, k):\n    return math.exp(-lam) * (lam ** k) / math.factorial(k)\n\ndef poisson_cdf(lam, k):\n    return sum(poisson_pmf(lam, i) for i in range(k + 1))"
+  }
+}

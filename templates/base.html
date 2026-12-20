@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Epoch{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bg: '#09090b',
+                        surface: '#18181b',
+                        surface2: '#27272a',
+                        surface3: '#303033',
+                        border: '#3f3f46',
+                        'border-subtle': '#27272a',
+                        cream: '#fafafa',
+                        muted: '#a1a1aa',
+                        dim: '#71717a',
+                        accent: '#818cf8',
+                        'accent-hover': '#6366f1',
+                        'accent-glow': '#818cf820',
+                        success: '#34d399',
+                        'success-bg': '#34d39915',
+                        warning: '#fbbf24',
+                        'warning-bg': '#fbbf2415',
+                        danger: '#fb7185',
+                        'danger-bg': '#fb718515',
+                        purple: '#c084fc',
+                        'purple-bg': '#c084fc15',
+                        teal: '#2dd4bf',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-bg text-cream min-h-screen font-sans antialiased">
+    <!-- Top Bar -->
+    <header class="fixed top-0 left-0 right-0 h-14 bg-bg/80 backdrop-blur-xl border-b border-border-subtle z-50 flex items-center px-4 lg:px-6">
+        <button id="menu-toggle" class="lg:hidden mr-3 p-1.5 rounded-lg hover:bg-surface2 transition-colors text-muted hover:text-cream">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <a href="/" class="flex items-center gap-2.5 group">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-accent to-purple flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="text-[15px] font-semibold tracking-tight text-cream">Epoch</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 ml-8">
+            <a href="/" class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-200 {% if request.path == '/' %}text-cream bg-surface2{% else %}text-muted hover:text-cream hover:bg-surface2/50{% endif %}">Overview</a>
+            <a href="/course" class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-200 {% if request.path == '/course' %}text-cream bg-surface2{% else %}text-muted hover:text-cream hover:bg-surface2/50{% endif %}">Curriculum</a>
+            <a href="/sandbox" class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-200 {% if request.path == '/sandbox' %}text-cream bg-surface2{% else %}text-muted hover:text-cream hover:bg-surface2/50{% endif %}">Sandbox</a>
+        </nav>
+        <div class="ml-auto flex items-center gap-3">
+            <div class="hidden sm:flex items-center gap-1.5 text-xs text-muted bg-surface2/50 rounded-full px-3 py-1">
+                <div class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></div>
+                <span>Learning</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex pt-14">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-surface/50 backdrop-blur-sm border-r border-border-subtle flex-shrink-0 h-[calc(100vh-3.5rem)] overflow-y-auto fixed left-0 top-14 z-30 transition-all duration-300 lg:translate-x-0 -translate-x-full">
+            <div class="p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-dim mb-3 px-2">Curriculum</p>
+                {% for phase in curriculum.phases %}
+                <div class="mb-4">
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-accent/70 px-2 mb-1.5">{{ phase.name }}</p>
+                    {% for section in phase.sections %}
+                    <div class="mb-0.5">
+                        <button class="sidebar-section w-full flex items-center gap-2 px-2 py-[7px] rounded-lg text-[12px] text-muted hover:text-cream hover:bg-surface2/70 transition-all duration-200 text-left group" data-section="{{ section.id }}">
+                            <svg class="sidebar-arrow w-3 h-3 text-dim transition-transform duration-200 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            <span class="truncate leading-tight">{{ section.title }}</span>
+                        </button>
+                        <div class="sidebar-chapters hidden ml-5 border-l border-border-subtle pl-2 mt-0.5 mb-1">
+                            {% for ch in section.chapters %}
+                            <a href="/chapter/{{ ch.id }}" class="block px-2 py-[5px] text-[11px] text-dim hover:text-accent rounded transition-colors truncate {% if request.path == '/chapter/' + ch.id %}text-accent font-medium{% endif %}">
+                                {{ ch.title }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- Overlay -->
+        <div id="sidebar-overlay" class="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-20 hidden transition-opacity"></div>
+
+        <!-- Main content -->
+        <main class="flex-1 lg:ml-64 min-h-[calc(100vh-3.5rem)]">
+            <div class="max-w-5xl mx-auto px-5 lg:px-8 py-8">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+            document.querySelectorAll('.lesson-body').forEach(el => {
+                let html = el.innerHTML;
+                html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+                el.innerHTML = html;
+            });
+        });
+    </script>
+</body>
+</html>

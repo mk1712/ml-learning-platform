@@ -1,0 +1,96 @@
+{
+  "id": "probability-fundamentals",
+  "section": "probability-statistics",
+  "number": 1,
+  "title": "Probability Fundamentals",
+  "read_time_minutes": 12,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "What is Probability?",
+        "body": "Probability measures **how likely something is**, on a scale from 0 (impossible) to 1 (certain).\n\nThere are three ways to think about it:\n\n- **Classical**: Count favorable outcomes divided by total outcomes. Rolling a 4 on a fair die = 1/6.\n- **Frequentist**: Run the experiment many times and count. Flip a coin 10,000 times → heads appears ~50%.\n- **Bayesian**: Your degree of belief, updated with evidence. \"I'm 70% sure it'll rain\" → see dark clouds → now 90%.\n\nAll three agree on the math — they differ on what probability *means*."
+      },
+      {
+        "heading": "Sample Space & Events",
+        "body": "The **sample space** (Ω) is the set of all possible outcomes of an experiment.\n\n- Rolling a die: Ω = {1, 2, 3, 4, 5, 6}\n- Flipping two coins: Ω = {HH, HT, TH, TT}\n\nAn **event** is a subset of the sample space — the outcomes you care about.\n\n- Rolling even: A = {2, 4, 6} → P(A) = 3/6 = 0.5\n- Both coins heads: B = {HH} → P(B) = 1/4 = 0.25"
+      },
+      {
+        "heading": "The Three Rules",
+        "body": "**1. Complement Rule** — the probability something does NOT happen:\n\nP(not A) = 1 − P(A)\n\nIf there's a 30% chance of rain, there's a 70% chance of no rain.\n\n**2. Addition Rule** — the probability of A OR B:\n\nP(A ∪ B) = P(A) + P(B) − P(A ∩ B)\n\nYou subtract the overlap so you don't double-count. If A and B can't happen together (mutually exclusive), P(A ∩ B) = 0.\n\n**3. Multiplication Rule** — the probability of A AND B:\n\nP(A ∩ B) = P(A) × P(B|A)\n\nP(B|A) means \"probability of B given that A already happened.\" If A and B are **independent** (one doesn't affect the other), this simplifies to P(A) × P(B).",
+        "example": {
+          "title": "A/B Testing at Netflix",
+          "body": "Netflix shows Design A to 50% of users and Design B to the other 50%.\n\n- Design A: 1,200 clicks out of 10,000 → P(click|A) = 0.12\n- Design B: 1,350 clicks out of 10,000 → P(click|B) = 0.135\n\nIs B actually better, or did it just get lucky? This is the core question — separating **signal from noise**. We'll formalize this with hypothesis testing later."
+        }
+      },
+      {
+        "heading": "Conditional Probability",
+        "body": "**Conditional probability** answers: how does knowing one thing change what I expect about another?\n\nP(A|B) = P(A ∩ B) / P(B)\n\n**Example**: 60% of emails are spam. 80% of spam contains the word \"free\". 10% of non-spam contains \"free\".\n\nAn email contains \"free\" — what's the probability it's spam?\n\nP(spam|free) = P(free|spam) × P(spam) / P(free)\n= 0.80 × 0.60 / (0.80 × 0.60 + 0.10 × 0.40)\n= 0.48 / 0.52 ≈ 0.923\n\nSo a 92.3% chance — this is exactly how spam filters work."
+      },
+      {
+        "heading": "Independence",
+        "body": "Two events are **independent** if knowing one tells you nothing about the other:\n\nP(A|B) = P(A)\n\nEquivalently: P(A ∩ B) = P(A) × P(B)\n\n**Independent**: Flipping a coin and rolling a die — the coin doesn't care what the die shows.\n\n**Not independent**: Drawing cards without replacement — drawing an ace first changes the probability of drawing another ace.\n\nIn ML, independence assumptions are powerful simplifications. Naive Bayes (Section 06) assumes all features are independent given the class — a wrong assumption that works surprisingly well in practice."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Complement", "latex": "P(\\bar{A}) = 1 - P(A)"},
+      {"name": "Addition", "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)"},
+      {"name": "Multiplication", "latex": "P(A \\cap B) = P(A) \\cdot P(B|A)"},
+      {"name": "Conditional", "latex": "P(A|B) = \\frac{P(A \\cap B)}{P(B)}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "A fair die is rolled. What is P(even OR greater than 4)?",
+      "options": ["1/2", "2/3", "5/6", "1/3"],
+      "correct": 1,
+      "explanation": "Even = {2,4,6}, Greater than 4 = {5,6}. Union = {2,4,5,6}. P = 4/6 = 2/3. We subtract the overlap {6} to avoid double-counting."
+    },
+    {
+      "question": "Two independent events have P(A) = 0.3 and P(B) = 0.5. What is P(A and B)?",
+      "options": ["0.8", "0.15", "0.2", "0.35"],
+      "correct": 1,
+      "explanation": "For independent events, P(A ∩ B) = P(A) × P(B) = 0.3 × 0.5 = 0.15."
+    },
+    {
+      "question": "A medical test is 95% accurate. The disease affects 1 in 1,000 people. You test positive. What's roughly the probability you're actually sick?",
+      "options": ["95%", "About 50%", "About 2%", "About 10%"],
+      "correct": 2,
+      "explanation": "This is the base rate fallacy. Out of 1,000 people: 1 true positive, ~50 false positives. So P(sick|positive) ≈ 1/51 ≈ 2%. Most positives are false alarms because the disease is rare."
+    },
+    {
+      "question": "Which of these pairs of events are independent?",
+      "options": [
+        "Drawing two cards without replacement",
+        "Flipping a coin twice",
+        "Rain today and carrying an umbrella",
+        "Studying hard and passing an exam"
+      ],
+      "correct": 1,
+      "explanation": "Each coin flip is unaffected by the other. The other pairs are all dependent — one event influences the probability of the other."
+    }
+  ],
+  "exercise": {
+    "title": "Simulate the Monty Hall Problem",
+    "description": "The Monty Hall Problem: there are 3 doors. Behind one is a car; behind the others, goats. You pick a door. The host opens another door showing a goat. Should you switch?\n\nWrite a function `monty_hall(n_simulations)` that returns a dict with the win rate for 'stay' and 'switch' strategies over n simulations.",
+    "difficulty": "Easy",
+    "starter_code": "import random\n\ndef monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }",
+    "test_cases": [
+      {
+        "call": "monty_hall(100000)",
+        "check": "abs(result['stay'] - 1/3) < 0.02",
+        "label": "Stay strategy wins ~33% of the time"
+      },
+      {
+        "call": "monty_hall(100000)",
+        "check": "abs(result['switch'] - 2/3) < 0.02",
+        "label": "Switch strategy wins ~67% of the time"
+      },
+      {
+        "call": "monty_hall(10)",
+        "check": "isinstance(result, dict) and 'stay' in result and 'switch' in result",
+        "label": "Returns dict with 'stay' and 'switch' keys"
+      }
+    ],
+    "solution": "import random\n\ndef monty_hall(n_simulations):\n    stay_wins = 0\n    switch_wins = 0\n    for _ in range(n_simulations):\n        car = random.randint(0, 2)\n        pick = random.randint(0, 2)\n        if pick == car:\n            stay_wins += 1\n        else:\n            switch_wins += 1\n    return {'stay': stay_wins / n_simulations, 'switch': switch_wins / n_simulations}"
+  }
+}

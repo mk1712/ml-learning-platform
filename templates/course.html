@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Curriculum — Epoch{% endblock %}
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-3xl font-bold tracking-tight mb-1">Curriculum</h1>
+    <p class="text-muted text-sm">25 sections &middot; 170+ chapters &middot; Probability to production LLMs</p>
+</div>
+
+{% for phase in curriculum.phases %}
+<div class="mb-10">
+    <div class="flex items-center gap-3 mb-4">
+        <div class="h-px flex-1 bg-gradient-to-r from-accent/30 to-transparent"></div>
+        <h2 class="text-[11px] font-bold text-accent uppercase tracking-[0.2em] flex-shrink-0">{{ phase.name }}</h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-accent/30 to-transparent"></div>
+    </div>
+    <div class="space-y-2">
+    {% for section in phase.sections %}
+    {% set sp = section_prog.get(section.id, {'total': 0, 'completed': 0, 'in_progress': 0}) %}
+    {% set total = section.chapters|length %}
+    {% set pct = (sp.completed / total * 100)|round if total > 0 else 0 %}
+    {% set status = 'completed' if sp.completed == total and total > 0 else ('in_progress' if sp.in_progress > 0 or sp.completed > 0 else 'not_started') %}
+    <div class="rounded-xl border border-border-subtle bg-surface/60 backdrop-blur-sm overflow-hidden hover:border-border transition-colors duration-300">
+        <button class="course-section w-full flex items-center gap-4 p-4 hover:bg-surface2/30 transition-all duration-200 text-left group" data-section="{{ section.id }}">
+            <div class="w-10 h-10 rounded-xl bg-surface2 flex items-center justify-center flex-shrink-0 group-hover:bg-surface3 transition-colors">
+                <span class="text-sm font-mono font-semibold text-dim">{{ '%02d'|format(section.number) }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2.5">
+                    <h3 class="font-semibold text-[15px] truncate">{{ section.title }}</h3>
+                    {% if section.get('coming_soon') %}
+                    <span class="text-[10px] bg-surface2 text-dim px-2 py-0.5 rounded-full font-medium">Soon</span>
+                    {% elif status == 'completed' %}
+                    <span class="text-[10px] bg-success-bg text-success px-2 py-0.5 rounded-full font-medium">Done</span>
+                    {% elif status == 'in_progress' %}
+                    <span class="text-[10px] bg-warning-bg text-warning px-2 py-0.5 rounded-full font-medium">In Progress</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-3 mt-1.5">
+                    <span class="text-[11px] text-dim">{{ total }} chapters</span>
+                    {% if total > 0 %}
+                    <div class="flex-1 max-w-[180px] bg-surface2 rounded-full h-1 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-accent to-purple rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="text-[11px] text-dim font-mono">{{ sp.completed }}/{{ total }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <svg class="w-4 h-4 text-dim transition-transform duration-300 course-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="course-chapters hidden">
+            <div class="border-t border-border-subtle mx-4"></div>
+            <div class="p-2">
+            {% for ch in section.chapters %}
+            {% set cp = progress_map.get(ch.id, {}) %}
+            {% set ch_status = cp.get('status', 'not_started') if cp else 'not_started' %}
+            <a href="/chapter/{{ ch.id }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface2/50 transition-all duration-200 group/ch">
+                {% if ch_status == 'completed' %}
+                <div class="w-7 h-7 rounded-lg bg-success-bg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                {% elif ch_status == 'in_progress' %}
+                <div class="w-7 h-7 rounded-lg bg-warning-bg flex items-center justify-center flex-shrink-0">
+                    <div class="w-2 h-2 rounded-full bg-warning"></div>
+                </div>
+                {% else %}
+                <div class="w-7 h-7 rounded-lg bg-surface2 flex items-center justify-center flex-shrink-0 group-hover/ch:bg-surface3 transition-colors">
+                    <span class="text-[10px] text-dim font-mono font-medium">{{ '%02d'|format(ch.number) }}</span>
+                </div>
+                {% endif %}
+                <span class="text-[13px] group-hover/ch:text-cream transition-colors {% if ch_status == 'completed' %}text-muted{% else %}text-cream/80{% endif %}">{{ ch.title }}</span>
+                {% if cp %}
+                <div class="ml-auto flex items-center gap-1.5">
+                    {% if cp.get('read_complete') %}
+                    <span class="text-[10px] bg-success-bg text-success px-1.5 py-0.5 rounded-md font-medium">Read</span>
+                    {% endif %}
+                    {% if cp.get('quiz_score') is not none %}
+                    <span class="text-[10px] bg-purple-bg text-purple px-1.5 py-0.5 rounded-md font-medium">{{ cp.quiz_score }}%</span>
+                    {% endif %}
+                    {% if cp.get('code_passed') %}
+                    <span class="text-[10px] bg-accent-glow text-accent px-1.5 py-0.5 rounded-md font-medium">Passed</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <svg class="w-3.5 h-3.5 text-dim opacity-0 group-hover/ch:opacity-100 transition-opacity ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

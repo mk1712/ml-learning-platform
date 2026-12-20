@@ -1,0 +1,262 @@
+{
+  "phases": [
+    {
+      "id": "foundations",
+      "name": "Phase 1 — Foundations",
+      "sections": [
+        {
+          "id": "probability-statistics",
+          "number": 1,
+          "title": "Probability & Statistics",
+          "chapters": [
+            {"id": "probability-fundamentals", "number": 1, "title": "Probability Fundamentals"},
+            {"id": "pmf-pdf-cdf", "number": 2, "title": "PMF, PDF & CDF"},
+            {"id": "expected-value-variance", "number": 3, "title": "Expected Value & Variance"},
+            {"id": "bayes-theorem", "number": 4, "title": "Bayes' Theorem"},
+            {"id": "discrete-distributions", "number": 5, "title": "Discrete Distributions"},
+            {"id": "continuous-distributions", "number": 6, "title": "Continuous Distributions"},
+            {"id": "gaussian-normal", "number": 7, "title": "Gaussian Normal Distribution"},
+            {"id": "heavy-tail-distributions", "number": 8, "title": "Heavy-Tail Distributions"},
+            {"id": "distribution-tools", "number": 9, "title": "Distribution Tools"},
+            {"id": "covariance-correlation", "number": 10, "title": "Covariance & Correlation"},
+            {"id": "sampling-distribution-clt", "number": 11, "title": "Sampling Distribution & CLT"},
+            {"id": "proportional-sampling", "number": 12, "title": "Proportional Sampling"},
+            {"id": "confidence-intervals", "number": 13, "title": "Confidence Intervals"},
+            {"id": "empirical-bootstrap", "number": 14, "title": "Empirical Bootstrap"},
+            {"id": "hypothesis-testing", "number": 15, "title": "Hypothesis Testing"},
+            {"id": "permutation-testing", "number": 16, "title": "Permutation Testing"},
+            {"id": "ks-test", "number": 17, "title": "Two-Sample K-S Test"},
+            {"id": "multiple-testing", "number": 18, "title": "Multiple Testing Problem"},
+            {"id": "chebyshev-inequality", "number": 19, "title": "Chebyshev's Inequality & LLN"},
+            {"id": "real-world-applications", "number": 20, "title": "Real-World Applications"}
+          ]
+        },
+        {
+          "id": "dimensionality-reduction",
+          "number": 2,
+          "title": "Dimensionality Reduction",
+          "chapters": [
+            {"id": "dr-curse", "number": 1, "title": "The Curse of Dimensionality"},
+            {"id": "dr-linalg", "number": 2, "title": "Vectors & Matrices"},
+            {"id": "dr-pca", "number": 3, "title": "PCA: Eigenvalues & Eigenvectors"},
+            {"id": "dr-svd", "number": 4, "title": "Singular Value Decomposition"},
+            {"id": "dr-entropy", "number": 5, "title": "Entropy, KL & Gradient Descent"},
+            {"id": "dr-nonlinear", "number": 6, "title": "t-SNE, UMAP & Nonlinear Methods"},
+            {"id": "dr-lda", "number": 7, "title": "LDA: Supervised Dimensionality Reduction"},
+            {"id": "dr-practical", "number": 8, "title": "Dimensionality Reduction in Practice"}
+          ]
+        },
+        {
+          "id": "text-vectorization",
+          "number": 3,
+          "title": "Text Vectorization",
+          "chapters": [
+            {"id": "tv-basics", "number": 1, "title": "One-Hot, BoW & TF-IDF"},
+            {"id": "tv-tfidf-math", "number": 2, "title": "TF-IDF Deep Dive"},
+            {"id": "tv-ngrams", "number": 3, "title": "N-grams"},
+            {"id": "tv-stemming-lemma", "number": 4, "title": "Stemming & Lemmatization"},
+            {"id": "tv-word2vec", "number": 5, "title": "Word2Vec, GloVe & FastText"},
+            {"id": "tv-doc-vectors", "number": 6, "title": "Document Vectors"},
+            {"id": "tv-bert", "number": 7, "title": "BERT & Contextual Embeddings"},
+            {"id": "tv-applications", "number": 8, "title": "Choosing the Right Vectorizer"}
+          ]
+        },
+        {
+          "id": "knn",
+          "number": 4,
+          "title": "KNN",
+          "chapters": [
+            {"id": "knn-algorithm", "number": 1, "title": "KNN Algorithm"},
+            {"id": "knn-distance-metrics", "number": 2, "title": "Distance Metrics"},
+            {"id": "knn-regression", "number": 3, "title": "KNN for Regression"},
+            {"id": "knn-tuning", "number": 4, "title": "KNN Tuning"},
+            {"id": "knn-search", "number": 5, "title": "Efficient Neighbor Search"},
+            {"id": "knn-pitfalls", "number": 6, "title": "KNN Pitfalls & Scaling"},
+            {"id": "knn-lof", "number": 7, "title": "Local Outlier Factor"},
+            {"id": "ml-feature-engineering", "number": 8, "title": "Feature Engineering"}
+          ]
+        },
+        {
+          "id": "evaluation-metrics",
+          "number": 5,
+          "title": "Evaluation Metrics",
+          "chapters": [
+            {"id": "eval-classification", "number": 1, "title": "Classification Metrics"},
+            {"id": "eval-roc-auc", "number": 2, "title": "ROC Curve & AUC"},
+            {"id": "eval-probabilistic", "number": 3, "title": "Probabilistic Metrics"},
+            {"id": "eval-regression", "number": 4, "title": "Regression Metrics"},
+            {"id": "eval-practical", "number": 5, "title": "Choosing the Right Metric"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classical-ml",
+      "name": "Phase 2 — Classical ML",
+      "sections": [
+        {"id": "naive-bayes", "number": 6, "title": "Naive Bayes", "chapters": [
+          {"id": "nb-algorithm", "number": 1, "title": "Naive Bayes Algorithm"},
+          {"id": "nb-text-pipeline", "number": 2, "title": "NB on Text: Smoothing and Log-Probabilities"},
+          {"id": "nb-variants", "number": 3, "title": "NB Variants: Bernoulli, Multinomial, Gaussian"},
+          {"id": "nb-practical", "number": 4, "title": "NB: Imbalance, Outliers & Limits"}
+        ]},
+        {"id": "logistic-regression", "number": 7, "title": "Logistic Regression", "chapters": [
+          {"id": "lr-algorithm", "number": 1, "title": "Logistic Regression Algorithm"},
+          {"id": "lr-training", "number": 2, "title": "Training LR: Loss & Gradient"},
+          {"id": "lr-regularization", "number": 3, "title": "Regularization, Weights & Features"},
+          {"id": "lr-multiclass", "number": 4, "title": "Multiclass Logistic Regression"},
+          {"id": "lr-practical", "number": 5, "title": "LR in Practice: Limits & Extensions"}
+        ]},
+        {"id": "linear-regression", "number": 8, "title": "Linear Regression", "chapters": [
+          {"id": "linreg-algorithm", "number": 1, "title": "Linear Regression Algorithm"},
+          {"id": "linreg-training", "number": 2, "title": "Loss Minimization & OLS"},
+          {"id": "linreg-regularization", "number": 3, "title": "Regularization: Ridge, Lasso & Elastic Net"},
+          {"id": "linreg-polynomial", "number": 4, "title": "Polynomial & Interaction Features"},
+          {"id": "linreg-practical", "number": 5, "title": "Linear Regression in Practice"}
+        ]},
+        {"id": "support-vector-machines", "number": 9, "title": "Support Vector Machines", "chapters": [
+          {"id": "svm-algorithm", "number": 1, "title": "SVM: Geometric Intuition"},
+          {"id": "svm-optimization", "number": 2, "title": "SVM: Primal, Dual & Hinge Loss"},
+          {"id": "svm-kernels", "number": 3, "title": "Kernel Trick & RBF Kernel"},
+          {"id": "svm-variants", "number": 4, "title": "v-SVM, SVR & Multi-class"},
+          {"id": "svm-practical", "number": 5, "title": "SVM in Practice"}
+        ]},
+        {"id": "decision-trees", "number": 10, "title": "Decision Trees", "chapters": [
+          {"id": "dt-algorithm", "number": 1, "title": "Decision Tree Algorithm"},
+          {"id": "dt-splitting", "number": 2, "title": "Splitting Criteria: Entropy, Gini & IG"},
+          {"id": "dt-regularization", "number": 3, "title": "Overfitting, Pruning & Bias-Variance"},
+          {"id": "dt-regression", "number": 4, "title": "Regression Trees"},
+          {"id": "dt-practical", "number": 5, "title": "Decision Trees in Practice"}
+        ]},
+        {"id": "ensemble-methods", "number": 11, "title": "Ensemble Methods", "chapters": [
+          {"id": "ens-bagging", "number": 1, "title": "Bagging & Bootstrap Sampling"},
+          {"id": "ens-random-forest", "number": 2, "title": "Random Forests & Extra-Trees"},
+          {"id": "ens-boosting", "number": 3, "title": "Boosting & AdaBoost"},
+          {"id": "ens-gradient-boosting", "number": 4, "title": "Gradient Boosting & XGBoost"},
+          {"id": "ens-stacking", "number": 5, "title": "Stacking, Blending & Cascading"},
+          {"id": "ens-practical", "number": 6, "title": "Ensembles in Practice"}
+        ]}
+      ]
+    },
+    {
+      "id": "unsupervised-applied",
+      "name": "Phase 3 — Unsupervised & Applied",
+      "sections": [
+        {"id": "clustering", "number": 12, "title": "Clustering", "chapters": [
+          {"id": "clus-intro", "number": 1, "title": "What is Clustering?"},
+          {"id": "clus-metrics", "number": 2, "title": "Clustering Metrics"},
+          {"id": "clus-kmeans", "number": 3, "title": "K-Means: Lloyd's Algorithm"},
+          {"id": "clus-kmeans-init", "number": 4, "title": "K-Means++ & Choosing k"},
+          {"id": "clus-kmeans-limits", "number": 5, "title": "K-Means Limitations & K-Medoids"},
+          {"id": "clus-hierarchical", "number": 6, "title": "Hierarchical Clustering"},
+          {"id": "clus-dbscan", "number": 7, "title": "DBSCAN"},
+          {"id": "clus-louvain", "number": 8, "title": "Louvain Algorithm"},
+          {"id": "clus-practical", "number": 9, "title": "Clustering in Practice"}
+        ]},
+        {"id": "recommender-systems", "number": 13, "title": "Recommender Systems", "chapters": [
+          {"id": "rec-intro", "number": 1, "title": "Recommender Systems Overview"},
+          {"id": "rec-content-based", "number": 2, "title": "Content-Based Filtering"},
+          {"id": "rec-collaborative", "number": 3, "title": "Collaborative Filtering"},
+          {"id": "rec-matrix-factorization", "number": 4, "title": "Matrix Factorization (SVD & NMF)"},
+          {"id": "rec-mf-cf", "number": 5, "title": "MF for Collaborative Filtering"},
+          {"id": "rec-practical", "number": 6, "title": "Recommender Systems in Practice"}
+        ]},
+        {"id": "time-series", "number": 14, "title": "Time Series", "chapters": [
+          {"id": "ts-basics", "number": 1, "title": "Time Series Basics"},
+          {"id": "ts-stationarity", "number": 2, "title": "Stationarity & Transformations"},
+          {"id": "ts-acf-pacf", "number": 3, "title": "ACF & PACF"},
+          {"id": "ts-arima", "number": 4, "title": "ARIMA Models"},
+          {"id": "ts-sarima", "number": 5, "title": "SARIMA & Model Comparison"},
+          {"id": "ts-multivariate", "number": 6, "title": "Multivariate Time Series (VAR)"}
+        ]},
+        {"id": "optimization", "number": 15, "title": "Optimization", "chapters": [
+          {"id": "opt-calculus", "number": 1, "title": "Maxima, Minima & Derivatives"},
+          {"id": "opt-gradient-descent", "number": 2, "title": "Gradient Descent"},
+          {"id": "opt-convexity", "number": 3, "title": "Convexity & Optimization Landscape"},
+          {"id": "opt-constrained", "number": 4, "title": "Constrained Optimization"}
+        ]}
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "name": "Phase 4 — Deep Learning",
+      "sections": [
+        {"id": "neural-networks", "number": 16, "title": "Neural Networks", "chapters": [
+          {"id": "nn-neuron", "number": 1, "title": "The Neuron, Perceptron & Logistic Regression"},
+          {"id": "nn-mlp", "number": 2, "title": "Multi-Layer Perceptron"},
+          {"id": "nn-training", "number": 3, "title": "Training: Gradient Descent & Backpropagation"},
+          {"id": "nn-activation", "number": 4, "title": "Activation Functions & Vanishing Gradients"},
+          {"id": "nn-regularization", "number": 5, "title": "Regularization: L2 & Dropout"},
+          {"id": "nn-batchnorm", "number": 6, "title": "Weight Initialization & Batch Normalization"},
+          {"id": "nn-optimizers", "number": 7, "title": "Optimizers: From SGD to Adam"},
+          {"id": "nn-training-checklist", "number": 8, "title": "How to Train an MLP"},
+          {"id": "nn-autoencoder", "number": 9, "title": "Autoencoders"},
+          {"id": "nn-word2vec", "number": 10, "title": "Word2Vec: CBOW & Skip-gram"}
+        ]},
+        {"id": "cnn", "number": 17, "title": "Convolutional Neural Networks", "chapters": [
+          {"id": "cnn-convolution", "number": 1, "title": "Convolution & Edge Detection"},
+          {"id": "cnn-padding-stride", "number": 2, "title": "Padding & Stride"},
+          {"id": "cnn-color-channels", "number": 3, "title": "Convolution on Color Images"},
+          {"id": "cnn-conv-layer", "number": 4, "title": "The Convolution Layer"},
+          {"id": "cnn-pooling", "number": 5, "title": "Max Pooling"},
+          {"id": "cnn-training", "number": 6, "title": "CNN Training & Architecture"},
+          {"id": "cnn-advanced", "number": 7, "title": "Skip Connections, 1x1 Conv & Inception"},
+          {"id": "cnn-transfer-learning", "number": 8, "title": "Transfer Learning"}
+        ]},
+        {"id": "rnn-lstm", "number": 18, "title": "Recurrent Networks & LSTM", "chapters": [
+          {"id": "lstm-rnn-intro", "number": 1, "title": "RNNs & Long-Term Dependencies"},
+          {"id": "lstm-architecture", "number": 2, "title": "LSTM Architecture & Cell State"},
+          {"id": "lstm-gates", "number": 3, "title": "The Three Gates"},
+          {"id": "lstm-variants", "number": 4, "title": "LSTM Variants & GRU"},
+          {"id": "lstm-applications", "number": 5, "title": "Sequence Modelling & Practical Use"}
+        ]},
+        {"id": "transformers-attention", "number": 19, "title": "Transformers & Attention", "chapters": [
+          {"id": "attn-motivation", "number": 1, "title": "Seq2Seq & the Encoder-Decoder"},
+          {"id": "attn-bahdanau", "number": 2, "title": "Attention: Aligning Encoder & Decoder"},
+          {"id": "attn-self-attention", "number": 3, "title": "The Transformer & Self-Attention"},
+          {"id": "attn-multihead", "number": 4, "title": "Multi-Head Attention"},
+          {"id": "attn-positional", "number": 5, "title": "Positional Encoding & Layer Norm"},
+          {"id": "attn-architecture", "number": 6, "title": "The Full Transformer Architecture"},
+          {"id": "attn-variants", "number": 7, "title": "Attention Variants"},
+          {"id": "bert-architecture", "number": 8, "title": "BERT: Architecture & Pretraining"},
+          {"id": "bert-transfer-learning", "number": 9, "title": "Using BERT: Transfer Learning"}
+        ]},
+        {"id": "reinforcement-learning", "number": 20, "title": "Reinforcement Learning", "chapters": [
+          {"id": "rl-intro", "number": 1, "title": "The Reinforcement Learning Problem"},
+          {"id": "rl-bandits", "number": 2, "title": "Multi-Armed Bandits"},
+          {"id": "rl-mdp", "number": 3, "title": "MDPs & Value Functions"},
+          {"id": "rl-dynamic-programming", "number": 4, "title": "Dynamic Programming"},
+          {"id": "rl-mc-td", "number": 5, "title": "Monte Carlo and TD Prediction"},
+          {"id": "rl-q-learning", "number": 6, "title": "SARSA and Q-Learning"},
+          {"id": "rl-dqn", "number": 7, "title": "Deep Q-Networks"},
+          {"id": "rl-policy-gradients", "number": 8, "title": "Policy Gradients"},
+          {"id": "rl-ppo", "number": 9, "title": "PPO"},
+          {"id": "rl-practical", "number": 10, "title": "RL in Practice"}
+        ]}
+      ]
+    },
+    {
+      "id": "llms-frontier",
+      "name": "Phase 5 — LLMs & Frontier",
+      "sections": [
+        {"id": "large-language-models", "number": 21, "title": "Large Language Models", "chapters": [
+          {"id": "llm-tokenization", "number": 1, "title": "Tokenization"},
+          {"id": "llm-gpt", "number": 2, "title": "GPT and Decoder-Only Models"},
+          {"id": "llm-decoding", "number": 3, "title": "Decoding: From Probabilities to Text"},
+          {"id": "llm-scaling", "number": 4, "title": "Pretraining at Scale"},
+          {"id": "llm-modern-block", "number": 5, "title": "The Modern Block"},
+          {"id": "llm-inference", "number": 6, "title": "Inference: Making Generation Fast"}
+        ]},
+        {"id": "embeddings-rag", "number": 22, "title": "Embeddings, Retrieval & RAG", "chapters": [
+          {"id": "rag-embeddings", "number": 1, "title": "Sentence Embeddings & Contrastive Learning"},
+          {"id": "rag-ann", "number": 2, "title": "Approximate Nearest Neighbour Search"},
+          {"id": "rag-pipeline", "number": 3, "title": "Retrieval-Augmented Generation"},
+          {"id": "rag-evaluation", "number": 4, "title": "Evaluating Retrieval and RAG"}
+        ]},
+        {"id": "fine-tuning", "number": 23, "title": "Fine-Tuning & Alignment", "coming_soon": true, "chapters": []},
+        {"id": "building-llms", "number": 24, "title": "Building with LLMs", "coming_soon": true, "chapters": []},
+        {"id": "generative-multimodal", "number": 25, "title": "Generative & Multimodal Models", "coming_soon": true, "chapters": []}
+      ]
+    }
+  ]
+}
