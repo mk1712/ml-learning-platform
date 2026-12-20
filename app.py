@@ -16,6 +16,9 @@ from executor.sandbox import run_code, run_tests
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 
+with app.app_context():
+    init_db()
+
 def load_curriculum():
     with open(os.path.join(CONTENT_DIR, 'curriculum.json'), encoding='utf-8') as f:
         return json.load(f)
@@ -205,5 +208,5 @@ def api_solution(chapter_id):
     return jsonify({'solution': content['exercise']['solution']})
 
 if __name__ == '__main__':
-    init_db()
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=True, host='0.0.0.0', port=port)
