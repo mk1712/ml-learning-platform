@@ -8,11 +8,85 @@
     "sections": [
       {
         "heading": "Choosing the Right Method",
-        "body": "Here's a decision flowchart for dimensionality reduction:\n\n**Goal: Visualization (2D/3D)?**\n- Try UMAP first (fast, good global structure)\n- t-SNE for best cluster separation\n- PCA for a quick linear look\n\n**Goal: Preprocessing for a classifier?**\n- PCA if the data is continuous and not too nonlinear\n- LDA if you have labeled data and want max class separation\n- Truncated SVD for sparse data (text, one-hot encoded)\n\n**Goal: Compression / denoising?**\n- PCA or SVD: keep components explaining 95-99% of variance\n- Autoencoders (neural networks) for complex nonlinear compression\n\n**Data is sparse (text, recommendations)?**\n- TruncatedSVD (doesn't require centering, works on sparse matrices)\n- NMF for non-negative data (term-document matrices)"
+        "body": "Here's a decision flowchart for dimensionality reduction:\n\n**Goal: Visualization (2D/3D)?**\n- Try UMAP first (fast, good global structure)\n- t-SNE for best cluster separation\n- PCA for a quick linear look\n\n**Goal: Preprocessing for a classifier?**\n- PCA if the data is continuous and not too nonlinear\n- LDA if you have labeled data and want max class separation\n- Truncated SVD for sparse data (text, one-hot encoded)\n\n**Goal: Compression / denoising?**\n- PCA or SVD: keep components explaining 95-99% of variance\n- Autoencoders (neural networks) for complex nonlinear compression\n\n**Data is sparse (text, recommendations)?**\n- TruncatedSVD (doesn't require centering, works on sparse matrices)\n- NMF for non-negative data (term-document matrices)",
+        "visual": {
+          "type": "flow",
+          "title": "DR Decision Flowchart",
+          "steps": [
+            {
+              "label": "Goal: Visualization?",
+              "desc": "→ UMAP (default) or t-SNE (best clusters)",
+              "color": "accent"
+            },
+            {
+              "label": "Goal: Preprocessing?",
+              "desc": "→ PCA (continuous) or TruncatedSVD (sparse)",
+              "color": "success"
+            },
+            {
+              "label": "Have labels?",
+              "desc": "→ LDA for max class separation",
+              "color": "warning"
+            },
+            {
+              "label": "Goal: Compression?",
+              "desc": "→ PCA keeping 95-99% variance",
+              "color": "purple"
+            }
+          ]
+        }
       },
       {
         "heading": "Common Pitfalls",
-        "body": "**1. Forgetting to scale**: PCA on unscaled features is dominated by high-magnitude features. Always `StandardScaler()` first.\n\n**2. Applying PCA to the full dataset**: fit PCA on training data only, then `transform` the test data. Otherwise you're leaking test information.\n\n```python\npca = PCA(n_components=50)\nX_train_pca = pca.fit_transform(X_train)  # fit + transform\nX_test_pca = pca.transform(X_test)        # transform only!\n```\n\n**3. Using t-SNE features for modeling**: t-SNE distorts distances. Never use its output as features for a classifier.\n\n**4. Keeping too few components**: aggressive reduction loses signal. Always check downstream task performance.\n\n**5. Ignoring categorical features**: PCA is for continuous features. For mixed data, use FAMD (Factor Analysis for Mixed Data) or encode categoricals first."
+        "body": "**1. Forgetting to scale**: PCA on unscaled features is dominated by high-magnitude features. Always `StandardScaler()` first.\n\n**2. Applying PCA to the full dataset**: fit PCA on training data only, then `transform` the test data. Otherwise you're leaking test information.\n\n```python\npca = PCA(n_components=50)\nX_train_pca = pca.fit_transform(X_train)  # fit + transform\nX_test_pca = pca.transform(X_test)        # transform only!\n```\n\n**3. Using t-SNE features for modeling**: t-SNE distorts distances. Never use its output as features for a classifier.\n\n**4. Keeping too few components**: aggressive reduction loses signal. Always check downstream task performance.\n\n**5. Ignoring categorical features**: PCA is for continuous features. For mixed data, use FAMD (Factor Analysis for Mixed Data) or encode categoricals first.",
+        "visual": {
+          "type": "table",
+          "title": "Quick Reference",
+          "headers": [
+            "Method",
+            "Data Type",
+            "Speed",
+            "Use Case"
+          ],
+          "rows": [
+            [
+              "PCA",
+              "Dense, continuous",
+              "Fast",
+              "General preprocessing"
+            ],
+            [
+              "TruncatedSVD",
+              "Sparse (text)",
+              "Fast",
+              "NLP, recommendations"
+            ],
+            [
+              "LDA",
+              "Labeled",
+              "Fast",
+              "Classification prep"
+            ],
+            [
+              "t-SNE",
+              "Any (small n)",
+              "Slow",
+              "2D visualization"
+            ],
+            [
+              "UMAP",
+              "Any",
+              "Fast",
+              "Visualization + preprocessing"
+            ],
+            [
+              "Autoencoder",
+              "Complex",
+              "Slow",
+              "Nonlinear compression"
+            ]
+          ]
+        }
       },
       {
         "heading": "A Complete DR Pipeline",
@@ -20,26 +94,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "Reconstruction Error", "latex": "E = ||X - X_{reconstructed}||_F / ||X||_F"},
-      {"name": "Compression Ratio", "latex": "\\frac{n \\times d}{n \\times k + k + k \\times d}"}
+      {
+        "name": "Reconstruction Error",
+        "latex": "E = ||X - X_{reconstructed}||_F / ||X||_F"
+      },
+      {
+        "name": "Compression Ratio",
+        "latex": "\\frac{n \\times d}{n \\times k + k + k \\times d}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "Before applying PCA in a train/test setting, you should:",
-      "options": ["Fit on all data, then split", "Fit on training data only, transform both", "Fit separately on train and test", "PCA doesn't need fitting"],
+      "options": [
+        "Fit on all data, then split",
+        "Fit on training data only, transform both",
+        "Fit separately on train and test",
+        "PCA doesn't need fitting"
+      ],
       "correct": 1,
       "explanation": "PCA must be fit on training data only, then the same transformation applied to test data. Fitting on all data leaks test information and gives an overly optimistic evaluation."
     },
     {
       "question": "For sparse text data (term-document matrix), which method is most appropriate?",
-      "options": ["PCA", "t-SNE", "TruncatedSVD", "LDA"],
+      "options": [
+        "PCA",
+        "t-SNE",
+        "TruncatedSVD",
+        "LDA"
+      ],
       "correct": 2,
       "explanation": "TruncatedSVD works directly on sparse matrices without centering (which would destroy sparsity). PCA requires centering, making sparse matrices dense and memory-expensive."
     },
     {
       "question": "You run PCA and find that 95% of variance is explained by 3 components out of 100. This suggests:",
-      "options": ["Your data is very noisy", "Most features are independent", "Your features are highly correlated", "You need more data"],
+      "options": [
+        "Your data is very noisy",
+        "Most features are independent",
+        "Your features are highly correlated",
+        "You need more data"
+      ],
       "correct": 2,
       "explanation": "If 3 components capture 95% of variance from 100 features, the features are highly redundant/correlated. The intrinsic dimensionality is about 3."
     }
@@ -54,13 +149,34 @@
       "Plot accuracy vs n_components to find the sweet spot"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Building a DR Pipeline\nPut everything together into a production-ready pipeline."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import make_classification\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Find Optimal Components\nPlot accuracy vs number of PCA components."},
-      {"type": "code", "source": "X, y = make_classification(n_samples=1000, n_features=50, n_informative=10, n_redundant=30, n_classes=3, random_state=42)\n\ncomponents = [2, 5, 10, 15, 20, 30, 40, 50]\nscores = []\n\nfor k in components:\n    pipe = Pipeline([\n        ('scale', StandardScaler()),\n        ('pca', PCA(n_components=k)),\n        ('clf', LogisticRegression(max_iter=500, random_state=42))\n    ])\n    score = np.mean(cross_val_score(pipe, X, y, cv=5))\n    scores.append(score)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(components, scores, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nbest_idx = np.argmax(scores)\nax.scatter([components[best_idx]], [scores[best_idx]], color='#fb7185', s=200, zorder=5, label=f'Best: {components[best_idx]} components ({scores[best_idx]:.1%})')\nax.set_xlabel('Number of PCA Components', fontsize=12)\nax.set_ylabel('CV Accuracy', fontsize=12)\nax.set_title('Finding the Optimal Number of Components', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/optimal_components.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `optimize_pipeline(X, y, max_components)` that finds the best setup."},
-      {"type": "code", "source": "def optimize_pipeline(X, y, max_components=None):\n    \"\"\"Find optimal PCA components for classification.\n    Returns: dict with 'best_n_components', 'best_accuracy',\n             'all_scores' (dict of n_components: score),\n             'baseline_accuracy' (no PCA)\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "result = optimize_pipeline(X, y)\nprint(f\"Baseline (no PCA): {result['baseline_accuracy']:.1%}\")\nprint(f\"Best with PCA ({result['best_n_components']} components): {result['best_accuracy']:.1%}\")\nprint(f\"Reduction: {X.shape[1]}D → {result['best_n_components']}D\")"}
+      {
+        "type": "markdown",
+        "source": "## Building a DR Pipeline\nPut everything together into a production-ready pipeline."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import make_classification\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Find Optimal Components\nPlot accuracy vs number of PCA components."
+      },
+      {
+        "type": "code",
+        "source": "X, y = make_classification(n_samples=1000, n_features=50, n_informative=10, n_redundant=30, n_classes=3, random_state=42)\n\ncomponents = [2, 5, 10, 15, 20, 30, 40, 50]\nscores = []\n\nfor k in components:\n    pipe = Pipeline([\n        ('scale', StandardScaler()),\n        ('pca', PCA(n_components=k)),\n        ('clf', LogisticRegression(max_iter=500, random_state=42))\n    ])\n    score = np.mean(cross_val_score(pipe, X, y, cv=5))\n    scores.append(score)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(components, scores, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nbest_idx = np.argmax(scores)\nax.scatter([components[best_idx]], [scores[best_idx]], color='#fb7185', s=200, zorder=5, label=f'Best: {components[best_idx]} components ({scores[best_idx]:.1%})')\nax.set_xlabel('Number of PCA Components', fontsize=12)\nax.set_ylabel('CV Accuracy', fontsize=12)\nax.set_title('Finding the Optimal Number of Components', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/optimal_components.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `optimize_pipeline(X, y, max_components)` that finds the best setup."
+      },
+      {
+        "type": "code",
+        "source": "def optimize_pipeline(X, y, max_components=None):\n    \"\"\"Find optimal PCA components for classification.\n    Returns: dict with 'best_n_components', 'best_accuracy',\n             'all_scores' (dict of n_components: score),\n             'baseline_accuracy' (no PCA)\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "result = optimize_pipeline(X, y)\nprint(f\"Baseline (no PCA): {result['baseline_accuracy']:.1%}\")\nprint(f\"Best with PCA ({result['best_n_components']} components): {result['best_accuracy']:.1%}\")\nprint(f\"Reduction: {X.shape[1]}D → {result['best_n_components']}D\")"
+      }
     ],
     "test_cases": [
       {

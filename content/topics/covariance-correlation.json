@@ -8,7 +8,50 @@
     "sections": [
       {
         "heading": "How Variables Move Together",
-        "body": "So far we've looked at single variables. But ML is about **relationships between variables** — how features relate to each other and to the target.\n\n**Covariance** measures whether two variables tend to move in the same direction:\n- Positive covariance: when X goes up, Y tends to go up\n- Negative covariance: when X goes up, Y tends to go down\n- Zero covariance: no linear relationship\n\n$$\\text{Cov}(X, Y) = E[(X - \\mu_X)(Y - \\mu_Y)]$$\n\nThe problem with covariance: its magnitude depends on the scale of the variables. Cov(height in cm, weight in kg) gives a very different number than Cov(height in m, weight in lbs). We need a normalized version."
+        "body": "So far we've looked at single variables. But ML is about **relationships between variables** — how features relate to each other and to the target.\n\n**Covariance** measures whether two variables tend to move in the same direction:\n- Positive covariance: when X goes up, Y tends to go up\n- Negative covariance: when X goes up, Y tends to go down\n- Zero covariance: no linear relationship\n\n$$\\text{Cov}(X, Y) = E[(X - \\mu_X)(Y - \\mu_Y)]$$\n\nThe problem with covariance: its magnitude depends on the scale of the variables. Cov(height in cm, weight in kg) gives a very different number than Cov(height in m, weight in lbs). We need a normalized version.",
+        "visual": {
+          "type": "scale",
+          "title": "Correlation Coefficient Scale",
+          "gradient": [
+            "danger",
+            "warning",
+            "#71717a",
+            "warning",
+            "success"
+          ],
+          "left_label": "Perfect Negative",
+          "right_label": "Perfect Positive",
+          "points": [
+            {
+              "label": "r = -1",
+              "position": 0,
+              "color": "danger",
+              "value": "Perfect negative"
+            },
+            {
+              "label": "r = -0.5",
+              "position": 25,
+              "color": "warning"
+            },
+            {
+              "label": "r = 0",
+              "position": 50,
+              "color": "dim",
+              "value": "No linear relation"
+            },
+            {
+              "label": "r = +0.5",
+              "position": 75,
+              "color": "warning"
+            },
+            {
+              "label": "r = +1",
+              "position": 100,
+              "color": "success",
+              "value": "Perfect positive"
+            }
+          ]
+        }
       },
       {
         "heading": "Correlation: The Normalized Version",
@@ -28,33 +71,62 @@
       }
     ],
     "key_formulas": [
-      {"name": "Covariance", "latex": "\\text{Cov}(X,Y) = E[(X-\\mu_X)(Y-\\mu_Y)]"},
-      {"name": "Pearson Correlation", "latex": "r = \\frac{\\text{Cov}(X,Y)}{\\sigma_X \\cdot \\sigma_Y}"},
-      {"name": "Sample Covariance", "latex": "s_{xy} = \\frac{1}{n-1}\\sum_{i=1}^n (x_i - \\bar{x})(y_i - \\bar{y})"}
+      {
+        "name": "Covariance",
+        "latex": "\\text{Cov}(X,Y) = E[(X-\\mu_X)(Y-\\mu_Y)]"
+      },
+      {
+        "name": "Pearson Correlation",
+        "latex": "r = \\frac{\\text{Cov}(X,Y)}{\\sigma_X \\cdot \\sigma_Y}"
+      },
+      {
+        "name": "Sample Covariance",
+        "latex": "s_{xy} = \\frac{1}{n-1}\\sum_{i=1}^n (x_i - \\bar{x})(y_i - \\bar{y})"
+      }
     ]
   },
   "quiz": [
     {
       "question": "Two features have Pearson correlation r = 0.95. What should you consider doing?",
-      "options": ["Keep both — more features is always better", "Drop one — they're nearly redundant", "Multiply them together", "Nothing — correlation doesn't matter"],
+      "options": [
+        "Keep both — more features is always better",
+        "Drop one — they're nearly redundant",
+        "Multiply them together",
+        "Nothing — correlation doesn't matter"
+      ],
       "correct": 1,
       "explanation": "Features with |r| > 0.9 carry nearly the same information. Keeping both adds multicollinearity, which can make models unstable. Drop one or use PCA to combine them."
     },
     {
       "question": "What's the range of Pearson correlation coefficient?",
-      "options": ["0 to 1", "-1 to 1", "0 to ∞", "-∞ to ∞"],
+      "options": [
+        "0 to 1",
+        "-1 to 1",
+        "0 to ∞",
+        "-∞ to ∞"
+      ],
       "correct": 1,
       "explanation": "Pearson's r is always between -1 (perfect negative linear relationship) and +1 (perfect positive linear relationship). It's the normalized covariance."
     },
     {
       "question": "If X and Y have r = 0, which statement is correct?",
-      "options": ["X and Y are independent", "X and Y have no linear relationship", "X and Y are unrelated", "X causes Y but Y doesn't cause X"],
+      "options": [
+        "X and Y are independent",
+        "X and Y have no linear relationship",
+        "X and Y are unrelated",
+        "X causes Y but Y doesn't cause X"
+      ],
       "correct": 1,
       "explanation": "r = 0 only means no LINEAR relationship. X and Y could have a strong nonlinear relationship (like y = x²). Independence implies zero correlation, but zero correlation does NOT imply independence."
     },
     {
       "question": "The diagonal of a covariance matrix contains:",
-      "options": ["Correlations", "Means", "Variances", "Eigenvalues"],
+      "options": [
+        "Correlations",
+        "Means",
+        "Variances",
+        "Eigenvalues"
+      ],
       "correct": 2,
       "explanation": "Cov(X, X) = Var(X), so the diagonal entries of the covariance matrix are the variances of each variable."
     }
@@ -69,15 +141,42 @@
       "For the heatmap, plt.imshow with a diverging colormap (RdBu_r or coolwarm) centered at 0 works well"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Correlation Analysis\nLearn to compute, visualize, and interpret feature correlations."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Visualize Different Correlations\nSee what different correlation values look like as scatter plots."},
-      {"type": "code", "source": "fig, axes = plt.subplots(1, 5, figsize=(16, 3))\ncorrelations = [-0.9, -0.5, 0, 0.5, 0.9]\ncolors = ['#fb7185', '#fbbf24', '#71717a', '#34d399', '#818cf8']\n\nfor ax, r, c in zip(axes, correlations, colors):\n    # Generate correlated data using Cholesky\n    mean = [0, 0]\n    cov = [[1, r], [r, 1]]\n    data = np.random.multivariate_normal(mean, cov, 200)\n    ax.scatter(data[:, 0], data[:, 1], alpha=0.5, s=15, color=c)\n    ax.set_title(f'r = {r}', fontsize=12, fontweight='bold')\n    ax.set_xlim(-4, 4)\n    ax.set_ylim(-4, 4)\n    ax.set_aspect('equal')\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/correlations.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Correlation Heatmap\nCreate a heatmap of the correlation matrix for a sample dataset."},
-      {"type": "code", "source": "# Simulate a dataset with known correlations\nn = 500\nage = np.random.normal(35, 10, n)\nincome = age * 1500 + np.random.normal(0, 10000, n)  # correlated with age\nspending = income * 0.3 + np.random.normal(0, 5000, n)  # correlated with income\ndebt = np.random.normal(20000, 15000, n)  # independent\nscore = -0.5 * debt + 0.3 * income + np.random.normal(0, 5000, n)\n\nX = np.column_stack([age, income, spending, debt, score])\nnames = ['Age', 'Income', 'Spending', 'Debt', 'Score']\ncorr = np.corrcoef(X.T)\n\nfig, ax = plt.subplots(figsize=(7, 6))\nim = ax.imshow(corr, cmap='RdBu_r', vmin=-1, vmax=1)\nax.set_xticks(range(len(names)))\nax.set_yticks(range(len(names)))\nax.set_xticklabels(names, fontsize=11)\nax.set_yticklabels(names, fontsize=11)\nfor i in range(len(names)):\n    for j in range(len(names)):\n        ax.text(j, i, f'{corr[i,j]:.2f}', ha='center', va='center', fontsize=10,\n                color='white' if abs(corr[i,j]) > 0.5 else 'black')\nplt.colorbar(im, ax=ax, shrink=0.8, label='Correlation')\nax.set_title('Feature Correlation Matrix', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/corr_heatmap.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `find_correlated_pairs(X, feature_names, threshold)` that returns highly correlated pairs."},
-      {"type": "code", "source": "def find_correlated_pairs(X, feature_names, threshold=0.7):\n    \"\"\"Find pairs of features with |correlation| > threshold.\n    Returns: list of dicts with 'feature_1', 'feature_2', 'correlation'\n             sorted by abs(correlation) descending\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test\npairs = find_correlated_pairs(X, names, threshold=0.5)\nfor p in pairs:\n    print(f\"{p['feature_1']} ↔ {p['feature_2']}: r = {p['correlation']:.3f}\")"}
+      {
+        "type": "markdown",
+        "source": "## Correlation Analysis\nLearn to compute, visualize, and interpret feature correlations."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Visualize Different Correlations\nSee what different correlation values look like as scatter plots."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 5, figsize=(16, 3))\ncorrelations = [-0.9, -0.5, 0, 0.5, 0.9]\ncolors = ['#fb7185', '#fbbf24', '#71717a', '#34d399', '#818cf8']\n\nfor ax, r, c in zip(axes, correlations, colors):\n    # Generate correlated data using Cholesky\n    mean = [0, 0]\n    cov = [[1, r], [r, 1]]\n    data = np.random.multivariate_normal(mean, cov, 200)\n    ax.scatter(data[:, 0], data[:, 1], alpha=0.5, s=15, color=c)\n    ax.set_title(f'r = {r}', fontsize=12, fontweight='bold')\n    ax.set_xlim(-4, 4)\n    ax.set_ylim(-4, 4)\n    ax.set_aspect('equal')\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/correlations.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Correlation Heatmap\nCreate a heatmap of the correlation matrix for a sample dataset."
+      },
+      {
+        "type": "code",
+        "source": "# Simulate a dataset with known correlations\nn = 500\nage = np.random.normal(35, 10, n)\nincome = age * 1500 + np.random.normal(0, 10000, n)  # correlated with age\nspending = income * 0.3 + np.random.normal(0, 5000, n)  # correlated with income\ndebt = np.random.normal(20000, 15000, n)  # independent\nscore = -0.5 * debt + 0.3 * income + np.random.normal(0, 5000, n)\n\nX = np.column_stack([age, income, spending, debt, score])\nnames = ['Age', 'Income', 'Spending', 'Debt', 'Score']\ncorr = np.corrcoef(X.T)\n\nfig, ax = plt.subplots(figsize=(7, 6))\nim = ax.imshow(corr, cmap='RdBu_r', vmin=-1, vmax=1)\nax.set_xticks(range(len(names)))\nax.set_yticks(range(len(names)))\nax.set_xticklabels(names, fontsize=11)\nax.set_yticklabels(names, fontsize=11)\nfor i in range(len(names)):\n    for j in range(len(names)):\n        ax.text(j, i, f'{corr[i,j]:.2f}', ha='center', va='center', fontsize=10,\n                color='white' if abs(corr[i,j]) > 0.5 else 'black')\nplt.colorbar(im, ax=ax, shrink=0.8, label='Correlation')\nax.set_title('Feature Correlation Matrix', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/corr_heatmap.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `find_correlated_pairs(X, feature_names, threshold)` that returns highly correlated pairs."
+      },
+      {
+        "type": "code",
+        "source": "def find_correlated_pairs(X, feature_names, threshold=0.7):\n    \"\"\"Find pairs of features with |correlation| > threshold.\n    Returns: list of dicts with 'feature_1', 'feature_2', 'correlation'\n             sorted by abs(correlation) descending\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test\npairs = find_correlated_pairs(X, names, threshold=0.5)\nfor p in pairs:\n    print(f\"{p['feature_1']} ↔ {p['feature_2']}: r = {p['correlation']:.3f}\")"
+      }
     ],
     "test_cases": [
       {

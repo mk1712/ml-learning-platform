@@ -8,11 +8,55 @@
     "sections": [
       {
         "heading": "What is Probability?",
-        "body": "Probability measures **how likely something is**, on a scale from 0 (impossible) to 1 (certain).\n\nThere are three ways to think about it:\n\n- **Classical**: Count favorable outcomes divided by total outcomes. Rolling a 4 on a fair die = 1/6.\n- **Frequentist**: Run the experiment many times and count. Flip a coin 10,000 times → heads appears ~50%.\n- **Bayesian**: Your degree of belief, updated with evidence. \"I'm 70% sure it'll rain\" → see dark clouds → now 90%.\n\nAll three agree on the math — they differ on what probability *means*."
+        "body": "Probability measures **how likely something is**, on a scale from 0 (impossible) to 1 (certain).\n\nThere are three ways to think about it:\n\n- **Classical**: Count favorable outcomes divided by total outcomes. Rolling a 4 on a fair die = 1/6.\n- **Frequentist**: Run the experiment many times and count. Flip a coin 10,000 times → heads appears ~50%.\n- **Bayesian**: Your degree of belief, updated with evidence. \"I'm 70% sure it'll rain\" → see dark clouds → now 90%.\n\nAll three agree on the math — they differ on what probability *means*.",
+        "visual": {
+          "type": "pie",
+          "title": "Three Views of Probability",
+          "labels": [
+            "Classical (Equally likely)",
+            "Frequentist (Long-run freq)",
+            "Bayesian (Degree of belief)"
+          ],
+          "datasets": [
+            {
+              "data": [
+                33,
+                33,
+                34
+              ],
+              "label": "Approaches"
+            }
+          ]
+        }
       },
       {
         "heading": "Sample Space & Events",
-        "body": "The **sample space** (Ω) is the set of all possible outcomes of an experiment.\n\n- Rolling a die: Ω = {1, 2, 3, 4, 5, 6}\n- Flipping two coins: Ω = {HH, HT, TH, TT}\n\nAn **event** is a subset of the sample space — the outcomes you care about.\n\n- Rolling even: A = {2, 4, 6} → P(A) = 3/6 = 0.5\n- Both coins heads: B = {HH} → P(B) = 1/4 = 0.25"
+        "body": "The **sample space** (Ω) is the set of all possible outcomes of an experiment.\n\n- Rolling a die: Ω = {1, 2, 3, 4, 5, 6}\n- Flipping two coins: Ω = {HH, HT, TH, TT}\n\nAn **event** is a subset of the sample space — the outcomes you care about.\n\n- Rolling even: A = {2, 4, 6} → P(A) = 3/6 = 0.5\n- Both coins heads: B = {HH} → P(B) = 1/4 = 0.25",
+        "visual": {
+          "type": "comparison",
+          "title": "Set Operations",
+          "items": [
+            {
+              "label": "Union (A ∪ B)",
+              "desc": "Either A or B occurs",
+              "color": "accent",
+              "value": "P(A) + P(B) - P(A∩B)"
+            },
+            {
+              "label": "Intersection (A ∩ B)",
+              "desc": "Both A and B occur",
+              "color": "success",
+              "value": "P(A) × P(B) if independent"
+            },
+            {
+              "label": "Complement (Aᶜ)",
+              "desc": "A does not occur",
+              "color": "danger",
+              "value": "1 - P(A)"
+            }
+          ],
+          "columns": 3
+        }
       },
       {
         "heading": "The Three Rules",
@@ -32,28 +76,55 @@
       }
     ],
     "key_formulas": [
-      {"name": "Complement", "latex": "P(\\bar{A}) = 1 - P(A)"},
-      {"name": "Addition", "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)"},
-      {"name": "Multiplication", "latex": "P(A \\cap B) = P(A) \\cdot P(B|A)"},
-      {"name": "Conditional", "latex": "P(A|B) = \\frac{P(A \\cap B)}{P(B)}"}
+      {
+        "name": "Complement",
+        "latex": "P(\\bar{A}) = 1 - P(A)"
+      },
+      {
+        "name": "Addition",
+        "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)"
+      },
+      {
+        "name": "Multiplication",
+        "latex": "P(A \\cap B) = P(A) \\cdot P(B|A)"
+      },
+      {
+        "name": "Conditional",
+        "latex": "P(A|B) = \\frac{P(A \\cap B)}{P(B)}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "A fair die is rolled. What is P(even OR greater than 4)?",
-      "options": ["1/2", "2/3", "5/6", "1/3"],
+      "options": [
+        "1/2",
+        "2/3",
+        "5/6",
+        "1/3"
+      ],
       "correct": 1,
       "explanation": "Even = {2,4,6}, Greater than 4 = {5,6}. Union = {2,4,5,6}. P = 4/6 = 2/3. We subtract the overlap {6} to avoid double-counting."
     },
     {
       "question": "Two independent events have P(A) = 0.3 and P(B) = 0.5. What is P(A and B)?",
-      "options": ["0.8", "0.15", "0.2", "0.35"],
+      "options": [
+        "0.8",
+        "0.15",
+        "0.2",
+        "0.35"
+      ],
       "correct": 1,
       "explanation": "For independent events, P(A ∩ B) = P(A) × P(B) = 0.3 × 0.5 = 0.15."
     },
     {
       "question": "A medical test is 95% accurate. The disease affects 1 in 1,000 people. You test positive. What's roughly the probability you're actually sick?",
-      "options": ["95%", "About 50%", "About 2%", "About 10%"],
+      "options": [
+        "95%",
+        "About 50%",
+        "About 2%",
+        "About 10%"
+      ],
       "correct": 2,
       "explanation": "This is the base rate fallacy. Out of 1,000 people: 1 true positive, ~50 false positives. So P(sick|positive) ≈ 1/51 ≈ 2%. Most positives are false alarms because the disease is rare."
     },
@@ -75,12 +146,30 @@
     "difficulty": "Easy",
     "starter_code": "import random\n\ndef monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }",
     "notebook_cells": [
-      { "type": "markdown", "source": "## Setup\nImport the libraries you'll need for the simulation." },
-      { "type": "code", "source": "import random" },
-      { "type": "markdown", "source": "## Your Solution\nImplement the `monty_hall` function. For each simulation:\n1. Randomly place the car behind one of 3 doors\n2. Player picks a door\n3. Host opens a door with a goat (not the player's door, not the car door)\n4. Track wins for **stay** and **switch** strategies" },
-      { "type": "code", "source": "def monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }" },
-      { "type": "markdown", "source": "## Test It\nRun the simulation and see the results." },
-      { "type": "code", "source": "result = monty_hall(10000)\nprint(f\"Stay win rate:   {result['stay']:.3f}\")\nprint(f\"Switch win rate: {result['switch']:.3f}\")" }
+      {
+        "type": "markdown",
+        "source": "## Setup\nImport the libraries you'll need for the simulation."
+      },
+      {
+        "type": "code",
+        "source": "import random"
+      },
+      {
+        "type": "markdown",
+        "source": "## Your Solution\nImplement the `monty_hall` function. For each simulation:\n1. Randomly place the car behind one of 3 doors\n2. Player picks a door\n3. Host opens a door with a goat (not the player's door, not the car door)\n4. Track wins for **stay** and **switch** strategies"
+      },
+      {
+        "type": "code",
+        "source": "def monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }"
+      },
+      {
+        "type": "markdown",
+        "source": "## Test It\nRun the simulation and see the results."
+      },
+      {
+        "type": "code",
+        "source": "result = monty_hall(10000)\nprint(f\"Stay win rate:   {result['stay']:.3f}\")\nprint(f\"Switch win rate: {result['switch']:.3f}\")"
+      }
     ],
     "test_cases": [
       {

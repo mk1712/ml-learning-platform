@@ -8,7 +8,44 @@
     "sections": [
       {
         "heading": "Beyond Linear Reduction",
-        "body": "PCA finds the best **linear** projection. But what if your data lives on a curved surface — a Swiss roll, a sphere, or some complex manifold?\n\nNonlinear dimensionality reduction methods preserve the **local structure** (nearby points stay nearby) even when the global structure is curved. The two most popular methods for visualization are **t-SNE** and **UMAP**."
+        "body": "PCA finds the best **linear** projection. But what if your data lives on a curved surface — a Swiss roll, a sphere, or some complex manifold?\n\nNonlinear dimensionality reduction methods preserve the **local structure** (nearby points stay nearby) even when the global structure is curved. The two most popular methods for visualization are **t-SNE** and **UMAP**.",
+        "visual": {
+          "type": "comparison",
+          "title": "Linear vs Nonlinear DR",
+          "items": [
+            {
+              "label": "PCA (Linear)",
+              "items": [
+                "Global structure",
+                "Fast: O(nd²)",
+                "Interpretable axes",
+                "Fails on curved manifolds"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "t-SNE",
+              "items": [
+                "Local cluster separation",
+                "Slow: O(n²)",
+                "Best 2D visualization",
+                "Non-deterministic"
+              ],
+              "color": "danger"
+            },
+            {
+              "label": "UMAP",
+              "items": [
+                "Local + global structure",
+                "Fast: O(n log n)",
+                "Any target dimension",
+                "Has inverse transform"
+              ],
+              "color": "success"
+            }
+          ],
+          "columns": 3
+        }
       },
       {
         "heading": "t-SNE",
@@ -20,7 +57,55 @@
       },
       {
         "heading": "UMAP",
-        "body": "**Uniform Manifold Approximation and Projection** is the modern alternative to t-SNE:\n\n- **Faster**: O(n log n) vs O(n²) for t-SNE\n- **Preserves global structure** better: related clusters stay near each other\n- **Scales to millions of points**: t-SNE struggles beyond ~100K\n- **Can reduce to any dimension**: useful for preprocessing, not just visualization\n- **Has an inverse transform**: can map new points, unlike t-SNE\n\nKey parameters:\n- `n_neighbors` (5-200): like perplexity — local vs global focus\n- `min_dist` (0-1): how tightly points can pack in the low-D space\n\nIn practice: **use UMAP for most visualization tasks** and when you need a general-purpose nonlinear reduction. Use t-SNE when you need the most separation between clusters."
+        "body": "**Uniform Manifold Approximation and Projection** is the modern alternative to t-SNE:\n\n- **Faster**: O(n log n) vs O(n²) for t-SNE\n- **Preserves global structure** better: related clusters stay near each other\n- **Scales to millions of points**: t-SNE struggles beyond ~100K\n- **Can reduce to any dimension**: useful for preprocessing, not just visualization\n- **Has an inverse transform**: can map new points, unlike t-SNE\n\nKey parameters:\n- `n_neighbors` (5-200): like perplexity — local vs global focus\n- `min_dist` (0-1): how tightly points can pack in the low-D space\n\nIn practice: **use UMAP for most visualization tasks** and when you need a general-purpose nonlinear reduction. Use t-SNE when you need the most separation between clusters.",
+        "visual": {
+          "type": "table",
+          "title": "Method Comparison",
+          "headers": [
+            "Feature",
+            "PCA",
+            "t-SNE",
+            "UMAP"
+          ],
+          "rows": [
+            [
+              "Speed",
+              "Very Fast",
+              "Slow",
+              "Fast"
+            ],
+            [
+              "Global structure",
+              "✓ Preserved",
+              "✗ Lost",
+              "~ Partial"
+            ],
+            [
+              "Cluster separation",
+              "~ Moderate",
+              "✓ Best",
+              "✓ Good"
+            ],
+            [
+              "Deterministic",
+              "✓ Yes",
+              "✗ No",
+              "✗ No"
+            ],
+            [
+              "New data",
+              "✓ Transform",
+              "✗ Refit",
+              "✓ Transform"
+            ],
+            [
+              "Best for",
+              "Preprocessing",
+              "Visualization",
+              "Both"
+            ]
+          ]
+        }
       },
       {
         "heading": "Important Caveats",
@@ -28,26 +113,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "t-SNE similarity (high-D)", "latex": "p_{j|i} = \\frac{\\exp(-||x_i - x_j||^2 / 2\\sigma_i^2)}{\\sum_{k \\ne i} \\exp(-||x_i - x_k||^2 / 2\\sigma_i^2)}"},
-      {"name": "t-SNE similarity (low-D)", "latex": "q_{ij} = \\frac{(1 + ||y_i - y_j||^2)^{-1}}{\\sum_{k \\ne l}(1 + ||y_k - y_l||^2)^{-1}}"}
+      {
+        "name": "t-SNE similarity (high-D)",
+        "latex": "p_{j|i} = \\frac{\\exp(-||x_i - x_j||^2 / 2\\sigma_i^2)}{\\sum_{k \\ne i} \\exp(-||x_i - x_k||^2 / 2\\sigma_i^2)}"
+      },
+      {
+        "name": "t-SNE similarity (low-D)",
+        "latex": "q_{ij} = \\frac{(1 + ||y_i - y_j||^2)^{-1}}{\\sum_{k \\ne l}(1 + ||y_k - y_l||^2)^{-1}}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "t-SNE uses a t-distribution in the low-dimensional space because:",
-      "options": ["It's faster to compute", "Its heavy tails prevent crowding of dissimilar points", "It makes the plot look better", "It's required for 2D projection"],
+      "options": [
+        "It's faster to compute",
+        "Its heavy tails prevent crowding of dissimilar points",
+        "It makes the plot look better",
+        "It's required for 2D projection"
+      ],
       "correct": 1,
       "explanation": "The t-distribution's heavy tails allow dissimilar points to be placed far apart in the embedding, solving the 'crowding problem' where everything would collapse together with a Gaussian."
     },
     {
       "question": "UMAP is generally preferred over t-SNE because:",
-      "options": ["It always gives better visualizations", "It's faster and preserves more global structure", "It was invented more recently", "It doesn't need hyperparameters"],
+      "options": [
+        "It always gives better visualizations",
+        "It's faster and preserves more global structure",
+        "It was invented more recently",
+        "It doesn't need hyperparameters"
+      ],
       "correct": 1,
       "explanation": "UMAP scales better (O(n log n)), preserves global structure (cluster relationships), supports inverse transforms, and can reduce to any dimension — not just 2D."
     },
     {
       "question": "Before running t-SNE on 10,000-dimensional data, you should:",
-      "options": ["Nothing, run it directly", "Apply PCA to ~50 dimensions first", "Remove all features", "Normalize to [0, 1]"],
+      "options": [
+        "Nothing, run it directly",
+        "Apply PCA to ~50 dimensions first",
+        "Remove all features",
+        "Normalize to [0, 1]"
+      ],
       "correct": 1,
       "explanation": "Pre-reducing with PCA to ~50 dimensions removes noise and dramatically speeds up t-SNE, often producing better results than running on the full high-dimensional data."
     }
@@ -62,15 +168,42 @@
       "Try different perplexity values for t-SNE: 5, 30, 100"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Nonlinear Dimensionality Reduction\nCompare PCA, t-SNE on a dataset with nonlinear structure."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import make_blobs\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. PCA vs t-SNE on Cluster Data\nSee how nonlinear methods separate clusters that PCA merges."},
-      {"type": "code", "source": "# Create 50-dimensional data with 5 clusters\nX, y = make_blobs(n_samples=1000, n_features=50, centers=5, cluster_std=2.0, random_state=42)\n\n# PCA to 2D\npca_2d = PCA(n_components=2).fit_transform(X)\n\n# t-SNE to 2D\ntsne_2d = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X)\n\nfig, axes = plt.subplots(1, 2, figsize=(14, 5))\ncolors = ['#818cf8', '#34d399', '#fb7185', '#fbbf24', '#c084fc']\n\nfor ax, data, title in [(axes[0], pca_2d, 'PCA'), (axes[1], tsne_2d, 't-SNE (perplexity=30)')]:\n    for c in range(5):\n        mask = y == c\n        ax.scatter(data[mask, 0], data[mask, 1], c=colors[c], s=15, alpha=0.6, label=f'Cluster {c}')\n    ax.set_title(title, fontsize=13)\n    ax.legend(fontsize=9, markerscale=2)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/pca_vs_tsne.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Effect of Perplexity\nSee how changing t-SNE's perplexity affects the visualization."},
-      {"type": "code", "source": "fig, axes = plt.subplots(1, 4, figsize=(18, 4))\nperplexities = [5, 15, 30, 100]\n\nfor ax, perp in zip(axes, perplexities):\n    emb = TSNE(n_components=2, perplexity=perp, random_state=42).fit_transform(X)\n    for c in range(5):\n        mask = y == c\n        ax.scatter(emb[mask, 0], emb[mask, 1], c=colors[c], s=10, alpha=0.6)\n    ax.set_title(f'Perplexity = {perp}', fontsize=12)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/tsne_perplexity.png', dpi=100)\nplt.show()\nprint('Low perplexity → tight clusters. High perplexity → more global structure.')"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `compare_reductions(X, y)` that runs both methods and measures cluster separation."},
-      {"type": "code", "source": "def compare_reductions(X, y):\n    \"\"\"Compare PCA and t-SNE for cluster separation.\n    Returns: dict with 'pca_silhouette', 'tsne_silhouette'\n    (silhouette score: higher = better separation, range [-1, 1])\n    \"\"\"\n    from sklearn.metrics import silhouette_score\n    # Your code here\n    pass"},
-      {"type": "code", "source": "result = compare_reductions(X, y)\nprint(f\"PCA silhouette:  {result['pca_silhouette']:.3f}\")\nprint(f\"t-SNE silhouette: {result['tsne_silhouette']:.3f}\")\nprint(f\"{'t-SNE' if result['tsne_silhouette'] > result['pca_silhouette'] else 'PCA'} separates clusters better!\")"}
+      {
+        "type": "markdown",
+        "source": "## Nonlinear Dimensionality Reduction\nCompare PCA, t-SNE on a dataset with nonlinear structure."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import make_blobs\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. PCA vs t-SNE on Cluster Data\nSee how nonlinear methods separate clusters that PCA merges."
+      },
+      {
+        "type": "code",
+        "source": "# Create 50-dimensional data with 5 clusters\nX, y = make_blobs(n_samples=1000, n_features=50, centers=5, cluster_std=2.0, random_state=42)\n\n# PCA to 2D\npca_2d = PCA(n_components=2).fit_transform(X)\n\n# t-SNE to 2D\ntsne_2d = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X)\n\nfig, axes = plt.subplots(1, 2, figsize=(14, 5))\ncolors = ['#818cf8', '#34d399', '#fb7185', '#fbbf24', '#c084fc']\n\nfor ax, data, title in [(axes[0], pca_2d, 'PCA'), (axes[1], tsne_2d, 't-SNE (perplexity=30)')]:\n    for c in range(5):\n        mask = y == c\n        ax.scatter(data[mask, 0], data[mask, 1], c=colors[c], s=15, alpha=0.6, label=f'Cluster {c}')\n    ax.set_title(title, fontsize=13)\n    ax.legend(fontsize=9, markerscale=2)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/pca_vs_tsne.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Effect of Perplexity\nSee how changing t-SNE's perplexity affects the visualization."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 4, figsize=(18, 4))\nperplexities = [5, 15, 30, 100]\n\nfor ax, perp in zip(axes, perplexities):\n    emb = TSNE(n_components=2, perplexity=perp, random_state=42).fit_transform(X)\n    for c in range(5):\n        mask = y == c\n        ax.scatter(emb[mask, 0], emb[mask, 1], c=colors[c], s=10, alpha=0.6)\n    ax.set_title(f'Perplexity = {perp}', fontsize=12)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/tsne_perplexity.png', dpi=100)\nplt.show()\nprint('Low perplexity → tight clusters. High perplexity → more global structure.')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `compare_reductions(X, y)` that runs both methods and measures cluster separation."
+      },
+      {
+        "type": "code",
+        "source": "def compare_reductions(X, y):\n    \"\"\"Compare PCA and t-SNE for cluster separation.\n    Returns: dict with 'pca_silhouette', 'tsne_silhouette'\n    (silhouette score: higher = better separation, range [-1, 1])\n    \"\"\"\n    from sklearn.metrics import silhouette_score\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "result = compare_reductions(X, y)\nprint(f\"PCA silhouette:  {result['pca_silhouette']:.3f}\")\nprint(f\"t-SNE silhouette: {result['tsne_silhouette']:.3f}\")\nprint(f\"{'t-SNE' if result['tsne_silhouette'] > result['pca_silhouette'] else 'PCA'} separates clusters better!\")"
+      }
     ],
     "test_cases": [
       {

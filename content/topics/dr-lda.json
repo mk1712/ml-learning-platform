@@ -8,7 +8,36 @@
     "sections": [
       {
         "heading": "PCA vs LDA: Unsupervised vs Supervised",
-        "body": "PCA finds directions that maximize **variance** — it ignores class labels. LDA finds directions that maximize **class separation**.\n\nImagine two classes that overlap when projected onto the direction of maximum variance. PCA would choose that direction anyway. LDA would find the direction that best separates the classes, even if it has less total variance.\n\nLDA is **supervised** dimensionality reduction: it uses the target labels to find the most discriminative projection."
+        "body": "PCA finds directions that maximize **variance** — it ignores class labels. LDA finds directions that maximize **class separation**.\n\nImagine two classes that overlap when projected onto the direction of maximum variance. PCA would choose that direction anyway. LDA would find the direction that best separates the classes, even if it has less total variance.\n\nLDA is **supervised** dimensionality reduction: it uses the target labels to find the most discriminative projection.",
+        "visual": {
+          "type": "venn",
+          "title": "PCA vs LDA",
+          "sets": [
+            {
+              "label": "PCA",
+              "items": [
+                "Unsupervised",
+                "Max variance"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "LDA",
+              "items": [
+                "Supervised",
+                "Max separation"
+              ],
+              "color": "success"
+            }
+          ],
+          "intersection": {
+            "label": "Both",
+            "items": [
+              "Linear projection",
+              "Eigendecomposition"
+            ]
+          }
+        }
       },
       {
         "heading": "How LDA Works",
@@ -24,27 +53,51 @@
       }
     ],
     "key_formulas": [
-      {"name": "Fisher Criterion", "latex": "J(\\mathbf{w}) = \\frac{\\mathbf{w}^T S_B \\mathbf{w}}{\\mathbf{w}^T S_W \\mathbf{w}}"},
-      {"name": "Between-class Scatter", "latex": "S_B = \\sum_{c=1}^C n_c (\\mu_c - \\mu)(\\mu_c - \\mu)^T"},
-      {"name": "Within-class Scatter", "latex": "S_W = \\sum_{c=1}^C \\sum_{x \\in c} (x - \\mu_c)(x - \\mu_c)^T"}
+      {
+        "name": "Fisher Criterion",
+        "latex": "J(\\mathbf{w}) = \\frac{\\mathbf{w}^T S_B \\mathbf{w}}{\\mathbf{w}^T S_W \\mathbf{w}}"
+      },
+      {
+        "name": "Between-class Scatter",
+        "latex": "S_B = \\sum_{c=1}^C n_c (\\mu_c - \\mu)(\\mu_c - \\mu)^T"
+      },
+      {
+        "name": "Within-class Scatter",
+        "latex": "S_W = \\sum_{c=1}^C \\sum_{x \\in c} (x - \\mu_c)(x - \\mu_c)^T"
+      }
     ]
   },
   "quiz": [
     {
       "question": "The key difference between PCA and LDA is:",
-      "options": ["PCA is faster", "LDA uses class labels to find discriminative directions", "PCA is nonlinear", "LDA always produces more components"],
+      "options": [
+        "PCA is faster",
+        "LDA uses class labels to find discriminative directions",
+        "PCA is nonlinear",
+        "LDA always produces more components"
+      ],
       "correct": 1,
       "explanation": "PCA maximizes variance (unsupervised), while LDA maximizes class separation (supervised). LDA uses the target labels to find the most useful projection for classification."
     },
     {
       "question": "With 5 classes, LDA can produce at most how many dimensions?",
-      "options": ["5", "4", "10", "Unlimited"],
+      "options": [
+        "5",
+        "4",
+        "10",
+        "Unlimited"
+      ],
       "correct": 1,
       "explanation": "LDA produces at most C-1 dimensions, where C is the number of classes. With 5 classes, that's 4 dimensions, because the between-class scatter matrix has rank C-1."
     },
     {
       "question": "LDA assumes classes have:",
-      "options": ["Different covariance matrices", "Equal covariance matrices", "No covariance", "Zero mean"],
+      "options": [
+        "Different covariance matrices",
+        "Equal covariance matrices",
+        "No covariance",
+        "Zero mean"
+      ],
       "correct": 1,
       "explanation": "LDA assumes equal covariance matrices across classes. When this doesn't hold, Quadratic Discriminant Analysis (QDA) is more appropriate — it fits a separate covariance per class."
     }
@@ -59,13 +112,34 @@
       "Visualize both 2D projections side by side with class colors"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## PCA vs LDA\nSee which reduction method is better for classification."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.discriminant_analysis import LinearDiscriminantAnalysis\nfrom sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Visual Comparison\nProject to 2D with PCA and LDA. See which separates classes better."},
-      {"type": "code", "source": "X, y = make_classification(n_samples=500, n_features=20, n_informative=5, n_redundant=10, n_classes=3, n_clusters_per_class=1, random_state=42)\n\npca_2d = PCA(n_components=2).fit_transform(X)\nlda_2d = LinearDiscriminantAnalysis(n_components=2).fit_transform(X, y)\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 5))\ncolors = ['#818cf8', '#34d399', '#fb7185']\n\nfor ax, data, title in [(axes[0], pca_2d, 'PCA (unsupervised)'), (axes[1], lda_2d, 'LDA (supervised)')]:\n    for c in range(3):\n        mask = y == c\n        ax.scatter(data[mask, 0], data[mask, 1], c=colors[c], s=20, alpha=0.6, label=f'Class {c}')\n    ax.set_title(title, fontsize=13)\n    ax.legend(fontsize=10)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/pca_vs_lda.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `pca_vs_lda(X, y, n_components)` that compares classification accuracy."},
-      {"type": "code", "source": "def pca_vs_lda(X, y, n_components=2):\n    \"\"\"Compare PCA and LDA for downstream classification.\n    Returns: dict with 'pca_accuracy', 'lda_accuracy', 'original_accuracy',\n             'pca_components', 'lda_components'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "result = pca_vs_lda(X, y, 2)\nprint(f\"Original ({X.shape[1]}D): {result['original_accuracy']:.1%}\")\nprint(f\"PCA (2D):     {result['pca_accuracy']:.1%}\")\nprint(f\"LDA (2D):     {result['lda_accuracy']:.1%}\")"}
+      {
+        "type": "markdown",
+        "source": "## PCA vs LDA\nSee which reduction method is better for classification."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.discriminant_analysis import LinearDiscriminantAnalysis\nfrom sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Visual Comparison\nProject to 2D with PCA and LDA. See which separates classes better."
+      },
+      {
+        "type": "code",
+        "source": "X, y = make_classification(n_samples=500, n_features=20, n_informative=5, n_redundant=10, n_classes=3, n_clusters_per_class=1, random_state=42)\n\npca_2d = PCA(n_components=2).fit_transform(X)\nlda_2d = LinearDiscriminantAnalysis(n_components=2).fit_transform(X, y)\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 5))\ncolors = ['#818cf8', '#34d399', '#fb7185']\n\nfor ax, data, title in [(axes[0], pca_2d, 'PCA (unsupervised)'), (axes[1], lda_2d, 'LDA (supervised)')]:\n    for c in range(3):\n        mask = y == c\n        ax.scatter(data[mask, 0], data[mask, 1], c=colors[c], s=20, alpha=0.6, label=f'Class {c}')\n    ax.set_title(title, fontsize=13)\n    ax.legend(fontsize=10)\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/pca_vs_lda.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `pca_vs_lda(X, y, n_components)` that compares classification accuracy."
+      },
+      {
+        "type": "code",
+        "source": "def pca_vs_lda(X, y, n_components=2):\n    \"\"\"Compare PCA and LDA for downstream classification.\n    Returns: dict with 'pca_accuracy', 'lda_accuracy', 'original_accuracy',\n             'pca_components', 'lda_components'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "result = pca_vs_lda(X, y, 2)\nprint(f\"Original ({X.shape[1]}D): {result['original_accuracy']:.1%}\")\nprint(f\"PCA (2D):     {result['pca_accuracy']:.1%}\")\nprint(f\"LDA (2D):     {result['lda_accuracy']:.1%}\")"
+      }
     ],
     "test_cases": [
       {

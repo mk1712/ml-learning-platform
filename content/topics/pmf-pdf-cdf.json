@@ -8,11 +8,68 @@
     "sections": [
       {
         "heading": "Describing Distributions",
-        "body": "A single probability like P(rain) = 0.3 tells you about one event. A **distribution** tells you the probability of *every* possible outcome at once.\n\nThere are two kinds of random variables:\n- **Discrete**: countable values (dice rolls, number of customers, coin flips)\n- **Continuous**: any value in a range (height, temperature, time)"
+        "body": "A single probability like P(rain) = 0.3 tells you about one event. A **distribution** tells you the probability of *every* possible outcome at once.\n\nThere are two kinds of random variables:\n- **Discrete**: countable values (dice rolls, number of customers, coin flips)\n- **Continuous**: any value in a range (height, temperature, time)",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "PMF: Fair Die Roll",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "datasets": [
+            {
+              "label": "P(X=x)",
+              "data": [
+                0.167,
+                0.167,
+                0.167,
+                0.167,
+                0.167,
+                0.167
+              ],
+              "color": "accent"
+            }
+          ],
+          "y_label": "Probability"
+        }
       },
       {
         "heading": "PMF — Probability Mass Function",
-        "body": "For **discrete** random variables, the PMF gives the probability of each exact value.\n\nP(X = x) for each possible x\n\n**Example**: Rolling a fair die.\n- P(X=1) = 1/6, P(X=2) = 1/6, ..., P(X=6) = 1/6\n\nAll probabilities must sum to 1. The PMF is like a bar chart — each bar is the probability of that specific outcome.\n\n**Key rule**: For any PMF, Σ P(X = xᵢ) = 1 over all possible values."
+        "body": "For **discrete** random variables, the PMF gives the probability of each exact value.\n\nP(X = x) for each possible x\n\n**Example**: Rolling a fair die.\n- P(X=1) = 1/6, P(X=2) = 1/6, ..., P(X=6) = 1/6\n\nAll probabilities must sum to 1. The PMF is like a bar chart — each bar is the probability of that specific outcome.\n\n**Key rule**: For any PMF, Σ P(X = xᵢ) = 1 over all possible values.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "line",
+          "title": "CDF: Cumulative Distribution",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "datasets": [
+            {
+              "label": "F(x) = P(X ≤ x)",
+              "data": [
+                0.167,
+                0.333,
+                0.5,
+                0.667,
+                0.833,
+                1.0
+              ],
+              "color": "success",
+              "fill": true
+            }
+          ],
+          "y_label": "Cumulative Probability"
+        }
       },
       {
         "heading": "PDF — Probability Density Function",
@@ -32,34 +89,66 @@
       }
     ],
     "key_formulas": [
-      {"name": "PMF", "latex": "P(X = x) \\text{ where } \\sum_i P(X = x_i) = 1"},
-      {"name": "PDF", "latex": "P(a \\leq X \\leq b) = \\int_a^b f(x)\\,dx"},
-      {"name": "CDF", "latex": "F(x) = P(X \\leq x)"},
-      {"name": "CDF to PDF", "latex": "f(x) = F'(x)"}
+      {
+        "name": "PMF",
+        "latex": "P(X = x) \\text{ where } \\sum_i P(X = x_i) = 1"
+      },
+      {
+        "name": "PDF",
+        "latex": "P(a \\leq X \\leq b) = \\int_a^b f(x)\\,dx"
+      },
+      {
+        "name": "CDF",
+        "latex": "F(x) = P(X \\leq x)"
+      },
+      {
+        "name": "CDF to PDF",
+        "latex": "f(x) = F'(x)"
+      }
     ]
   },
   "quiz": [
     {
       "question": "What does the PMF give you?",
-      "options": ["The probability density at a point", "The exact probability of each discrete value", "The cumulative probability up to a value", "The area under the curve"],
+      "options": [
+        "The probability density at a point",
+        "The exact probability of each discrete value",
+        "The cumulative probability up to a value",
+        "The area under the curve"
+      ],
       "correct": 1,
       "explanation": "PMF stands for Probability Mass Function. For discrete variables, it gives P(X = x) — the exact probability of each value."
     },
     {
       "question": "For a continuous random variable, what is P(X = 5)?",
-      "options": ["Depends on the distribution", "0", "0.5", "1/n where n is the range"],
+      "options": [
+        "Depends on the distribution",
+        "0",
+        "0.5",
+        "1/n where n is the range"
+      ],
       "correct": 1,
       "explanation": "For continuous variables, the probability of any exact value is always 0. Only intervals [a, b] have nonzero probability."
     },
     {
       "question": "Can a PDF value be greater than 1?",
-      "options": ["No, probabilities can never exceed 1", "Yes, because PDF values are densities, not probabilities", "Only for the uniform distribution", "Only at the peak"],
+      "options": [
+        "No, probabilities can never exceed 1",
+        "Yes, because PDF values are densities, not probabilities",
+        "Only for the uniform distribution",
+        "Only at the peak"
+      ],
       "correct": 1,
       "explanation": "PDF values represent density, not probability. A narrow distribution can have densities > 1 — what matters is that the total area under the curve equals 1."
     },
     {
       "question": "If F(30) = 0.75 for a CDF, what does this mean?",
-      "options": ["30% of values are below 75", "75% of values are ≤ 30", "The PDF at 30 is 0.75", "There's a 30% chance of exceeding 75"],
+      "options": [
+        "30% of values are below 75",
+        "75% of values are ≤ 30",
+        "The PDF at 30 is 0.75",
+        "There's a 30% chance of exceeding 75"
+      ],
       "correct": 1,
       "explanation": "F(x) = P(X ≤ x). So F(30) = 0.75 means 75% of values fall at or below 30."
     }
@@ -70,10 +159,22 @@
     "difficulty": "Easy",
     "starter_code": "def compute_pmf_cdf(data):\n    \"\"\"Compute PMF and CDF from a list of discrete values.\n    Returns: {'pmf': {value: probability}, 'cdf': {value: cumulative_prob}}\n    Both dicts should be sorted by value.\n    \"\"\"\n    pass",
     "notebook_cells": [
-      { "type": "markdown", "source": "## Goal\nCompute the **PMF** (probability mass function) and **CDF** (cumulative distribution function) from raw data." },
-      { "type": "code", "source": "def compute_pmf_cdf(data):\n    \"\"\"Compute PMF and CDF from a list of discrete values.\n    Returns: {'pmf': {value: probability}, 'cdf': {value: cumulative_prob}}\n    Both dicts should be sorted by value.\n    \"\"\"\n    pass" },
-      { "type": "markdown", "source": "## Test It\nTry your function on sample dice rolls." },
-      { "type": "code", "source": "import random\nrolls = [random.randint(1, 6) for _ in range(1000)]\nresult = compute_pmf_cdf(rolls)\nprint('PMF:', {k: round(v, 3) for k, v in result['pmf'].items()})\nprint('CDF:', {k: round(v, 3) for k, v in result['cdf'].items()})" }
+      {
+        "type": "markdown",
+        "source": "## Goal\nCompute the **PMF** (probability mass function) and **CDF** (cumulative distribution function) from raw data."
+      },
+      {
+        "type": "code",
+        "source": "def compute_pmf_cdf(data):\n    \"\"\"Compute PMF and CDF from a list of discrete values.\n    Returns: {'pmf': {value: probability}, 'cdf': {value: cumulative_prob}}\n    Both dicts should be sorted by value.\n    \"\"\"\n    pass"
+      },
+      {
+        "type": "markdown",
+        "source": "## Test It\nTry your function on sample dice rolls."
+      },
+      {
+        "type": "code",
+        "source": "import random\nrolls = [random.randint(1, 6) for _ in range(1000)]\nresult = compute_pmf_cdf(rolls)\nprint('PMF:', {k: round(v, 3) for k, v in result['pmf'].items()})\nprint('CDF:', {k: round(v, 3) for k, v in result['cdf'].items()})"
+      }
     ],
     "test_cases": [
       {

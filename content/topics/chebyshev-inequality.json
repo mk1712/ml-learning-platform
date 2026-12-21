@@ -8,7 +8,42 @@
     "sections": [
       {
         "heading": "A Universal Bound",
-        "body": "Chebyshev's inequality is one of the most general results in probability. For **any** distribution with finite mean μ and variance σ²:\n\n$$P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}$$\n\nIn words: the probability of being more than k standard deviations from the mean is at most 1/k².\n\n- k=2: at most 25% of data beyond 2σ (vs. 5% for normal)\n- k=3: at most 11% beyond 3σ (vs. 0.3% for normal)\n- k=10: at most 1% beyond 10σ\n\nIt's **much looser** than the 68-95-99.7 rule — but it works for EVERY distribution, not just the normal."
+        "body": "Chebyshev's inequality is one of the most general results in probability. For **any** distribution with finite mean μ and variance σ²:\n\n$$P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}$$\n\nIn words: the probability of being more than k standard deviations from the mean is at most 1/k².\n\n- k=2: at most 25% of data beyond 2σ (vs. 5% for normal)\n- k=3: at most 11% beyond 3σ (vs. 0.3% for normal)\n- k=10: at most 1% beyond 10σ\n\nIt's **much looser** than the 68-95-99.7 rule — but it works for EVERY distribution, not just the normal.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "Chebyshev's Bound vs Normal Distribution",
+          "labels": [
+            "±1σ",
+            "±2σ",
+            "±3σ",
+            "±4σ"
+          ],
+          "datasets": [
+            {
+              "label": "Chebyshev bound (any distribution)",
+              "data": [
+                0,
+                75,
+                89,
+                94
+              ],
+              "color": "warning"
+            },
+            {
+              "label": "Actual (Normal)",
+              "data": [
+                68,
+                95,
+                99.7,
+                99.99
+              ],
+              "color": "accent"
+            }
+          ],
+          "y_label": "% within range",
+          "y_percent": true
+        }
       },
       {
         "heading": "Why It Matters for ML",
@@ -24,27 +59,51 @@
       }
     ],
     "key_formulas": [
-      {"name": "Chebyshev's Inequality", "latex": "P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}"},
-      {"name": "Markov's Inequality", "latex": "P(X \\ge a) \\le \\frac{E[X]}{a}"},
-      {"name": "Hoeffding's Bound", "latex": "P(|\\bar{X} - \\mu| \\ge t) \\le 2\\exp\\left(-\\frac{2nt^2}{(b-a)^2}\\right)"}
+      {
+        "name": "Chebyshev's Inequality",
+        "latex": "P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}"
+      },
+      {
+        "name": "Markov's Inequality",
+        "latex": "P(X \\ge a) \\le \\frac{E[X]}{a}"
+      },
+      {
+        "name": "Hoeffding's Bound",
+        "latex": "P(|\\bar{X} - \\mu| \\ge t) \\le 2\\exp\\left(-\\frac{2nt^2}{(b-a)^2}\\right)"
+      }
     ]
   },
   "quiz": [
     {
       "question": "According to Chebyshev's inequality, at most what fraction of data can lie beyond 3 standard deviations?",
-      "options": ["0.3%", "5%", "11.1%", "33.3%"],
+      "options": [
+        "0.3%",
+        "5%",
+        "11.1%",
+        "33.3%"
+      ],
       "correct": 2,
       "explanation": "Chebyshev says P(|X-μ| ≥ 3σ) ≤ 1/3² = 1/9 ≈ 11.1%. For a normal distribution it's only 0.3%, but Chebyshev's bound holds for ANY distribution."
     },
     {
       "question": "Chebyshev's inequality is useful because:",
-      "options": ["It's the tightest bound available", "It works for any distribution with finite mean and variance", "It assumes normality", "It requires independent samples"],
+      "options": [
+        "It's the tightest bound available",
+        "It works for any distribution with finite mean and variance",
+        "It assumes normality",
+        "It requires independent samples"
+      ],
       "correct": 1,
       "explanation": "Chebyshev works for ANY distribution (not just normal) as long as the mean and variance exist. It's not the tightest bound, but it's the most universally applicable."
     },
     {
       "question": "Which bound is tightest for sums of independent bounded random variables?",
-      "options": ["Markov's inequality", "Chebyshev's inequality", "Hoeffding's inequality", "They're all equally tight"],
+      "options": [
+        "Markov's inequality",
+        "Chebyshev's inequality",
+        "Hoeffding's inequality",
+        "They're all equally tight"
+      ],
       "correct": 2,
       "explanation": "Hoeffding's inequality gives exponentially tight bounds for sums of independent bounded random variables, much tighter than Markov or Chebyshev, but it requires stronger assumptions."
     }
@@ -59,13 +118,34 @@
       "The gap between Chebyshev and reality shows how conservative the bound is"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Chebyshev's Inequality\nSee how this universal bound compares to reality."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Chebyshev vs Reality\nCompare the bound to actual tail probabilities for different distributions."},
-      {"type": "code", "source": "k_values = np.linspace(1, 5, 20)\nchebyshev = 1 / k_values**2\n\n# Actual tail probabilities for different distributions\nn = 100000\ndistributions = {\n    'Normal': np.random.normal(0, 1, n),\n    'Exponential': np.random.exponential(1, n),\n    'Uniform': np.random.uniform(-1, 1, n),\n    'Heavy-tailed (t₃)': np.random.standard_t(3, n)\n}\n\nfig, ax = plt.subplots(figsize=(10, 6))\nax.plot(k_values, chebyshev, 'k--', linewidth=3, label='Chebyshev bound (1/k²)')\n\ncolors = ['#818cf8', '#34d399', '#fbbf24', '#fb7185']\nfor (name, data), c in zip(distributions.items(), colors):\n    mu, sigma = np.mean(data), np.std(data)\n    actual = [np.mean(np.abs(data - mu) >= k * sigma) for k in k_values]\n    ax.plot(k_values, actual, linewidth=2, label=name, color=c)\n\nax.set_xlabel('k (standard deviations)', fontsize=12)\nax.set_ylabel('P(|X - μ| ≥ kσ)', fontsize=12)\nax.set_title(\"Chebyshev's Bound vs Actual Tail Probability\", fontsize=13)\nax.set_yscale('log')\nax.legend(fontsize=10)\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/chebyshev.png', dpi=100)\nplt.show()\nprint('The Chebyshev bound is always above the actual probability — it\\'s a valid upper bound!')"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `chebyshev_anomaly_detector(data, k)` — distribution-free anomaly detection."},
-      {"type": "code", "source": "def chebyshev_anomaly_detector(data, k=3):\n    \"\"\"Distribution-free anomaly detection using Chebyshev's inequality.\n    Returns: dict with 'mean', 'std', 'threshold_low', 'threshold_high',\n             'max_anomaly_rate' (1/k²), 'anomalies' (indices),\n             'actual_anomaly_rate'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test\ndata = np.concatenate([np.random.normal(100, 10, 1000), [200, 10, 250]])\nresult = chebyshev_anomaly_detector(data, k=3)\nprint(f\"Threshold: [{result['threshold_low']:.1f}, {result['threshold_high']:.1f}]\")\nprint(f\"Max anomaly rate (Chebyshev): {result['max_anomaly_rate']:.2%}\")\nprint(f\"Actual anomaly rate: {result['actual_anomaly_rate']:.2%}\")\nprint(f\"Anomaly indices: {result['anomalies']}\")"}
+      {
+        "type": "markdown",
+        "source": "## Chebyshev's Inequality\nSee how this universal bound compares to reality."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Chebyshev vs Reality\nCompare the bound to actual tail probabilities for different distributions."
+      },
+      {
+        "type": "code",
+        "source": "k_values = np.linspace(1, 5, 20)\nchebyshev = 1 / k_values**2\n\n# Actual tail probabilities for different distributions\nn = 100000\ndistributions = {\n    'Normal': np.random.normal(0, 1, n),\n    'Exponential': np.random.exponential(1, n),\n    'Uniform': np.random.uniform(-1, 1, n),\n    'Heavy-tailed (t₃)': np.random.standard_t(3, n)\n}\n\nfig, ax = plt.subplots(figsize=(10, 6))\nax.plot(k_values, chebyshev, 'k--', linewidth=3, label='Chebyshev bound (1/k²)')\n\ncolors = ['#818cf8', '#34d399', '#fbbf24', '#fb7185']\nfor (name, data), c in zip(distributions.items(), colors):\n    mu, sigma = np.mean(data), np.std(data)\n    actual = [np.mean(np.abs(data - mu) >= k * sigma) for k in k_values]\n    ax.plot(k_values, actual, linewidth=2, label=name, color=c)\n\nax.set_xlabel('k (standard deviations)', fontsize=12)\nax.set_ylabel('P(|X - μ| ≥ kσ)', fontsize=12)\nax.set_title(\"Chebyshev's Bound vs Actual Tail Probability\", fontsize=13)\nax.set_yscale('log')\nax.legend(fontsize=10)\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/chebyshev.png', dpi=100)\nplt.show()\nprint('The Chebyshev bound is always above the actual probability — it\\'s a valid upper bound!')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `chebyshev_anomaly_detector(data, k)` — distribution-free anomaly detection."
+      },
+      {
+        "type": "code",
+        "source": "def chebyshev_anomaly_detector(data, k=3):\n    \"\"\"Distribution-free anomaly detection using Chebyshev's inequality.\n    Returns: dict with 'mean', 'std', 'threshold_low', 'threshold_high',\n             'max_anomaly_rate' (1/k²), 'anomalies' (indices),\n             'actual_anomaly_rate'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test\ndata = np.concatenate([np.random.normal(100, 10, 1000), [200, 10, 250]])\nresult = chebyshev_anomaly_detector(data, k=3)\nprint(f\"Threshold: [{result['threshold_low']:.1f}, {result['threshold_high']:.1f}]\")\nprint(f\"Max anomaly rate (Chebyshev): {result['max_anomaly_rate']:.2%}\")\nprint(f\"Actual anomaly rate: {result['actual_anomaly_rate']:.2%}\")\nprint(f\"Anomaly indices: {result['anomalies']}\")"
+      }
     ],
     "test_cases": [
       {

@@ -8,7 +8,41 @@
     "sections": [
       {
         "heading": "Point Estimates Are Not Enough",
-        "body": "Your model's accuracy is 87.3%. Is that reliable, or could it be anywhere from 82% to 92%?\n\nA **point estimate** (a single number) gives no sense of uncertainty. A **confidence interval** (CI) adds a range that quantifies how precisely you've measured something.\n\nA 95% CI means: if you repeated the experiment many times, about 95% of the computed intervals would contain the true value.\n\nCommon misconception: a 95% CI does NOT mean there's a 95% probability the true value is in this specific interval. The true value is fixed — it's either in the interval or not."
+        "body": "Your model's accuracy is 87.3%. Is that reliable, or could it be anywhere from 82% to 92%?\n\nA **point estimate** (a single number) gives no sense of uncertainty. A **confidence interval** (CI) adds a range that quantifies how precisely you've measured something.\n\nA 95% CI means: if you repeated the experiment many times, about 95% of the computed intervals would contain the true value.\n\nCommon misconception: a 95% CI does NOT mean there's a 95% probability the true value is in this specific interval. The true value is fixed — it's either in the interval or not.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "Confidence Level vs Interval Width",
+          "labels": [
+            "80%",
+            "90%",
+            "95%",
+            "99%"
+          ],
+          "datasets": [
+            {
+              "label": "z-multiplier",
+              "data": [
+                1.28,
+                1.645,
+                1.96,
+                2.576
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Relative Width",
+              "data": [
+                1.0,
+                1.28,
+                1.53,
+                2.01
+              ],
+              "color": "purple"
+            }
+          ],
+          "y_label": "Value"
+        }
       },
       {
         "heading": "Building a Confidence Interval",
@@ -28,33 +62,62 @@
       }
     ],
     "key_formulas": [
-      {"name": "CI for Mean", "latex": "\\bar{x} \\pm z_{\\alpha/2} \\cdot \\frac{\\sigma}{\\sqrt{n}}"},
-      {"name": "CI for Proportion", "latex": "\\hat{p} \\pm z_{\\alpha/2} \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}"},
-      {"name": "95% CI z-value", "latex": "z_{0.025} = 1.96"}
+      {
+        "name": "CI for Mean",
+        "latex": "\\bar{x} \\pm z_{\\alpha/2} \\cdot \\frac{\\sigma}{\\sqrt{n}}"
+      },
+      {
+        "name": "CI for Proportion",
+        "latex": "\\hat{p} \\pm z_{\\alpha/2} \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}"
+      },
+      {
+        "name": "95% CI z-value",
+        "latex": "z_{0.025} = 1.96"
+      }
     ]
   },
   "quiz": [
     {
       "question": "A 95% confidence interval means:",
-      "options": ["There's a 95% chance the true value is in this interval", "95% of similarly constructed intervals would contain the true value", "The estimate is 95% accurate", "5% of the data is outside the interval"],
+      "options": [
+        "There's a 95% chance the true value is in this interval",
+        "95% of similarly constructed intervals would contain the true value",
+        "The estimate is 95% accurate",
+        "5% of the data is outside the interval"
+      ],
       "correct": 1,
       "explanation": "The frequentist interpretation: if you repeated the experiment many times, about 95% of the resulting CIs would contain the true parameter. Any specific CI either does or doesn't."
     },
     {
       "question": "To make a confidence interval narrower, you can:",
-      "options": ["Increase the confidence level", "Decrease the sample size", "Increase the sample size", "Use a wider distribution"],
+      "options": [
+        "Increase the confidence level",
+        "Decrease the sample size",
+        "Increase the sample size",
+        "Use a wider distribution"
+      ],
       "correct": 2,
       "explanation": "CI width is proportional to 1/√n. More data = smaller standard error = narrower CI. Increasing confidence level (e.g., 95% → 99%) makes it wider."
     },
     {
       "question": "Your model accuracy is 0.90 with 95% CI [0.87, 0.93]. A rival model has accuracy 0.88 with 95% CI [0.85, 0.91]. Can you conclude your model is better?",
-      "options": ["Yes, 0.90 > 0.88", "No, the intervals overlap", "Yes, with 95% confidence", "Only if p < 0.05"],
+      "options": [
+        "Yes, 0.90 > 0.88",
+        "No, the intervals overlap",
+        "Yes, with 95% confidence",
+        "Only if p < 0.05"
+      ],
       "correct": 1,
       "explanation": "The CIs overlap substantially ([0.87-0.91]), meaning the difference could be due to chance. You can't confidently say one is better. A paired test on the same data would be more conclusive."
     },
     {
       "question": "With 100 test examples and 90% accuracy, the approximate 95% CI half-width is:",
-      "options": ["±1%", "±6%", "±10%", "±3%"],
+      "options": [
+        "±1%",
+        "±6%",
+        "±10%",
+        "±3%"
+      ],
       "correct": 1,
       "explanation": "SE = √(0.9 × 0.1 / 100) = √0.0009 = 0.03. CI half-width = 1.96 × 0.03 ≈ 0.06 or 6%. This shows 100 test examples gives surprisingly imprecise estimates."
     }
@@ -69,13 +132,34 @@
       "Plot CI width vs sample size on a log scale to see the √n relationship clearly"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Confidence Intervals\nBuild intuition for uncertainty quantification."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. How CI Width Changes with Sample Size\nVisualize why bigger samples give tighter estimates."},
-      {"type": "code", "source": "sample_sizes = [10, 25, 50, 100, 250, 500, 1000, 5000]\nci_widths = []\ntrue_mean = 50\ntrue_std = 15\n\nfor n in sample_sizes:\n    se = true_std / np.sqrt(n)\n    width = 2 * 1.96 * se\n    ci_widths.append(width)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(sample_sizes, ci_widths, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nfor n, w in zip(sample_sizes, ci_widths):\n    ax.annotate(f'±{w/2:.1f}', (n, w), textcoords='offset points',\n                xytext=(10, 5), fontsize=9, color='#a1a1aa')\nax.set_xscale('log')\nax.set_xlabel('Sample Size (log scale)', fontsize=12)\nax.set_ylabel('95% CI Width', fontsize=12)\nax.set_title('Confidence Interval Width vs Sample Size', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/ci_width.png', dpi=100)\nplt.show()\nprint(f'n=10: CI width ±{ci_widths[0]/2:.1f} | n=1000: CI width ±{ci_widths[-2]/2:.1f}')"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `confidence_interval(data, confidence, ci_type)` that computes CIs."},
-      {"type": "code", "source": "def confidence_interval(data, confidence=0.95, ci_type='mean'):\n    \"\"\"Compute a confidence interval.\n    ci_type: 'mean' (for continuous data) or 'proportion' (for binary data)\n    Returns: dict with 'estimate', 'ci_lower', 'ci_upper', 'margin_of_error'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test with continuous data\ndata = np.random.normal(100, 15, 200)\nresult = confidence_interval(data, 0.95, 'mean')\nprint(f\"Mean: {result['estimate']:.2f}\")\nprint(f\"95% CI: [{result['ci_lower']:.2f}, {result['ci_upper']:.2f}]\")\nprint(f\"Margin of error: ±{result['margin_of_error']:.2f}\")\n\n# Test with binary data (accuracy)\naccuracy_data = np.array([1]*87 + [0]*13)  # 87% accuracy, n=100\nresult2 = confidence_interval(accuracy_data, 0.95, 'proportion')\nprint(f\"\\nProportion: {result2['estimate']:.2f}\")\nprint(f\"95% CI: [{result2['ci_lower']:.2f}, {result2['ci_upper']:.2f}]\")"}
+      {
+        "type": "markdown",
+        "source": "## Confidence Intervals\nBuild intuition for uncertainty quantification."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. How CI Width Changes with Sample Size\nVisualize why bigger samples give tighter estimates."
+      },
+      {
+        "type": "code",
+        "source": "sample_sizes = [10, 25, 50, 100, 250, 500, 1000, 5000]\nci_widths = []\ntrue_mean = 50\ntrue_std = 15\n\nfor n in sample_sizes:\n    se = true_std / np.sqrt(n)\n    width = 2 * 1.96 * se\n    ci_widths.append(width)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(sample_sizes, ci_widths, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nfor n, w in zip(sample_sizes, ci_widths):\n    ax.annotate(f'±{w/2:.1f}', (n, w), textcoords='offset points',\n                xytext=(10, 5), fontsize=9, color='#a1a1aa')\nax.set_xscale('log')\nax.set_xlabel('Sample Size (log scale)', fontsize=12)\nax.set_ylabel('95% CI Width', fontsize=12)\nax.set_title('Confidence Interval Width vs Sample Size', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/ci_width.png', dpi=100)\nplt.show()\nprint(f'n=10: CI width ±{ci_widths[0]/2:.1f} | n=1000: CI width ±{ci_widths[-2]/2:.1f}')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `confidence_interval(data, confidence, ci_type)` that computes CIs."
+      },
+      {
+        "type": "code",
+        "source": "def confidence_interval(data, confidence=0.95, ci_type='mean'):\n    \"\"\"Compute a confidence interval.\n    ci_type: 'mean' (for continuous data) or 'proportion' (for binary data)\n    Returns: dict with 'estimate', 'ci_lower', 'ci_upper', 'margin_of_error'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test with continuous data\ndata = np.random.normal(100, 15, 200)\nresult = confidence_interval(data, 0.95, 'mean')\nprint(f\"Mean: {result['estimate']:.2f}\")\nprint(f\"95% CI: [{result['ci_lower']:.2f}, {result['ci_upper']:.2f}]\")\nprint(f\"Margin of error: ±{result['margin_of_error']:.2f}\")\n\n# Test with binary data (accuracy)\naccuracy_data = np.array([1]*87 + [0]*13)  # 87% accuracy, n=100\nresult2 = confidence_interval(accuracy_data, 0.95, 'proportion')\nprint(f\"\\nProportion: {result2['estimate']:.2f}\")\nprint(f\"95% CI: [{result2['ci_lower']:.2f}, {result2['ci_upper']:.2f}]\")"
+      }
     ],
     "test_cases": [
       {

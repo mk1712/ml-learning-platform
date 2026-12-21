@@ -8,7 +8,34 @@
     "sections": [
       {
         "heading": "When the Bell Curve Lies",
-        "body": "The normal distribution predicts that extreme events are vanishingly rare. A 10-sigma event should happen once in the lifetime of the universe.\n\nBut in the real world, extreme events happen far more often than the normal distribution predicts. Stock market crashes, viral tweets, earthquake magnitudes, city populations, wealth distribution — these all have **heavy tails**, where extreme values are much more likely than a Gaussian would suggest.\n\nIn ML, ignoring heavy tails leads to:\n- Models that break on outliers\n- Risk estimates that are dangerously wrong\n- Loss functions that don't converge because of extreme gradients"
+        "body": "The normal distribution predicts that extreme events are vanishingly rare. A 10-sigma event should happen once in the lifetime of the universe.\n\nBut in the real world, extreme events happen far more often than the normal distribution predicts. Stock market crashes, viral tweets, earthquake magnitudes, city populations, wealth distribution — these all have **heavy tails**, where extreme values are much more likely than a Gaussian would suggest.\n\nIn ML, ignoring heavy tails leads to:\n- Models that break on outliers\n- Risk estimates that are dangerously wrong\n- Loss functions that don't converge because of extreme gradients",
+        "visual": {
+          "type": "comparison",
+          "title": "Normal vs Heavy-Tailed",
+          "items": [
+            {
+              "label": "Normal (Gaussian)",
+              "items": [
+                "Thin tails — extremes are rare",
+                "Kurtosis ≈ 3",
+                "Safe for most assumptions",
+                "Example: heights, test scores"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Heavy-Tailed",
+              "items": [
+                "Fat tails — extremes are common",
+                "Kurtosis > 3 (leptokurtic)",
+                "Mean/variance can be misleading",
+                "Example: stock returns, wealth"
+              ],
+              "color": "danger"
+            }
+          ],
+          "columns": 2
+        }
       },
       {
         "heading": "Power Law Distributions",
@@ -28,33 +55,62 @@
       }
     ],
     "key_formulas": [
-      {"name": "Power Law", "latex": "P(x) \\propto x^{-\\alpha}"},
-      {"name": "Log-Normal", "latex": "f(x) = \\frac{1}{x\\sigma\\sqrt{2\\pi}} e^{-\\frac{(\\ln x - \\mu)^2}{2\\sigma^2}}"},
-      {"name": "Huber Loss", "latex": "L_\\delta(a) = \\begin{cases} \\frac{1}{2}a^2 & |a| \\le \\delta \\\\ \\delta(|a| - \\frac{\\delta}{2}) & |a| > \\delta \\end{cases}"}
+      {
+        "name": "Power Law",
+        "latex": "P(x) \\propto x^{-\\alpha}"
+      },
+      {
+        "name": "Log-Normal",
+        "latex": "f(x) = \\frac{1}{x\\sigma\\sqrt{2\\pi}} e^{-\\frac{(\\ln x - \\mu)^2}{2\\sigma^2}}"
+      },
+      {
+        "name": "Huber Loss",
+        "latex": "L_\\delta(a) = \\begin{cases} \\frac{1}{2}a^2 & |a| \\le \\delta \\\\ \\delta(|a| - \\frac{\\delta}{2}) & |a| > \\delta \\end{cases}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "Which of these does NOT follow a heavy-tailed distribution?",
-      "options": ["Human heights", "City populations", "Wealth distribution", "Website traffic"],
+      "options": [
+        "Human heights",
+        "City populations",
+        "Wealth distribution",
+        "Website traffic"
+      ],
       "correct": 0,
       "explanation": "Human heights follow an approximately normal distribution. The others all follow power-law or similar heavy-tailed distributions with extreme outliers."
     },
     {
       "question": "If your training data has extreme outliers, which loss function is most robust?",
-      "options": ["Mean Squared Error", "Huber Loss", "Cross-Entropy", "Hinge Loss"],
+      "options": [
+        "Mean Squared Error",
+        "Huber Loss",
+        "Cross-Entropy",
+        "Hinge Loss"
+      ],
       "correct": 1,
       "explanation": "Huber loss behaves like MSE for small errors (quadratic) but like MAE for large errors (linear), preventing outliers from dominating the gradient."
     },
     {
       "question": "What transformation is commonly applied to right-skewed data like income or prices?",
-      "options": ["Square", "Log transform", "Inverse", "No transform needed"],
+      "options": [
+        "Square",
+        "Log transform",
+        "Inverse",
+        "No transform needed"
+      ],
       "correct": 1,
       "explanation": "Log transformation compresses the long right tail and can make right-skewed (log-normal) data approximately normal, improving model performance."
     },
     {
       "question": "In Zipf's law for word frequencies, the nth most common word appears roughly proportional to:",
-      "options": ["1/n", "1/n²", "1/√n", "1/log(n)"],
+      "options": [
+        "1/n",
+        "1/n²",
+        "1/√n",
+        "1/log(n)"
+      ],
       "correct": 0,
       "explanation": "Zipf's law states that frequency is inversely proportional to rank: f ∝ 1/n. The 2nd most common word appears ~half as often as the 1st."
     }
@@ -69,15 +125,42 @@
       "Compare histograms before and after transformation to see the effect"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Heavy Tails: Seeing Is Believing\nLet's compare normal vs heavy-tailed distributions and learn to handle them."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Normal vs Power Law vs Log-Normal\nVisualize how tails differ across distributions."},
-      {"type": "code", "source": "fig, axes = plt.subplots(1, 3, figsize=(15, 4))\n\n# Normal\nnormal_data = np.random.normal(5, 1, 10000)\naxes[0].hist(normal_data, bins=60, color='#818cf8', alpha=0.8, edgecolor='none')\naxes[0].set_title(f'Normal (kurtosis={stats.kurtosis(normal_data, fisher=False):.2f})', fontsize=11)\naxes[0].set_xlim(-2, 12)\n\n# Log-Normal\nlognormal_data = np.random.lognormal(1, 1, 10000)\naxes[1].hist(lognormal_data, bins=100, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title(f'Log-Normal (kurtosis={stats.kurtosis(lognormal_data, fisher=False):.2f})', fontsize=11)\naxes[1].set_xlim(0, 40)\n\n# Power Law (Pareto)\npareto_data = (np.random.pareto(2, 10000) + 1) * 2\naxes[2].hist(pareto_data, bins=100, color='#fb7185', alpha=0.8, edgecolor='none')\naxes[2].set_title(f'Pareto/Power Law (kurtosis={stats.kurtosis(pareto_data, fisher=False):.2f})', fontsize=11)\naxes[2].set_xlim(0, 40)\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/heavy_tails.png', dpi=100)\nplt.show()\nprint('Notice how kurtosis increases with tail heaviness!')"},
-      {"type": "markdown", "source": "### 2. Log Transform Effect\nSee how log transform tames heavy tails."},
-      {"type": "code", "source": "fig, axes = plt.subplots(1, 2, figsize=(12, 4))\n\ndata = np.random.lognormal(2, 1.5, 10000)\naxes[0].hist(data, bins=80, color='#fb7185', alpha=0.8, edgecolor='none')\naxes[0].set_title('Before: Log-Normal (skewed)', fontsize=12)\naxes[0].set_xlabel('Value')\n\nlog_data = np.log1p(data)\naxes[1].hist(log_data, bins=80, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title('After: log(1+x) transform', fontsize=12)\naxes[1].set_xlabel('log(1 + Value)')\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/log_transform.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `handle_heavy_tail(data)` that returns a dict with analysis and transformed data."},
-      {"type": "code", "source": "def handle_heavy_tail(data):\n    \"\"\"Analyze and transform heavy-tailed data.\n    Returns: dict with 'kurtosis', 'is_heavy_tailed' (kurtosis > 4),\n             'skewness', 'transformed' (log1p if heavy-tailed, else original),\n             'transform_used' ('log1p' or 'none')\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test\nresult = handle_heavy_tail(np.random.lognormal(2, 1.5, 10000))\nprint(f\"Kurtosis: {result['kurtosis']:.2f}\")\nprint(f\"Heavy-tailed: {result['is_heavy_tailed']}\")\nprint(f\"Transform used: {result['transform_used']}\")"}
+      {
+        "type": "markdown",
+        "source": "## Heavy Tails: Seeing Is Believing\nLet's compare normal vs heavy-tailed distributions and learn to handle them."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Normal vs Power Law vs Log-Normal\nVisualize how tails differ across distributions."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 3, figsize=(15, 4))\n\n# Normal\nnormal_data = np.random.normal(5, 1, 10000)\naxes[0].hist(normal_data, bins=60, color='#818cf8', alpha=0.8, edgecolor='none')\naxes[0].set_title(f'Normal (kurtosis={stats.kurtosis(normal_data, fisher=False):.2f})', fontsize=11)\naxes[0].set_xlim(-2, 12)\n\n# Log-Normal\nlognormal_data = np.random.lognormal(1, 1, 10000)\naxes[1].hist(lognormal_data, bins=100, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title(f'Log-Normal (kurtosis={stats.kurtosis(lognormal_data, fisher=False):.2f})', fontsize=11)\naxes[1].set_xlim(0, 40)\n\n# Power Law (Pareto)\npareto_data = (np.random.pareto(2, 10000) + 1) * 2\naxes[2].hist(pareto_data, bins=100, color='#fb7185', alpha=0.8, edgecolor='none')\naxes[2].set_title(f'Pareto/Power Law (kurtosis={stats.kurtosis(pareto_data, fisher=False):.2f})', fontsize=11)\naxes[2].set_xlim(0, 40)\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/heavy_tails.png', dpi=100)\nplt.show()\nprint('Notice how kurtosis increases with tail heaviness!')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Log Transform Effect\nSee how log transform tames heavy tails."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 2, figsize=(12, 4))\n\ndata = np.random.lognormal(2, 1.5, 10000)\naxes[0].hist(data, bins=80, color='#fb7185', alpha=0.8, edgecolor='none')\naxes[0].set_title('Before: Log-Normal (skewed)', fontsize=12)\naxes[0].set_xlabel('Value')\n\nlog_data = np.log1p(data)\naxes[1].hist(log_data, bins=80, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title('After: log(1+x) transform', fontsize=12)\naxes[1].set_xlabel('log(1 + Value)')\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/log_transform.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `handle_heavy_tail(data)` that returns a dict with analysis and transformed data."
+      },
+      {
+        "type": "code",
+        "source": "def handle_heavy_tail(data):\n    \"\"\"Analyze and transform heavy-tailed data.\n    Returns: dict with 'kurtosis', 'is_heavy_tailed' (kurtosis > 4),\n             'skewness', 'transformed' (log1p if heavy-tailed, else original),\n             'transform_used' ('log1p' or 'none')\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test\nresult = handle_heavy_tail(np.random.lognormal(2, 1.5, 10000))\nprint(f\"Kurtosis: {result['kurtosis']:.2f}\")\nprint(f\"Heavy-tailed: {result['is_heavy_tailed']}\")\nprint(f\"Transform used: {result['transform_used']}\")"
+      }
     ],
     "test_cases": [
       {

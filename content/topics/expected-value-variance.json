@@ -8,11 +8,65 @@
     "sections": [
       {
         "heading": "Expected Value (Mean)",
-        "body": "The **expected value** E[X] is the long-run average — what you'd get if you repeated the experiment forever.\n\nFor discrete variables:\nE[X] = Σ xᵢ · P(X = xᵢ)\n\nFor continuous variables:\nE[X] = ∫ x · f(x) dx\n\n**Example**: A fair die. E[X] = 1(1/6) + 2(1/6) + ... + 6(1/6) = 3.5\n\nYou'll never roll 3.5, but over thousands of rolls the average converges to 3.5."
+        "body": "The **expected value** E[X] is the long-run average — what you'd get if you repeated the experiment forever.\n\nFor discrete variables:\nE[X] = Σ xᵢ · P(X = xᵢ)\n\nFor continuous variables:\nE[X] = ∫ x · f(x) dx\n\n**Example**: A fair die. E[X] = 1(1/6) + 2(1/6) + ... + 6(1/6) = 3.5\n\nYou'll never roll 3.5, but over thousands of rolls the average converges to 3.5.",
+        "visual": {
+          "type": "metrics",
+          "title": "Key Descriptive Statistics",
+          "items": [
+            {
+              "label": "Mean (μ)",
+              "value": "Center",
+              "color": "accent"
+            },
+            {
+              "label": "Variance (σ²)",
+              "value": "Spread",
+              "color": "success"
+            },
+            {
+              "label": "Std Dev (σ)",
+              "value": "Scale",
+              "color": "warning"
+            },
+            {
+              "label": "Skewness",
+              "value": "Shape",
+              "color": "purple"
+            }
+          ]
+        }
       },
       {
         "heading": "Properties of Expected Value",
-        "body": "Expected value is **linear** — this is incredibly useful:\n\n- E[aX + b] = a·E[X] + b\n- E[X + Y] = E[X] + E[Y] — always, even if X and Y are dependent!\n\n**Example**: If you roll two dice, E[sum] = E[die1] + E[die2] = 3.5 + 3.5 = 7. That's why 7 is the most common sum in craps."
+        "body": "Expected value is **linear** — this is incredibly useful:\n\n- E[aX + b] = a·E[X] + b\n- E[X + Y] = E[X] + E[Y] — always, even if X and Y are dependent!\n\n**Example**: If you roll two dice, E[sum] = E[die1] + E[die2] = 3.5 + 3.5 = 7. That's why 7 is the most common sum in craps.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "High Mean vs Low Variance",
+          "labels": [
+            "Investment A",
+            "Investment B"
+          ],
+          "datasets": [
+            {
+              "label": "Expected Return (%)",
+              "data": [
+                12,
+                8
+              ],
+              "color": "success"
+            },
+            {
+              "label": "Volatility (σ)",
+              "data": [
+                15,
+                3
+              ],
+              "color": "danger"
+            }
+          ],
+          "y_label": "Value"
+        }
       },
       {
         "heading": "Variance & Standard Deviation",
@@ -28,28 +82,55 @@
       }
     ],
     "key_formulas": [
-      {"name": "Expected Value (discrete)", "latex": "E[X] = \\sum_i x_i \\cdot P(X = x_i)"},
-      {"name": "Variance", "latex": "\\text{Var}(X) = E[X^2] - (E[X])^2"},
-      {"name": "Standard Deviation", "latex": "\\sigma = \\sqrt{\\text{Var}(X)}"},
-      {"name": "Linearity", "latex": "E[aX + b] = aE[X] + b"}
+      {
+        "name": "Expected Value (discrete)",
+        "latex": "E[X] = \\sum_i x_i \\cdot P(X = x_i)"
+      },
+      {
+        "name": "Variance",
+        "latex": "\\text{Var}(X) = E[X^2] - (E[X])^2"
+      },
+      {
+        "name": "Standard Deviation",
+        "latex": "\\sigma = \\sqrt{\\text{Var}(X)}"
+      },
+      {
+        "name": "Linearity",
+        "latex": "E[aX + b] = aE[X] + b"
+      }
     ]
   },
   "quiz": [
     {
       "question": "What is the expected value of a fair 6-sided die?",
-      "options": ["3", "3.5", "4", "3.75"],
+      "options": [
+        "3",
+        "3.5",
+        "4",
+        "3.75"
+      ],
       "correct": 1,
       "explanation": "E[X] = (1+2+3+4+5+6)/6 = 21/6 = 3.5."
     },
     {
       "question": "If Var(X) = 16, what is the standard deviation?",
-      "options": ["256", "8", "4", "2"],
+      "options": [
+        "256",
+        "8",
+        "4",
+        "2"
+      ],
       "correct": 2,
       "explanation": "σ = √Var(X) = √16 = 4."
     },
     {
       "question": "E[X] = 5, E[Y] = 3. What is E[2X + Y]?",
-      "options": ["13", "16", "11", "8"],
+      "options": [
+        "13",
+        "16",
+        "11",
+        "8"
+      ],
       "correct": 0,
       "explanation": "E[2X + Y] = 2·E[X] + E[Y] = 2(5) + 3 = 13. Linearity of expectation always holds."
     }
@@ -60,10 +141,22 @@
     "difficulty": "Easy",
     "starter_code": "def ev_variance(distribution):\n    \"\"\"Compute E[X] and Var(X) for a discrete distribution.\n    Args:\n        distribution: list of (value, probability) tuples\n    Returns: {'expected_value': float, 'variance': float}\n    \"\"\"\n    pass",
     "notebook_cells": [
-      { "type": "markdown", "source": "## Expected Value & Variance\nImplement a function that computes **E[X]** and **Var(X)** from a discrete probability distribution." },
-      { "type": "code", "source": "def ev_variance(distribution):\n    \"\"\"Compute E[X] and Var(X) for a discrete distribution.\n    Args:\n        distribution: list of (value, probability) tuples\n    Returns: {'expected_value': float, 'variance': float}\n    \"\"\"\n    pass" },
-      { "type": "markdown", "source": "## Test It\nTry with a fair die distribution." },
-      { "type": "code", "source": "fair_die = [(i, 1/6) for i in range(1, 7)]\nresult = ev_variance(fair_die)\nprint(f\"E[X] = {result['expected_value']:.4f}\")\nprint(f\"Var(X) = {result['variance']:.4f}\")" }
+      {
+        "type": "markdown",
+        "source": "## Expected Value & Variance\nImplement a function that computes **E[X]** and **Var(X)** from a discrete probability distribution."
+      },
+      {
+        "type": "code",
+        "source": "def ev_variance(distribution):\n    \"\"\"Compute E[X] and Var(X) for a discrete distribution.\n    Args:\n        distribution: list of (value, probability) tuples\n    Returns: {'expected_value': float, 'variance': float}\n    \"\"\"\n    pass"
+      },
+      {
+        "type": "markdown",
+        "source": "## Test It\nTry with a fair die distribution."
+      },
+      {
+        "type": "code",
+        "source": "fair_die = [(i, 1/6) for i in range(1, 7)]\nresult = ev_variance(fair_die)\nprint(f\"E[X] = {result['expected_value']:.4f}\")\nprint(f\"Var(X) = {result['variance']:.4f}\")"
+      }
     ],
     "test_cases": [
       {

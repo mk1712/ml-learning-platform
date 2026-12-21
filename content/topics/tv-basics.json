@@ -8,7 +8,33 @@
     "sections": [
       {
         "heading": "Why Vectorize Text?",
-        "body": "ML models work with numbers, not words. To use text as input, we need to convert it into **numerical vectors** — a process called text vectorization or text representation.\n\nThe challenge: text is **variable-length**, **unstructured**, and **high-dimensional**. The sentence 'the cat sat on the mat' needs to become a fixed-size numerical array that captures its meaning."
+        "body": "ML models work with numbers, not words. To use text as input, we need to convert it into **numerical vectors** — a process called text vectorization or text representation.\n\nThe challenge: text is **variable-length**, **unstructured**, and **high-dimensional**. The sentence 'the cat sat on the mat' needs to become a fixed-size numerical array that captures its meaning.",
+        "visual": {
+          "type": "flow",
+          "title": "Text → Numbers Pipeline",
+          "steps": [
+            {
+              "label": "Raw Text",
+              "desc": "'The cat sat on the mat'",
+              "color": "accent"
+            },
+            {
+              "label": "Tokenize",
+              "desc": "['the', 'cat', 'sat', 'on', 'the', 'mat']",
+              "color": "success"
+            },
+            {
+              "label": "Build Vocabulary",
+              "desc": "{cat:0, mat:1, on:2, sat:3, the:4}",
+              "color": "warning"
+            },
+            {
+              "label": "Count Vector",
+              "desc": "[1, 1, 1, 1, 2]",
+              "color": "purple"
+            }
+          ]
+        }
       },
       {
         "heading": "Bag of Words (BoW)",
@@ -20,7 +46,34 @@
       },
       {
         "heading": "Count Vectors & Binary Vectors",
-        "body": "Two BoW variants:\n\n**Count vectorization**: each entry = word count in the document\n- 'the cat and the dog' → the:2, cat:1, and:1, dog:1\n- Longer documents have larger counts — may need normalization\n\n**Binary vectorization**: each entry = 1 if word is present, 0 otherwise\n- 'the cat and the dog' → the:1, cat:1, and:1, dog:1\n- Ignores frequency — sometimes better for short texts\n\nIn scikit-learn:\n```python\nfrom sklearn.feature_extraction.text import CountVectorizer\nvec = CountVectorizer()  # count\nvec_binary = CountVectorizer(binary=True)  # binary\nX = vec.fit_transform(documents)  # sparse matrix\n```"
+        "body": "Two BoW variants:\n\n**Count vectorization**: each entry = word count in the document\n- 'the cat and the dog' → the:2, cat:1, and:1, dog:1\n- Longer documents have larger counts — may need normalization\n\n**Binary vectorization**: each entry = 1 if word is present, 0 otherwise\n- 'the cat and the dog' → the:1, cat:1, and:1, dog:1\n- Ignores frequency — sometimes better for short texts\n\nIn scikit-learn:\n```python\nfrom sklearn.feature_extraction.text import CountVectorizer\nvec = CountVectorizer()  # count\nvec_binary = CountVectorizer(binary=True)  # binary\nX = vec.fit_transform(documents)  # sparse matrix\n```",
+        "visual": {
+          "type": "comparison",
+          "title": "Count vs Binary Vectorization",
+          "items": [
+            {
+              "label": "Count Vector",
+              "items": [
+                "Records word frequency",
+                "'the the cat' → the:2, cat:1",
+                "Long docs have larger values",
+                "Better for topic modeling"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Binary Vector",
+              "items": [
+                "Records word presence only",
+                "'the the cat' → the:1, cat:1",
+                "Same scale for all docs",
+                "Better for short texts"
+              ],
+              "color": "success"
+            }
+          ],
+          "columns": 2
+        }
       },
       {
         "heading": "Preprocessing Text",
@@ -28,26 +81,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "Count Vector", "latex": "\\mathbf{x}_i = [\\text{count}(w_1, d_i), \\text{count}(w_2, d_i), \\ldots, \\text{count}(w_V, d_i)]"},
-      {"name": "Vocabulary Size", "latex": "V = |\\{w : w \\in \\text{any document}\\}|"}
+      {
+        "name": "Count Vector",
+        "latex": "\\mathbf{x}_i = [\\text{count}(w_1, d_i), \\text{count}(w_2, d_i), \\ldots, \\text{count}(w_V, d_i)]"
+      },
+      {
+        "name": "Vocabulary Size",
+        "latex": "V = |\\{w : w \\in \\text{any document}\\}|"
+      }
     ]
   },
   "quiz": [
     {
       "question": "The main limitation of Bag of Words is:",
-      "options": ["It's too slow", "It loses word order", "It can't handle short texts", "It requires neural networks"],
+      "options": [
+        "It's too slow",
+        "It loses word order",
+        "It can't handle short texts",
+        "It requires neural networks"
+      ],
       "correct": 1,
       "explanation": "BoW treats each document as an unordered set of words. 'Dog bites man' and 'Man bites dog' have identical representations, losing crucial meaning."
     },
     {
       "question": "Stop words like 'the', 'is', 'and' are often removed because:",
-      "options": ["They're too short", "They appear in every document and add no discriminative value", "They're not real words", "They slow down processing"],
+      "options": [
+        "They're too short",
+        "They appear in every document and add no discriminative value",
+        "They're not real words",
+        "They slow down processing"
+      ],
       "correct": 1,
       "explanation": "Stop words appear in virtually every document, so they don't help distinguish between documents. Removing them reduces dimensionality and noise."
     },
     {
       "question": "CountVectorizer(binary=True) differs from regular CountVectorizer in that:",
-      "options": ["It uses 0 and 1 only, ignoring word frequency", "It's faster", "It only works with two documents", "It removes punctuation"],
+      "options": [
+        "It uses 0 and 1 only, ignoring word frequency",
+        "It's faster",
+        "It only works with two documents",
+        "It removes punctuation"
+      ],
       "correct": 0,
       "explanation": "Binary=True converts all non-zero counts to 1, only recording whether a word is present, not how many times. This is useful for short documents where frequency is less meaningful."
     }
@@ -62,13 +136,34 @@
       "The result is a matrix: rows = documents, columns = vocabulary words"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Text Vectorization from Scratch\nBuild a bag-of-words vectorizer and see what it produces."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport re\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Visualize a Document-Term Matrix\nSee what BoW actually looks like as a matrix."},
-      {"type": "code", "source": "from sklearn.feature_extraction.text import CountVectorizer\n\ndocs = [\n    'the cat sat on the mat',\n    'the dog chased the cat',\n    'the bird flew over the mat',\n    'a dog and a cat are friends',\n    'the bird sat on the dog'\n]\n\nvec = CountVectorizer()\nX = vec.fit_transform(docs).toarray()\nwords = vec.get_feature_names_out()\n\nfig, ax = plt.subplots(figsize=(12, 4))\nim = ax.imshow(X, cmap='YlOrRd', aspect='auto')\nax.set_xticks(range(len(words)))\nax.set_xticklabels(words, rotation=45, ha='right', fontsize=10)\nax.set_yticks(range(len(docs)))\nax.set_yticklabels([f'Doc {i+1}' for i in range(len(docs))], fontsize=10)\nfor i in range(X.shape[0]):\n    for j in range(X.shape[1]):\n        if X[i, j] > 0:\n            ax.text(j, i, str(X[i, j]), ha='center', va='center', fontsize=10, fontweight='bold')\nplt.colorbar(im, ax=ax, shrink=0.8, label='Count')\nax.set_title('Document-Term Matrix (Bag of Words)', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/doc_term_matrix.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite a simple `BagOfWords` class from scratch."},
-      {"type": "code", "source": "class BagOfWords:\n    def __init__(self, stop_words=None):\n        self.stop_words = set(stop_words) if stop_words else set()\n    \n    def fit(self, documents):\n        \"\"\"Build vocabulary from documents.\"\"\"\n        # Your code here\n        pass\n        return self\n    \n    def transform(self, documents):\n        \"\"\"Convert documents to count vectors.\n        Returns: numpy array of shape (n_docs, vocab_size)\"\"\"\n        # Your code here\n        pass\n    \n    def fit_transform(self, documents):\n        return self.fit(documents).transform(documents)"},
-      {"type": "code", "source": "bow = BagOfWords(stop_words=['the', 'a', 'on', 'and', 'are', 'over'])\nX = bow.fit_transform(docs)\nprint(f\"Vocabulary: {bow.vocabulary_}\")\nprint(f\"Matrix shape: {X.shape}\")\nprint(f\"Doc 1 vector: {X[0]}\")\nprint(f\"Vocab size: {len(bow.vocabulary_)}\")"}
+      {
+        "type": "markdown",
+        "source": "## Text Vectorization from Scratch\nBuild a bag-of-words vectorizer and see what it produces."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport re\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Visualize a Document-Term Matrix\nSee what BoW actually looks like as a matrix."
+      },
+      {
+        "type": "code",
+        "source": "from sklearn.feature_extraction.text import CountVectorizer\n\ndocs = [\n    'the cat sat on the mat',\n    'the dog chased the cat',\n    'the bird flew over the mat',\n    'a dog and a cat are friends',\n    'the bird sat on the dog'\n]\n\nvec = CountVectorizer()\nX = vec.fit_transform(docs).toarray()\nwords = vec.get_feature_names_out()\n\nfig, ax = plt.subplots(figsize=(12, 4))\nim = ax.imshow(X, cmap='YlOrRd', aspect='auto')\nax.set_xticks(range(len(words)))\nax.set_xticklabels(words, rotation=45, ha='right', fontsize=10)\nax.set_yticks(range(len(docs)))\nax.set_yticklabels([f'Doc {i+1}' for i in range(len(docs))], fontsize=10)\nfor i in range(X.shape[0]):\n    for j in range(X.shape[1]):\n        if X[i, j] > 0:\n            ax.text(j, i, str(X[i, j]), ha='center', va='center', fontsize=10, fontweight='bold')\nplt.colorbar(im, ax=ax, shrink=0.8, label='Count')\nax.set_title('Document-Term Matrix (Bag of Words)', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/doc_term_matrix.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite a simple `BagOfWords` class from scratch."
+      },
+      {
+        "type": "code",
+        "source": "class BagOfWords:\n    def __init__(self, stop_words=None):\n        self.stop_words = set(stop_words) if stop_words else set()\n    \n    def fit(self, documents):\n        \"\"\"Build vocabulary from documents.\"\"\"\n        # Your code here\n        pass\n        return self\n    \n    def transform(self, documents):\n        \"\"\"Convert documents to count vectors.\n        Returns: numpy array of shape (n_docs, vocab_size)\"\"\"\n        # Your code here\n        pass\n    \n    def fit_transform(self, documents):\n        return self.fit(documents).transform(documents)"
+      },
+      {
+        "type": "code",
+        "source": "bow = BagOfWords(stop_words=['the', 'a', 'on', 'and', 'are', 'over'])\nX = bow.fit_transform(docs)\nprint(f\"Vocabulary: {bow.vocabulary_}\")\nprint(f\"Matrix shape: {X.shape}\")\nprint(f\"Doc 1 vector: {X[0]}\")\nprint(f\"Vocab size: {len(bow.vocabulary_)}\")"
+      }
     ],
     "test_cases": [
       {

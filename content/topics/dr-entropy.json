@@ -8,7 +8,47 @@
     "sections": [
       {
         "heading": "Entropy: Measuring Uncertainty",
-        "body": "**Entropy** quantifies how much uncertainty or surprise is in a random variable. High entropy = more unpredictable; low entropy = more predictable.\n\n$$H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)$$\n\nExamples:\n- Fair coin: H = -0.5·log₂(0.5) - 0.5·log₂(0.5) = 1 bit (maximum uncertainty)\n- Biased coin (99% heads): H ≈ 0.08 bits (very predictable)\n- Six-sided die: H ≈ 2.58 bits\n\nEntropy connects to dimensionality reduction: dimensions that carry **high entropy** are informative; low-entropy dimensions can often be discarded."
+        "body": "**Entropy** quantifies how much uncertainty or surprise is in a random variable. High entropy = more unpredictable; low entropy = more predictable.\n\n$$H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)$$\n\nExamples:\n- Fair coin: H = -0.5·log₂(0.5) - 0.5·log₂(0.5) = 1 bit (maximum uncertainty)\n- Biased coin (99% heads): H ≈ 0.08 bits (very predictable)\n- Six-sided die: H ≈ 2.58 bits\n\nEntropy connects to dimensionality reduction: dimensions that carry **high entropy** are informative; low-entropy dimensions can often be discarded.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "line",
+          "title": "Entropy of a Binary Variable",
+          "labels": [
+            "0.0",
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6",
+            "0.7",
+            "0.8",
+            "0.9",
+            "1.0"
+          ],
+          "datasets": [
+            {
+              "label": "H(X) in bits",
+              "data": [
+                0,
+                0.47,
+                0.72,
+                0.88,
+                0.97,
+                1.0,
+                0.97,
+                0.88,
+                0.72,
+                0.47,
+                0
+              ],
+              "color": "accent",
+              "fill": true
+            }
+          ],
+          "x_label": "P(X = 1)",
+          "y_label": "Entropy (bits)"
+        }
       },
       {
         "heading": "Mutual Information",
@@ -16,6 +56,33 @@
         "example": {
           "title": "Feature Selection with Mutual Information",
           "body": "In a fraud detection dataset, 'transaction_amount' might have low correlation with 'is_fraud' (most transactions are small and legitimate). But the mutual information could be high because fraud tends to cluster at specific amounts (round numbers, amounts just below reporting thresholds). MI captures this nonlinear pattern that Pearson's r misses."
+        },
+        "visual": {
+          "type": "venn",
+          "title": "Mutual Information",
+          "sets": [
+            {
+              "label": "H(X)",
+              "items": [
+                "Entropy of X"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "H(Y)",
+              "items": [
+                "Entropy of Y"
+              ],
+              "color": "success"
+            }
+          ],
+          "intersection": {
+            "label": "I(X;Y)",
+            "items": [
+              "Mutual",
+              "Information"
+            ]
+          }
         }
       },
       {
@@ -24,27 +91,51 @@
       }
     ],
     "key_formulas": [
-      {"name": "Entropy", "latex": "H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)"},
-      {"name": "Mutual Information", "latex": "I(X;Y) = H(X) + H(Y) - H(X,Y)"},
-      {"name": "KL Divergence", "latex": "D_{KL}(P \\| Q) = \\sum_i P(i) \\log \\frac{P(i)}{Q(i)}"}
+      {
+        "name": "Entropy",
+        "latex": "H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)"
+      },
+      {
+        "name": "Mutual Information",
+        "latex": "I(X;Y) = H(X) + H(Y) - H(X,Y)"
+      },
+      {
+        "name": "KL Divergence",
+        "latex": "D_{KL}(P \\| Q) = \\sum_i P(i) \\log \\frac{P(i)}{Q(i)}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "A fair coin has entropy of 1 bit. A biased coin (90/10) has:",
-      "options": ["Higher entropy", "Lower entropy", "The same entropy", "Undefined entropy"],
+      "options": [
+        "Higher entropy",
+        "Lower entropy",
+        "The same entropy",
+        "Undefined entropy"
+      ],
       "correct": 1,
       "explanation": "The fair coin is maximally uncertain (H=1). The biased coin is more predictable (mostly heads), so it has lower entropy (H≈0.47 bits)."
     },
     {
       "question": "Mutual information is preferred over Pearson correlation for feature selection because:",
-      "options": ["It's faster to compute", "It captures nonlinear relationships", "It works only for continuous data", "It's always larger than correlation"],
+      "options": [
+        "It's faster to compute",
+        "It captures nonlinear relationships",
+        "It works only for continuous data",
+        "It's always larger than correlation"
+      ],
       "correct": 1,
       "explanation": "Mutual information measures ANY statistical dependence between variables, including nonlinear relationships. Pearson correlation only captures linear associations."
     },
     {
       "question": "KL divergence is NOT symmetric. This means:",
-      "options": ["It's always zero", "KL(P||Q) ≠ KL(Q||P) in general", "It can be negative", "It's not useful for ML"],
+      "options": [
+        "It's always zero",
+        "KL(P||Q) ≠ KL(Q||P) in general",
+        "It can be negative",
+        "It's not useful for ML"
+      ],
       "correct": 1,
       "explanation": "KL(P||Q) measures how different Q is from P, but this measurement isn't the same in reverse. This asymmetry matters: in t-SNE, the direction of KL is chosen carefully."
     }
@@ -59,13 +150,34 @@
       "For MI: compute H(X), H(Y), and H(X,Y) using 2D histogram (np.histogram2d)"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Information Theory Toolkit\nBuild entropy, MI, and KL divergence from scratch."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Entropy of Different Distributions\nVisualize how entropy relates to uncertainty."},
-      {"type": "code", "source": "def entropy(probs):\n    p = np.array(probs)\n    p = p[p > 0]\n    return -np.sum(p * np.log2(p))\n\ncoin_probs = np.linspace(0.01, 0.99, 100)\nentropies = [entropy([p, 1-p]) for p in coin_probs]\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.plot(coin_probs, entropies, color='#818cf8', linewidth=2.5)\nax.axhline(1, color='#fb7185', linestyle='--', alpha=0.5, label='Max entropy = 1 bit')\nax.set_xlabel('P(Heads)', fontsize=12)\nax.set_ylabel('Entropy (bits)', fontsize=12)\nax.set_title('Entropy of a Coin Flip', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/entropy.png', dpi=100)\nplt.show()\nprint(f'Fair coin (p=0.5): H = {entropy([0.5, 0.5]):.3f} bits')\nprint(f'Biased (p=0.9):    H = {entropy([0.9, 0.1]):.3f} bits')"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `mutual_information(x, y, bins)` that estimates MI from samples."},
-      {"type": "code", "source": "def mutual_information(x, y, bins=20):\n    \"\"\"Estimate mutual information between two continuous variables.\n    Returns: float (MI in bits)\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test: correlated vs independent\nx = np.random.normal(0, 1, 5000)\ny_dep = x + np.random.normal(0, 0.5, 5000)  # dependent\ny_ind = np.random.normal(0, 1, 5000)  # independent\n\nprint(f\"MI(x, dependent_y):  {mutual_information(x, y_dep):.3f} bits\")\nprint(f\"MI(x, independent_y): {mutual_information(x, y_ind):.3f} bits\")\nprint('Dependent should be much higher than independent!')"}
+      {
+        "type": "markdown",
+        "source": "## Information Theory Toolkit\nBuild entropy, MI, and KL divergence from scratch."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Entropy of Different Distributions\nVisualize how entropy relates to uncertainty."
+      },
+      {
+        "type": "code",
+        "source": "def entropy(probs):\n    p = np.array(probs)\n    p = p[p > 0]\n    return -np.sum(p * np.log2(p))\n\ncoin_probs = np.linspace(0.01, 0.99, 100)\nentropies = [entropy([p, 1-p]) for p in coin_probs]\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.plot(coin_probs, entropies, color='#818cf8', linewidth=2.5)\nax.axhline(1, color='#fb7185', linestyle='--', alpha=0.5, label='Max entropy = 1 bit')\nax.set_xlabel('P(Heads)', fontsize=12)\nax.set_ylabel('Entropy (bits)', fontsize=12)\nax.set_title('Entropy of a Coin Flip', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/entropy.png', dpi=100)\nplt.show()\nprint(f'Fair coin (p=0.5): H = {entropy([0.5, 0.5]):.3f} bits')\nprint(f'Biased (p=0.9):    H = {entropy([0.9, 0.1]):.3f} bits')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `mutual_information(x, y, bins)` that estimates MI from samples."
+      },
+      {
+        "type": "code",
+        "source": "def mutual_information(x, y, bins=20):\n    \"\"\"Estimate mutual information between two continuous variables.\n    Returns: float (MI in bits)\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test: correlated vs independent\nx = np.random.normal(0, 1, 5000)\ny_dep = x + np.random.normal(0, 0.5, 5000)  # dependent\ny_ind = np.random.normal(0, 1, 5000)  # independent\n\nprint(f\"MI(x, dependent_y):  {mutual_information(x, y_dep):.3f} bits\")\nprint(f\"MI(x, independent_y): {mutual_information(x, y_ind):.3f} bits\")\nprint('Dependent should be much higher than independent!')"
+      }
     ],
     "test_cases": [
       {

@@ -8,7 +8,34 @@
     "sections": [
       {
         "heading": "The Core Question",
-        "body": "Hypothesis testing answers: **is this result real, or could it be due to chance?**\n\nYou run an A/B test. Version B has a 2% higher conversion rate. But with only 500 users per group, could this difference be random noise?\n\nThe framework:\n1. **Null hypothesis (H₀)**: nothing interesting is happening (no difference, no effect)\n2. **Alternative hypothesis (H₁)**: something real is happening\n3. Compute a **test statistic** that measures how far the data is from H₀\n4. Calculate the **p-value**: the probability of seeing results this extreme *if H₀ were true*\n5. If p-value < α (usually 0.05), **reject H₀** — the result is statistically significant"
+        "body": "Hypothesis testing answers: **is this result real, or could it be due to chance?**\n\nYou run an A/B test. Version B has a 2% higher conversion rate. But with only 500 users per group, could this difference be random noise?\n\nThe framework:\n1. **Null hypothesis (H₀)**: nothing interesting is happening (no difference, no effect)\n2. **Alternative hypothesis (H₁)**: something real is happening\n3. Compute a **test statistic** that measures how far the data is from H₀\n4. Calculate the **p-value**: the probability of seeing results this extreme *if H₀ were true*\n5. If p-value < α (usually 0.05), **reject H₀** — the result is statistically significant",
+        "visual": {
+          "type": "comparison",
+          "title": "Type I vs Type II Errors",
+          "items": [
+            {
+              "label": "Type I Error (α)",
+              "items": [
+                "False Positive",
+                "Reject H₀ when it's true",
+                "Controlled by significance level",
+                "Example: Saying drug works when it doesn't"
+              ],
+              "color": "danger"
+            },
+            {
+              "label": "Type II Error (β)",
+              "items": [
+                "False Negative",
+                "Fail to reject H₀ when it's false",
+                "Controlled by statistical power",
+                "Example: Missing a real effect"
+              ],
+              "color": "warning"
+            }
+          ],
+          "columns": 2
+        }
       },
       {
         "heading": "The p-value",
@@ -16,6 +43,37 @@
         "example": {
           "title": "A/B Testing at Airbnb",
           "body": "Airbnb tests a new search ranking algorithm. After 2 weeks with 100K users per group, bookings increased by 1.5% in the treatment group. The t-test gives p = 0.003. Since p < 0.05, they conclude the new algorithm genuinely improves bookings — it's not just random variation. But they also check effect size: a 1.5% increase on millions of bookings is worth millions of dollars."
+        },
+        "visual": {
+          "type": "flow",
+          "title": "Hypothesis Testing Steps",
+          "steps": [
+            {
+              "label": "1. State Hypotheses",
+              "desc": "H₀: no effect, H₁: there is an effect",
+              "color": "accent"
+            },
+            {
+              "label": "2. Choose α Level",
+              "desc": "Usually α = 0.05 (5% false positive rate)",
+              "color": "success"
+            },
+            {
+              "label": "3. Compute Test Statistic",
+              "desc": "t-test, z-test, chi-square, etc.",
+              "color": "warning"
+            },
+            {
+              "label": "4. Find p-value",
+              "desc": "Probability of data if H₀ is true",
+              "color": "purple"
+            },
+            {
+              "label": "5. Decision",
+              "desc": "p < α → reject H₀; p ≥ α → fail to reject",
+              "color": "teal"
+            }
+          ]
         }
       },
       {
@@ -28,33 +86,62 @@
       }
     ],
     "key_formulas": [
-      {"name": "t-statistic", "latex": "t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}}}"},
-      {"name": "p-value", "latex": "p = P(T \\ge t_{obs} \\mid H_0)"},
-      {"name": "Power", "latex": "\\text{Power} = 1 - \\beta = P(\\text{reject } H_0 \\mid H_1 \\text{ is true})"}
+      {
+        "name": "t-statistic",
+        "latex": "t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}}}"
+      },
+      {
+        "name": "p-value",
+        "latex": "p = P(T \\ge t_{obs} \\mid H_0)"
+      },
+      {
+        "name": "Power",
+        "latex": "\\text{Power} = 1 - \\beta = P(\\text{reject } H_0 \\mid H_1 \\text{ is true})"
+      }
     ]
   },
   "quiz": [
     {
       "question": "A p-value of 0.03 means:",
-      "options": ["There's a 3% chance H₀ is true", "If H₀ is true, there's a 3% chance of seeing data this extreme", "The effect size is 3%", "The test is 97% accurate"],
+      "options": [
+        "There's a 3% chance H₀ is true",
+        "If H₀ is true, there's a 3% chance of seeing data this extreme",
+        "The effect size is 3%",
+        "The test is 97% accurate"
+      ],
       "correct": 1,
       "explanation": "The p-value is the probability of observing data as extreme as yours (or more extreme) under the null hypothesis. It is NOT the probability that H₀ is true."
     },
     {
       "question": "You compare two models and get p = 0.08 (α = 0.05). You should:",
-      "options": ["Reject H₀ — 0.08 is close enough", "Fail to reject H₀ — no significant difference found", "Lower α to 0.10 so it becomes significant", "Collect more data until p < 0.05"],
+      "options": [
+        "Reject H₀ — 0.08 is close enough",
+        "Fail to reject H₀ — no significant difference found",
+        "Lower α to 0.10 so it becomes significant",
+        "Collect more data until p < 0.05"
+      ],
       "correct": 1,
       "explanation": "With p = 0.08 > α = 0.05, you fail to reject H₀. This doesn't prove the models are equal — just that you don't have enough evidence to declare them different. Changing α after seeing the result is p-hacking."
     },
     {
       "question": "A Type II error in model selection means:",
-      "options": ["Deploying a worse model thinking it's better", "Keeping the old model when a better one exists", "The test has low p-value", "The confidence interval is too wide"],
+      "options": [
+        "Deploying a worse model thinking it's better",
+        "Keeping the old model when a better one exists",
+        "The test has low p-value",
+        "The confidence interval is too wide"
+      ],
       "correct": 1,
       "explanation": "Type II (false negative): failing to detect a real improvement. You stick with model A when model B is genuinely better, because your test lacked the power to detect the difference."
     },
     {
       "question": "To compare two classifiers on the SAME test set, the best test is:",
-      "options": ["Independent t-test", "Chi-squared test", "McNemar's test", "ANOVA"],
+      "options": [
+        "Independent t-test",
+        "Chi-squared test",
+        "McNemar's test",
+        "ANOVA"
+      ],
       "correct": 2,
       "explanation": "McNemar's test is designed for paired binary outcomes — it looks at the cases where the two classifiers disagree and tests whether the disagreement is symmetric. It properly handles the fact that predictions on the same data are not independent."
     }
@@ -69,13 +156,34 @@
       "The observed statistic should fall in the tail of the null distribution for significance"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Hypothesis Testing in Practice\nTest whether two models are truly different."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Visualize the Null Distribution\nSee where the observed difference falls relative to what chance alone produces."},
-      {"type": "code", "source": "# Two models' accuracy on 20 CV folds\nmodel_a = np.random.normal(0.85, 0.03, 20)\nmodel_b = np.random.normal(0.87, 0.03, 20)  # slightly better\nobserved_diff = np.mean(model_b) - np.mean(model_a)\n\n# Permutation null distribution\ncombined = np.concatenate([model_a, model_b])\nnull_diffs = []\nfor _ in range(10000):\n    np.random.shuffle(combined)\n    null_diffs.append(np.mean(combined[20:]) - np.mean(combined[:20]))\nnull_diffs = np.array(null_diffs)\n\np_perm = np.mean(np.abs(null_diffs) >= abs(observed_diff))\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.hist(null_diffs, bins=60, color='#71717a', alpha=0.6, edgecolor='none', density=True, label='Null distribution')\nax.axvline(observed_diff, color='#fb7185', linewidth=2.5, label=f'Observed: {observed_diff:.4f}')\nax.axvline(-observed_diff, color='#fb7185', linewidth=2.5, linestyle='--', alpha=0.5)\nax.fill_betweenx([0, 20], observed_diff, 0.05, alpha=0.2, color='#fb7185')\nax.set_xlabel('Difference in Mean Accuracy', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title(f'Permutation Test: p = {p_perm:.4f}', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/hypothesis_test.png', dpi=100)\nplt.show()\nprint(f'p-value: {p_perm:.4f} — {\"Significant!\" if p_perm < 0.05 else \"Not significant\"}')"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `compare_models(scores_a, scores_b, test)` that performs a statistical comparison."},
-      {"type": "code", "source": "def compare_models(scores_a, scores_b, test='ttest'):\n    \"\"\"Compare two models' performance.\n    test: 'ttest' (independent), 'paired' (paired t-test), or 'permutation'\n    Returns: dict with 'mean_a', 'mean_b', 'difference', 'statistic', 'p_value', 'significant'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test\nresult = compare_models(model_a, model_b, 'paired')\nprint(f\"Model A: {result['mean_a']:.4f}\")\nprint(f\"Model B: {result['mean_b']:.4f}\")\nprint(f\"Difference: {result['difference']:.4f}\")\nprint(f\"p-value: {result['p_value']:.4f}\")\nprint(f\"Significant at α=0.05: {result['significant']}\")"}
+      {
+        "type": "markdown",
+        "source": "## Hypothesis Testing in Practice\nTest whether two models are truly different."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Visualize the Null Distribution\nSee where the observed difference falls relative to what chance alone produces."
+      },
+      {
+        "type": "code",
+        "source": "# Two models' accuracy on 20 CV folds\nmodel_a = np.random.normal(0.85, 0.03, 20)\nmodel_b = np.random.normal(0.87, 0.03, 20)  # slightly better\nobserved_diff = np.mean(model_b) - np.mean(model_a)\n\n# Permutation null distribution\ncombined = np.concatenate([model_a, model_b])\nnull_diffs = []\nfor _ in range(10000):\n    np.random.shuffle(combined)\n    null_diffs.append(np.mean(combined[20:]) - np.mean(combined[:20]))\nnull_diffs = np.array(null_diffs)\n\np_perm = np.mean(np.abs(null_diffs) >= abs(observed_diff))\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.hist(null_diffs, bins=60, color='#71717a', alpha=0.6, edgecolor='none', density=True, label='Null distribution')\nax.axvline(observed_diff, color='#fb7185', linewidth=2.5, label=f'Observed: {observed_diff:.4f}')\nax.axvline(-observed_diff, color='#fb7185', linewidth=2.5, linestyle='--', alpha=0.5)\nax.fill_betweenx([0, 20], observed_diff, 0.05, alpha=0.2, color='#fb7185')\nax.set_xlabel('Difference in Mean Accuracy', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title(f'Permutation Test: p = {p_perm:.4f}', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/hypothesis_test.png', dpi=100)\nplt.show()\nprint(f'p-value: {p_perm:.4f} — {\"Significant!\" if p_perm < 0.05 else \"Not significant\"}')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `compare_models(scores_a, scores_b, test)` that performs a statistical comparison."
+      },
+      {
+        "type": "code",
+        "source": "def compare_models(scores_a, scores_b, test='ttest'):\n    \"\"\"Compare two models' performance.\n    test: 'ttest' (independent), 'paired' (paired t-test), or 'permutation'\n    Returns: dict with 'mean_a', 'mean_b', 'difference', 'statistic', 'p_value', 'significant'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test\nresult = compare_models(model_a, model_b, 'paired')\nprint(f\"Model A: {result['mean_a']:.4f}\")\nprint(f\"Model B: {result['mean_b']:.4f}\")\nprint(f\"Difference: {result['difference']:.4f}\")\nprint(f\"p-value: {result['p_value']:.4f}\")\nprint(f\"Significant at α=0.05: {result['significant']}\")"
+      }
     ],
     "test_cases": [
       {

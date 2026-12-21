@@ -8,11 +8,69 @@
     "sections": [
       {
         "heading": "Why Named Distributions?",
-        "body": "Many real-world processes share the same probability patterns. Rather than deriving each from scratch, we name them and reuse their properties.\n\nThe four essential discrete distributions:\n1. **Bernoulli** — a single yes/no trial\n2. **Binomial** — number of successes in n trials\n3. **Poisson** — count of rare events in a fixed window\n4. **Geometric** — number of trials until first success"
+        "body": "Many real-world processes share the same probability patterns. Rather than deriving each from scratch, we name them and reuse their properties.\n\nThe four essential discrete distributions:\n1. **Bernoulli** — a single yes/no trial\n2. **Binomial** — number of successes in n trials\n3. **Poisson** — count of rare events in a fixed window\n4. **Geometric** — number of trials until first success",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "Bernoulli Distribution (p=0.3)",
+          "labels": [
+            "Failure (0)",
+            "Success (1)"
+          ],
+          "datasets": [
+            {
+              "label": "Probability",
+              "data": [
+                0.7,
+                0.3
+              ],
+              "color": "accent"
+            }
+          ],
+          "y_label": "P(X=x)"
+        }
       },
       {
         "heading": "Bernoulli Distribution",
-        "body": "The simplest distribution: one trial, two outcomes.\n\nX ~ Bernoulli(p)\n- P(X=1) = p (success)\n- P(X=0) = 1-p (failure)\n- E[X] = p\n- Var(X) = p(1-p)\n\n**Example**: One coin flip with P(heads) = 0.6 → Bernoulli(0.6)"
+        "body": "The simplest distribution: one trial, two outcomes.\n\nX ~ Bernoulli(p)\n- P(X=1) = p (success)\n- P(X=0) = 1-p (failure)\n- E[X] = p\n- Var(X) = p(1-p)\n\n**Example**: One coin flip with P(heads) = 0.6 → Bernoulli(0.6)",
+        "visual": {
+          "type": "chart",
+          "chart_type": "bar",
+          "title": "Binomial Distribution (n=10, p=0.3)",
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "datasets": [
+            {
+              "label": "P(X=k)",
+              "data": [
+                0.028,
+                0.121,
+                0.233,
+                0.267,
+                0.2,
+                0.103,
+                0.037,
+                0.009,
+                0.001,
+                0.0,
+                0.0
+              ],
+              "color": "success"
+            }
+          ],
+          "y_label": "Probability"
+        }
       },
       {
         "heading": "Binomial Distribution",
@@ -32,28 +90,55 @@
       }
     ],
     "key_formulas": [
-      {"name": "Binomial PMF", "latex": "P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}"},
-      {"name": "Poisson PMF", "latex": "P(X=k) = \\frac{e^{-\\lambda} \\lambda^k}{k!}"},
-      {"name": "Geometric PMF", "latex": "P(X=k) = (1-p)^{k-1} p"},
-      {"name": "Binomial Mean", "latex": "E[X] = np"}
+      {
+        "name": "Binomial PMF",
+        "latex": "P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}"
+      },
+      {
+        "name": "Poisson PMF",
+        "latex": "P(X=k) = \\frac{e^{-\\lambda} \\lambda^k}{k!}"
+      },
+      {
+        "name": "Geometric PMF",
+        "latex": "P(X=k) = (1-p)^{k-1} p"
+      },
+      {
+        "name": "Binomial Mean",
+        "latex": "E[X] = np"
+      }
     ]
   },
   "quiz": [
     {
       "question": "10 coin flips with P(heads)=0.4. What distribution models the number of heads?",
-      "options": ["Poisson(4)", "Bernoulli(0.4)", "Binomial(10, 0.4)", "Geometric(0.4)"],
+      "options": [
+        "Poisson(4)",
+        "Bernoulli(0.4)",
+        "Binomial(10, 0.4)",
+        "Geometric(0.4)"
+      ],
       "correct": 2,
       "explanation": "Counting successes in n independent trials = Binomial(n, p)."
     },
     {
       "question": "A call center gets an average of 8 calls per hour. Which distribution models the number of calls?",
-      "options": ["Binomial(8, 0.5)", "Poisson(8)", "Geometric(8)", "Bernoulli(8)"],
+      "options": [
+        "Binomial(8, 0.5)",
+        "Poisson(8)",
+        "Geometric(8)",
+        "Bernoulli(8)"
+      ],
       "correct": 1,
       "explanation": "Counting rare independent events in a fixed interval → Poisson(λ=8)."
     },
     {
       "question": "What is the expected number of coin flips (P(heads)=0.25) until the first heads?",
-      "options": ["0.25", "2", "4", "25"],
+      "options": [
+        "0.25",
+        "2",
+        "4",
+        "25"
+      ],
       "correct": 2,
       "explanation": "Geometric distribution: E[X] = 1/p = 1/0.25 = 4 flips."
     }
@@ -64,11 +149,26 @@
     "difficulty": "Easy",
     "starter_code": "import math\n\ndef poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass",
     "notebook_cells": [
-      { "type": "markdown", "source": "## Poisson Distribution\nImplement the **Poisson PMF** and **CDF** from scratch (no scipy)." },
-      { "type": "code", "source": "import math" },
-      { "type": "code", "source": "def poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass" },
-      { "type": "markdown", "source": "## Test It\nCheck probabilities for a server receiving 3 requests/minute on average." },
-      { "type": "code", "source": "lam = 3\nfor k in range(8):\n    print(f\"P(X={k}) = {poisson_pmf(lam, k):.4f}   P(X<={k}) = {poisson_cdf(lam, k):.4f}\")" }
+      {
+        "type": "markdown",
+        "source": "## Poisson Distribution\nImplement the **Poisson PMF** and **CDF** from scratch (no scipy)."
+      },
+      {
+        "type": "code",
+        "source": "import math"
+      },
+      {
+        "type": "code",
+        "source": "def poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass"
+      },
+      {
+        "type": "markdown",
+        "source": "## Test It\nCheck probabilities for a server receiving 3 requests/minute on average."
+      },
+      {
+        "type": "code",
+        "source": "lam = 3\nfor k in range(8):\n    print(f\"P(X={k}) = {poisson_pmf(lam, k):.4f}   P(X<={k}) = {poisson_cdf(lam, k):.4f}\")"
+      }
     ],
     "test_cases": [
       {

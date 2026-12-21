@@ -8,7 +8,48 @@
     "sections": [
       {
         "heading": "Why Normalize Word Forms?",
-        "body": "In English, the same concept appears in many forms: 'run', 'runs', 'running', 'ran'. Without normalization, your model treats each as a completely different feature.\n\nThis wastes capacity and splits signal. If 'running' appears in document A and 'ran' in document B, a model might miss that both are about running.\n\n**Stemming** and **lemmatization** both reduce words to a base form, but they work differently."
+        "body": "In English, the same concept appears in many forms: 'run', 'runs', 'running', 'ran'. Without normalization, your model treats each as a completely different feature.\n\nThis wastes capacity and splits signal. If 'running' appears in document A and 'ran' in document B, a model might miss that both are about running.\n\n**Stemming** and **lemmatization** both reduce words to a base form, but they work differently.",
+        "visual": {
+          "type": "table",
+          "title": "Stemming vs Lemmatization Examples",
+          "headers": [
+            "Word",
+            "Stemmed",
+            "Lemmatized"
+          ],
+          "rows": [
+            [
+              "running",
+              "run ✓",
+              "run ✓"
+            ],
+            [
+              "better",
+              "better ✗",
+              "good ✓"
+            ],
+            [
+              "happiness",
+              "happi ✗",
+              "happiness ✓"
+            ],
+            [
+              "mice",
+              "mice ✗",
+              "mouse ✓"
+            ],
+            [
+              "studies",
+              "studi ✗",
+              "study ✓"
+            ],
+            [
+              "are",
+              "are ✗",
+              "be ✓"
+            ]
+          ]
+        }
       },
       {
         "heading": "Stemming",
@@ -20,7 +61,41 @@
       },
       {
         "heading": "Lemmatization",
-        "body": "Lemmatization uses a **dictionary and grammar rules** to find the true base form (lemma).\n\n- running → run ✓\n- better → good ✓ (stemmer would give 'better')\n- are → be ✓\n- mice → mouse ✓\n\n```python\nfrom nltk.stem import WordNetLemmatizer\nlemmatizer = WordNetLemmatizer()\nlemmatizer.lemmatize('running', pos='v')  # 'run'\nlemmatizer.lemmatize('better', pos='a')   # 'good'\n```\n\n**Pros**: produces real words, more accurate\n**Cons**: slower (needs dictionary lookup), needs POS (part-of-speech) tags for best results, language-specific"
+        "body": "Lemmatization uses a **dictionary and grammar rules** to find the true base form (lemma).\n\n- running → run ✓\n- better → good ✓ (stemmer would give 'better')\n- are → be ✓\n- mice → mouse ✓\n\n```python\nfrom nltk.stem import WordNetLemmatizer\nlemmatizer = WordNetLemmatizer()\nlemmatizer.lemmatize('running', pos='v')  # 'run'\nlemmatizer.lemmatize('better', pos='a')   # 'good'\n```\n\n**Pros**: produces real words, more accurate\n**Cons**: slower (needs dictionary lookup), needs POS (part-of-speech) tags for best results, language-specific",
+        "visual": {
+          "type": "comparison",
+          "title": "When to Use What",
+          "items": [
+            {
+              "label": "Use Stemming",
+              "items": [
+                "Speed matters",
+                "BoW/TF-IDF pipeline",
+                "No good lemmatizer"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Use Lemmatization",
+              "items": [
+                "Readable output needed",
+                "Topic models / keywords",
+                "Precision over speed"
+              ],
+              "color": "success"
+            },
+            {
+              "label": "Use Neither",
+              "items": [
+                "BERT/transformer models",
+                "Character n-grams",
+                "Deep learning pipeline"
+              ],
+              "color": "warning"
+            }
+          ],
+          "columns": 3
+        }
       },
       {
         "heading": "Which to Use?",
@@ -28,26 +103,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "Porter Stemmer Rule Example", "latex": "\\text{SSES} \\to \\text{SS} \\quad (\\text{stresses} \\to \\text{stress})"},
-      {"name": "Vocabulary Reduction", "latex": "|V_{stemmed}| \\approx 0.5 \\times |V_{original}|"}
+      {
+        "name": "Porter Stemmer Rule Example",
+        "latex": "\\text{SSES} \\to \\text{SS} \\quad (\\text{stresses} \\to \\text{stress})"
+      },
+      {
+        "name": "Vocabulary Reduction",
+        "latex": "|V_{stemmed}| \\approx 0.5 \\times |V_{original}|"
+      }
     ]
   },
   "quiz": [
     {
       "question": "The key difference between stemming and lemmatization is:",
-      "options": ["Stemming is slower", "Lemmatization uses dictionary lookup to find real base words", "Stemming produces real words", "Lemmatization is rule-based"],
+      "options": [
+        "Stemming is slower",
+        "Lemmatization uses dictionary lookup to find real base words",
+        "Stemming produces real words",
+        "Lemmatization is rule-based"
+      ],
       "correct": 1,
       "explanation": "Lemmatization looks up words in a dictionary to find true base forms (lemmas), while stemming applies simple suffix-stripping rules that may produce non-words."
     },
     {
       "question": "Porter stemmer would transform 'happiness' to:",
-      "options": ["happy", "happi", "happiness", "happ"],
+      "options": [
+        "happy",
+        "happi",
+        "happiness",
+        "happ"
+      ],
       "correct": 1,
       "explanation": "Porter stemmer applies rules like 'ness' → '' and 'i' adjustment, producing 'happi' — not a real word, but a consistent stem that matches 'happy', 'happily', etc."
     },
     {
       "question": "When using BERT for text classification, you should:",
-      "options": ["Always stem first", "Always lemmatize first", "Skip both — BERT handles word forms internally", "Use both stemming and lemmatization"],
+      "options": [
+        "Always stem first",
+        "Always lemmatize first",
+        "Skip both — BERT handles word forms internally",
+        "Use both stemming and lemmatization"
+      ],
       "correct": 2,
       "explanation": "Modern transformer models like BERT use subword tokenization (BPE/WordPiece) that naturally handles different word forms. Stemming or lemmatizing would remove information BERT can use."
     }
@@ -62,15 +158,42 @@
       "Compare vocabulary sizes and cross-validation accuracy"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Stemming vs Lemmatization\nCompare these two text normalization approaches."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport re\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. See the Difference\nCompare how each method normalizes the same words."},
-      {"type": "code", "source": "# Simple Porter-like stemmer (no NLTK needed)\ndef simple_stem(word):\n    \"\"\"Simplified Porter-like stemmer.\"\"\"\n    word = word.lower()\n    suffixes = ['ization', 'ational', 'fulness', 'ousness', 'iveness',\n                'ation', 'ness', 'ment', 'able', 'ible', 'ting',\n                'ing', 'ies', 'ous', 'ive', 'ful', 'ly', 'ed', 'er', 'es', 's']\n    for suffix in suffixes:\n        if word.endswith(suffix) and len(word) - len(suffix) >= 3:\n            return word[:-len(suffix)]\n    return word\n\nwords = ['running', 'happiness', 'studies', 'better', 'generalization', \n         'mice', 'caring', 'beautiful', 'universities', 'effectively']\n\nprint(f'{\"Word\":<18} {\"Stemmed\":<15}')\nprint('-' * 33)\nfor w in words:\n    print(f'{w:<18} {simple_stem(w):<15}')"},
-      {"type": "markdown", "source": "### 2. Impact on Vocabulary Size\nVisualize how stemming shrinks the vocabulary."},
-      {"type": "code", "source": "docs = [\n    'The cats are running and playing in the gardens',\n    'A beautiful garden has many varieties of flowers',\n    'The runners trained effectively for the marathon',\n    'Running is an effective exercise for fitness',\n    'Gardening requires patience and careful planning',\n    'The planned marathon attracted many runners'\n]\n\ndef tokenize(text):\n    return re.findall(r'\\b[a-z]+\\b', text.lower())\n\ndef stem_doc(text):\n    return ' '.join(simple_stem(w) for w in tokenize(text))\n\norig_vocab = set()\nstemmed_vocab = set()\nfor doc in docs:\n    orig_vocab.update(tokenize(doc))\n    stemmed_vocab.update(simple_stem(w) for w in tokenize(doc))\n\nfig, ax = plt.subplots(figsize=(6, 5))\nbars = ax.bar(['Original', 'Stemmed'], [len(orig_vocab), len(stemmed_vocab)],\n              color=['#818cf8', '#34d399'], alpha=0.8)\nfor b in bars:\n    ax.text(b.get_x() + b.get_width()/2, b.get_height() + 0.5,\n            str(int(b.get_height())), ha='center', fontsize=14, fontweight='bold')\nax.set_ylabel('Vocabulary Size', fontsize=12)\nax.set_title('Stemming Reduces Vocabulary', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/stemming_vocab.png', dpi=100)\nplt.show()\nprint(f'Reduction: {len(orig_vocab)} → {len(stemmed_vocab)} ({(1-len(stemmed_vocab)/len(orig_vocab)):.0%} reduction)')"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `preprocess_and_compare(documents, labels)` that compares raw vs stemmed text classification."},
-      {"type": "code", "source": "def preprocess_and_compare(documents, labels):\n    \"\"\"Compare raw vs stemmed text for classification.\n    Returns: dict with 'raw_vocab_size', 'stemmed_vocab_size',\n             'raw_accuracy', 'stemmed_accuracy'\n    \"\"\"\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import cross_val_score\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test\nresult = preprocess_and_compare(\n    ['running fast', 'runs quickly', 'walked slowly', 'walking slow'] * 25,\n    [1, 1, 0, 0] * 25\n)\nprint(f\"Raw vocab: {result['raw_vocab_size']}, Stemmed vocab: {result['stemmed_vocab_size']}\")\nprint(f\"Raw accuracy: {result['raw_accuracy']:.1%}\")\nprint(f\"Stemmed accuracy: {result['stemmed_accuracy']:.1%}\")"}
+      {
+        "type": "markdown",
+        "source": "## Stemming vs Lemmatization\nCompare these two text normalization approaches."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport re\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. See the Difference\nCompare how each method normalizes the same words."
+      },
+      {
+        "type": "code",
+        "source": "# Simple Porter-like stemmer (no NLTK needed)\ndef simple_stem(word):\n    \"\"\"Simplified Porter-like stemmer.\"\"\"\n    word = word.lower()\n    suffixes = ['ization', 'ational', 'fulness', 'ousness', 'iveness',\n                'ation', 'ness', 'ment', 'able', 'ible', 'ting',\n                'ing', 'ies', 'ous', 'ive', 'ful', 'ly', 'ed', 'er', 'es', 's']\n    for suffix in suffixes:\n        if word.endswith(suffix) and len(word) - len(suffix) >= 3:\n            return word[:-len(suffix)]\n    return word\n\nwords = ['running', 'happiness', 'studies', 'better', 'generalization', \n         'mice', 'caring', 'beautiful', 'universities', 'effectively']\n\nprint(f'{\"Word\":<18} {\"Stemmed\":<15}')\nprint('-' * 33)\nfor w in words:\n    print(f'{w:<18} {simple_stem(w):<15}')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Impact on Vocabulary Size\nVisualize how stemming shrinks the vocabulary."
+      },
+      {
+        "type": "code",
+        "source": "docs = [\n    'The cats are running and playing in the gardens',\n    'A beautiful garden has many varieties of flowers',\n    'The runners trained effectively for the marathon',\n    'Running is an effective exercise for fitness',\n    'Gardening requires patience and careful planning',\n    'The planned marathon attracted many runners'\n]\n\ndef tokenize(text):\n    return re.findall(r'\\b[a-z]+\\b', text.lower())\n\ndef stem_doc(text):\n    return ' '.join(simple_stem(w) for w in tokenize(text))\n\norig_vocab = set()\nstemmed_vocab = set()\nfor doc in docs:\n    orig_vocab.update(tokenize(doc))\n    stemmed_vocab.update(simple_stem(w) for w in tokenize(doc))\n\nfig, ax = plt.subplots(figsize=(6, 5))\nbars = ax.bar(['Original', 'Stemmed'], [len(orig_vocab), len(stemmed_vocab)],\n              color=['#818cf8', '#34d399'], alpha=0.8)\nfor b in bars:\n    ax.text(b.get_x() + b.get_width()/2, b.get_height() + 0.5,\n            str(int(b.get_height())), ha='center', fontsize=14, fontweight='bold')\nax.set_ylabel('Vocabulary Size', fontsize=12)\nax.set_title('Stemming Reduces Vocabulary', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/stemming_vocab.png', dpi=100)\nplt.show()\nprint(f'Reduction: {len(orig_vocab)} → {len(stemmed_vocab)} ({(1-len(stemmed_vocab)/len(orig_vocab)):.0%} reduction)')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `preprocess_and_compare(documents, labels)` that compares raw vs stemmed text classification."
+      },
+      {
+        "type": "code",
+        "source": "def preprocess_and_compare(documents, labels):\n    \"\"\"Compare raw vs stemmed text for classification.\n    Returns: dict with 'raw_vocab_size', 'stemmed_vocab_size',\n             'raw_accuracy', 'stemmed_accuracy'\n    \"\"\"\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import cross_val_score\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test\nresult = preprocess_and_compare(\n    ['running fast', 'runs quickly', 'walked slowly', 'walking slow'] * 25,\n    [1, 1, 0, 0] * 25\n)\nprint(f\"Raw vocab: {result['raw_vocab_size']}, Stemmed vocab: {result['stemmed_vocab_size']}\")\nprint(f\"Raw accuracy: {result['raw_accuracy']:.1%}\")\nprint(f\"Stemmed accuracy: {result['stemmed_accuracy']:.1%}\")"
+      }
     ],
     "test_cases": [
       {

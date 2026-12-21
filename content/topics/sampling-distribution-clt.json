@@ -8,7 +8,66 @@
     "sections": [
       {
         "heading": "What Is a Sampling Distribution?",
-        "body": "Imagine you compute the average height of 50 random people. Do it again — you'll get a slightly different average. Do it 1000 times — the distribution of those averages is the **sampling distribution of the mean**.\n\nA sampling distribution shows how a **statistic** (mean, proportion, variance) varies across repeated samples from the same population. It's the foundation of:\n- Confidence intervals (how precise is our estimate?)\n- Hypothesis testing (is this result due to chance?)\n- Standard errors (how much does our estimator bounce around?)"
+        "body": "Imagine you compute the average height of 50 random people. Do it again — you'll get a slightly different average. Do it 1000 times — the distribution of those averages is the **sampling distribution of the mean**.\n\nA sampling distribution shows how a **statistic** (mean, proportion, variance) varies across repeated samples from the same population. It's the foundation of:\n- Confidence intervals (how precise is our estimate?)\n- Hypothesis testing (is this result due to chance?)\n- Standard errors (how much does our estimator bounce around?)",
+        "visual": {
+          "type": "chart",
+          "chart_type": "line",
+          "title": "Central Limit Theorem: Sample Mean Distribution",
+          "labels": [
+            "μ-3σ/√n",
+            "μ-2σ/√n",
+            "μ-σ/√n",
+            "μ",
+            "μ+σ/√n",
+            "μ+2σ/√n",
+            "μ+3σ/√n"
+          ],
+          "datasets": [
+            {
+              "label": "n=5",
+              "data": [
+                0.01,
+                0.06,
+                0.22,
+                0.35,
+                0.22,
+                0.06,
+                0.01
+              ],
+              "color": "danger",
+              "fill": false
+            },
+            {
+              "label": "n=30",
+              "data": [
+                0.004,
+                0.054,
+                0.242,
+                0.399,
+                0.242,
+                0.054,
+                0.004
+              ],
+              "color": "accent",
+              "fill": false
+            },
+            {
+              "label": "n=100",
+              "data": [
+                0.001,
+                0.044,
+                0.282,
+                0.449,
+                0.282,
+                0.044,
+                0.001
+              ],
+              "color": "success",
+              "fill": false
+            }
+          ],
+          "y_label": "Density"
+        }
       },
       {
         "heading": "The Central Limit Theorem",
@@ -28,33 +87,62 @@
       }
     ],
     "key_formulas": [
-      {"name": "CLT", "latex": "\\bar{X} \\xrightarrow{d} \\mathcal{N}\\left(\\mu, \\frac{\\sigma^2}{n}\\right)"},
-      {"name": "Standard Error", "latex": "SE = \\frac{\\sigma}{\\sqrt{n}}"},
-      {"name": "SE of Mean", "latex": "SE(\\bar{X}) = \\frac{s}{\\sqrt{n}}"}
+      {
+        "name": "CLT",
+        "latex": "\\bar{X} \\xrightarrow{d} \\mathcal{N}\\left(\\mu, \\frac{\\sigma^2}{n}\\right)"
+      },
+      {
+        "name": "Standard Error",
+        "latex": "SE = \\frac{\\sigma}{\\sqrt{n}}"
+      },
+      {
+        "name": "SE of Mean",
+        "latex": "SE(\\bar{X}) = \\frac{s}{\\sqrt{n}}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "The Central Limit Theorem says the sampling distribution of the mean approaches:",
-      "options": ["A uniform distribution", "The same distribution as the data", "A normal distribution", "An exponential distribution"],
+      "options": [
+        "A uniform distribution",
+        "The same distribution as the data",
+        "A normal distribution",
+        "An exponential distribution"
+      ],
       "correct": 2,
       "explanation": "The CLT states that regardless of the population distribution, the distribution of sample means approaches a normal distribution as sample size increases."
     },
     {
       "question": "To halve the standard error, you need to:",
-      "options": ["Double the sample size", "Quadruple the sample size", "Halve the sample size", "Take the square root of the sample size"],
+      "options": [
+        "Double the sample size",
+        "Quadruple the sample size",
+        "Halve the sample size",
+        "Take the square root of the sample size"
+      ],
       "correct": 1,
       "explanation": "SE = σ/√n. To halve SE, you need √(new n) = 2×√(old n), so new n = 4 × old n. Precision improves with the square root of sample size."
     },
     {
       "question": "A population has mean 100 and std 20. For samples of size 400, what's the standard error of the mean?",
-      "options": ["20", "0.05", "1", "5"],
+      "options": [
+        "20",
+        "0.05",
+        "1",
+        "5"
+      ],
       "correct": 2,
       "explanation": "SE = σ/√n = 20/√400 = 20/20 = 1. The sample mean will typically be within about 1 unit of the true mean."
     },
     {
       "question": "Which of these benefits from the CLT?",
-      "options": ["A single decision tree", "Stochastic gradient descent", "K-nearest neighbors", "Data normalization"],
+      "options": [
+        "A single decision tree",
+        "Stochastic gradient descent",
+        "K-nearest neighbors",
+        "Data normalization"
+      ],
       "correct": 1,
       "explanation": "SGD averages gradients over a mini-batch. By the CLT, this average is approximately normally distributed around the true gradient, making optimization more stable."
     }
@@ -69,15 +157,42 @@
       "Try different source distributions: uniform, exponential, bimodal — the CLT works for all of them"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## The CLT in Action\nWatch non-normal distributions become normal through averaging."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. CLT Demonstration\nSample from an exponential distribution (highly skewed), compute means of different sample sizes."},
-      {"type": "code", "source": "fig, axes = plt.subplots(2, 4, figsize=(16, 7))\nsample_sizes = [1, 2, 5, 30]\nn_experiments = 5000\n\nfor col, n in enumerate(sample_sizes):\n    means = [np.mean(np.random.exponential(2, n)) for _ in range(n_experiments)]\n    \n    # Top row: histogram\n    axes[0, col].hist(means, bins=50, color='#818cf8', alpha=0.8, edgecolor='none', density=True)\n    if n > 1:\n        x = np.linspace(min(means), max(means), 100)\n        mu, sigma = np.mean(means), np.std(means)\n        axes[0, col].plot(x, stats.norm.pdf(x, mu, sigma), 'r-', linewidth=2, alpha=0.7)\n    axes[0, col].set_title(f'n = {n}', fontsize=13, fontweight='bold')\n    axes[0, col].set_ylabel('Density' if col == 0 else '')\n    \n    # Bottom row: Q-Q plot\n    stats.probplot(means, plot=axes[1, col])\n    axes[1, col].set_title(f'Q-Q (n={n})', fontsize=11)\n    axes[1, col].get_lines()[0].set_color('#818cf8')\n    axes[1, col].get_lines()[0].set_markersize(2)\n\nfor ax in axes.flat:\n    ax.spines[['top','right']].set_visible(False)\n\nplt.suptitle('CLT: Exponential → Normal as n increases', fontsize=14, y=1.02)\nplt.tight_layout()\nplt.savefig('/tmp/clt_demo.png', dpi=100, bbox_inches='tight')\nplt.show()\nprint('At n=1: skewed exponential. At n=30: nearly perfect normal!')"},
-      {"type": "markdown", "source": "### 2. Standard Error Shrinks with √n\nVisualize how the spread of sample means narrows as sample size grows."},
-      {"type": "code", "source": "ns = [5, 10, 25, 50, 100, 500]\nse_theoretical = [2 / np.sqrt(n) for n in ns]\nse_empirical = []\n\nfor n in ns:\n    means = [np.mean(np.random.exponential(2, n)) for _ in range(2000)]\n    se_empirical.append(np.std(means))\n\nfig, ax = plt.subplots(figsize=(8, 4))\nax.plot(ns, se_theoretical, 'o-', color='#818cf8', linewidth=2, label='Theoretical: σ/√n')\nax.plot(ns, se_empirical, 's--', color='#34d399', linewidth=2, label='Empirical')\nax.set_xlabel('Sample Size (n)', fontsize=12)\nax.set_ylabel('Standard Error', fontsize=12)\nax.set_title('SE Shrinks with √n', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/se_vs_n.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `clt_experiment(population, sample_size, n_experiments)` that demonstrates the CLT."},
-      {"type": "code", "source": "def clt_experiment(population, sample_size, n_experiments=1000):\n    \"\"\"Run a CLT experiment.\n    Args: population (array), sample_size (int), n_experiments (int)\n    Returns: dict with 'sample_means' (array), 'mean_of_means',\n             'se_theoretical', 'se_empirical', 'is_normal' (Shapiro p > 0.05)\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test with highly skewed data\npop = np.random.exponential(5, 100000)\nresult = clt_experiment(pop, sample_size=50, n_experiments=1000)\nprint(f\"Population mean: {np.mean(pop):.3f}\")\nprint(f\"Mean of sample means: {result['mean_of_means']:.3f}\")\nprint(f\"SE theoretical: {result['se_theoretical']:.3f}\")\nprint(f\"SE empirical: {result['se_empirical']:.3f}\")\nprint(f\"Sample means are normal: {result['is_normal']}\")"}
+      {
+        "type": "markdown",
+        "source": "## The CLT in Action\nWatch non-normal distributions become normal through averaging."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. CLT Demonstration\nSample from an exponential distribution (highly skewed), compute means of different sample sizes."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(2, 4, figsize=(16, 7))\nsample_sizes = [1, 2, 5, 30]\nn_experiments = 5000\n\nfor col, n in enumerate(sample_sizes):\n    means = [np.mean(np.random.exponential(2, n)) for _ in range(n_experiments)]\n    \n    # Top row: histogram\n    axes[0, col].hist(means, bins=50, color='#818cf8', alpha=0.8, edgecolor='none', density=True)\n    if n > 1:\n        x = np.linspace(min(means), max(means), 100)\n        mu, sigma = np.mean(means), np.std(means)\n        axes[0, col].plot(x, stats.norm.pdf(x, mu, sigma), 'r-', linewidth=2, alpha=0.7)\n    axes[0, col].set_title(f'n = {n}', fontsize=13, fontweight='bold')\n    axes[0, col].set_ylabel('Density' if col == 0 else '')\n    \n    # Bottom row: Q-Q plot\n    stats.probplot(means, plot=axes[1, col])\n    axes[1, col].set_title(f'Q-Q (n={n})', fontsize=11)\n    axes[1, col].get_lines()[0].set_color('#818cf8')\n    axes[1, col].get_lines()[0].set_markersize(2)\n\nfor ax in axes.flat:\n    ax.spines[['top','right']].set_visible(False)\n\nplt.suptitle('CLT: Exponential → Normal as n increases', fontsize=14, y=1.02)\nplt.tight_layout()\nplt.savefig('/tmp/clt_demo.png', dpi=100, bbox_inches='tight')\nplt.show()\nprint('At n=1: skewed exponential. At n=30: nearly perfect normal!')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Standard Error Shrinks with √n\nVisualize how the spread of sample means narrows as sample size grows."
+      },
+      {
+        "type": "code",
+        "source": "ns = [5, 10, 25, 50, 100, 500]\nse_theoretical = [2 / np.sqrt(n) for n in ns]\nse_empirical = []\n\nfor n in ns:\n    means = [np.mean(np.random.exponential(2, n)) for _ in range(2000)]\n    se_empirical.append(np.std(means))\n\nfig, ax = plt.subplots(figsize=(8, 4))\nax.plot(ns, se_theoretical, 'o-', color='#818cf8', linewidth=2, label='Theoretical: σ/√n')\nax.plot(ns, se_empirical, 's--', color='#34d399', linewidth=2, label='Empirical')\nax.set_xlabel('Sample Size (n)', fontsize=12)\nax.set_ylabel('Standard Error', fontsize=12)\nax.set_title('SE Shrinks with √n', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/se_vs_n.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `clt_experiment(population, sample_size, n_experiments)` that demonstrates the CLT."
+      },
+      {
+        "type": "code",
+        "source": "def clt_experiment(population, sample_size, n_experiments=1000):\n    \"\"\"Run a CLT experiment.\n    Args: population (array), sample_size (int), n_experiments (int)\n    Returns: dict with 'sample_means' (array), 'mean_of_means',\n             'se_theoretical', 'se_empirical', 'is_normal' (Shapiro p > 0.05)\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test with highly skewed data\npop = np.random.exponential(5, 100000)\nresult = clt_experiment(pop, sample_size=50, n_experiments=1000)\nprint(f\"Population mean: {np.mean(pop):.3f}\")\nprint(f\"Mean of sample means: {result['mean_of_means']:.3f}\")\nprint(f\"SE theoretical: {result['se_theoretical']:.3f}\")\nprint(f\"SE empirical: {result['se_empirical']:.3f}\")\nprint(f\"Sample means are normal: {result['is_normal']}\")"
+      }
     ],
     "test_cases": [
       {

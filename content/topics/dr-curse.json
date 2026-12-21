@@ -8,7 +8,39 @@
     "sections": [
       {
         "heading": "What Is the Curse?",
-        "body": "As the number of features (dimensions) grows, everything breaks. Distance metrics become meaningless, data becomes sparse, and models need exponentially more data to generalize.\n\nThis is the **curse of dimensionality**, coined by Richard Bellman in the 1960s. It's not just a theoretical concern — it's the reason dimensionality reduction exists and why feature engineering matters so much in practice."
+        "body": "As the number of features (dimensions) grows, everything breaks. Distance metrics become meaningless, data becomes sparse, and models need exponentially more data to generalize.\n\nThis is the **curse of dimensionality**, coined by Richard Bellman in the 1960s. It's not just a theoretical concern — it's the reason dimensionality reduction exists and why feature engineering matters so much in practice.",
+        "visual": {
+          "type": "chart",
+          "chart_type": "line",
+          "title": "Distance Concentration: All Points Look Equidistant",
+          "labels": [
+            "2D",
+            "5D",
+            "10D",
+            "50D",
+            "100D",
+            "500D",
+            "1000D"
+          ],
+          "datasets": [
+            {
+              "label": "max dist / min dist ratio",
+              "data": [
+                3.2,
+                2.1,
+                1.6,
+                1.2,
+                1.1,
+                1.03,
+                1.01
+              ],
+              "color": "danger",
+              "fill": true
+            }
+          ],
+          "x_label": "Number of Dimensions",
+          "y_label": "Distance Ratio"
+        }
       },
       {
         "heading": "Why High Dimensions Are Counterintuitive",
@@ -16,6 +48,32 @@
         "example": {
           "title": "Why Image Classification Is Hard",
           "body": "A 100×100 grayscale image has 10,000 dimensions. The space of all possible images is incomprehensibly vast. Yet real images occupy a tiny manifold within that space — most random 10,000-dimensional vectors look like static noise, not a photo. Dimensionality reduction finds that manifold."
+        },
+        "visual": {
+          "type": "metrics",
+          "title": "Curse of Dimensionality Effects",
+          "items": [
+            {
+              "label": "Distances converge",
+              "value": "→1.0",
+              "color": "danger"
+            },
+            {
+              "label": "Volume in corners",
+              "value": "99%+",
+              "color": "warning"
+            },
+            {
+              "label": "Data needed",
+              "value": "Exponential",
+              "color": "accent"
+            },
+            {
+              "label": "kNN fails at",
+              "value": "~20D",
+              "color": "purple"
+            }
+          ]
         }
       },
       {
@@ -28,26 +86,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "Distance Concentration", "latex": "\\lim_{d \\to \\infty} \\frac{dist_{max} - dist_{min}}{dist_{min}} = 0"},
-      {"name": "Data Needed", "latex": "n \\ge 5d \\text{ to } 10d \\text{ (rule of thumb)}"}
+      {
+        "name": "Distance Concentration",
+        "latex": "\\lim_{d \\to \\infty} \\frac{dist_{max} - dist_{min}}{dist_{min}} = 0"
+      },
+      {
+        "name": "Data Needed",
+        "latex": "n \\ge 5d \\text{ to } 10d \\text{ (rule of thumb)}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "In high dimensions, the distance between nearest and farthest neighbors:",
-      "options": ["Increases dramatically", "Decreases to zero", "Becomes approximately equal", "Oscillates randomly"],
+      "options": [
+        "Increases dramatically",
+        "Decreases to zero",
+        "Becomes approximately equal",
+        "Oscillates randomly"
+      ],
       "correct": 2,
       "explanation": "In high dimensions, all pairwise distances converge to roughly the same value. This makes distance-based methods like KNN unreliable, since they can't distinguish nearby from far-away points."
     },
     {
       "question": "With 500 features and 100 samples, which is LEAST likely to overfit?",
-      "options": ["KNN with k=1", "Linear regression", "Lasso regression (L1)", "Decision tree with no max depth"],
+      "options": [
+        "KNN with k=1",
+        "Linear regression",
+        "Lasso regression (L1)",
+        "Decision tree with no max depth"
+      ],
       "correct": 2,
       "explanation": "Lasso (L1 regularization) forces many coefficients to zero, effectively performing feature selection. With p >> n, unregularized models will severely overfit."
     },
     {
       "question": "Why does KNN struggle in high dimensions?",
-      "options": ["The algorithm is too slow", "Distances become meaningless — all points are equally far", "K can't be set properly", "It needs categorical features"],
+      "options": [
+        "The algorithm is too slow",
+        "Distances become meaningless — all points are equally far",
+        "K can't be set properly",
+        "It needs categorical features"
+      ],
       "correct": 1,
       "explanation": "In high dimensions, distances concentrate — the nearest and farthest neighbors are at almost the same distance. KNN relies on meaningful distance differences, so it can't find true neighbors."
     }
@@ -62,15 +141,42 @@
       "Plot the ratio (max_dist - min_dist) / min_dist as d increases"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## The Curse of Dimensionality\nSee why high dimensions break everything."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy.spatial.distance import pdist\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Distance Concentration\nWatch nearest-to-farthest distance ratio collapse as dimensions grow."},
-      {"type": "code", "source": "dims = [2, 5, 10, 25, 50, 100, 250, 500, 1000]\nratios = []\n\nfor d in dims:\n    points = np.random.uniform(0, 1, (100, d))\n    dists = pdist(points)\n    ratio = (np.max(dists) - np.min(dists)) / np.min(dists)\n    ratios.append(ratio)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(dims, ratios, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nax.set_xlabel('Number of Dimensions', fontsize=12)\nax.set_ylabel('(max_dist - min_dist) / min_dist', fontsize=12)\nax.set_title('Distance Concentration: Distances Become Meaningless', fontsize=13)\nax.set_xscale('log')\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/curse_distance.png', dpi=100)\nplt.show()\nprint(f'Ratio in 2D: {ratios[0]:.2f} → in 1000D: {ratios[-1]:.2f}')"},
-      {"type": "markdown", "source": "### 2. Volume of Hypersphere Shrinks\nFraction of a hypercube's volume inside the inscribed hypersphere approaches zero."},
-      {"type": "code", "source": "from scipy.special import gamma\n\ndef hypersphere_volume_fraction(d):\n    # Volume of unit hypersphere / Volume of [-1,1]^d hypercube\n    sphere_vol = np.pi**(d/2) / gamma(d/2 + 1)\n    cube_vol = 2**d\n    return sphere_vol / cube_vol\n\ndims_v = list(range(1, 51))\nfractions = [hypersphere_volume_fraction(d) for d in dims_v]\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(dims_v, fractions, color='#fb7185', linewidth=2.5)\nax.fill_between(dims_v, fractions, alpha=0.1, color='#fb7185')\nax.set_xlabel('Dimensions', fontsize=12)\nax.set_ylabel('Sphere/Cube Volume Ratio', fontsize=12)\nax.set_title('Volume Concentrates in Corners', fontsize=13)\nax.set_yscale('log')\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/curse_volume.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `curse_analysis(n_points, dimensions)` that quantifies the curse."},
-      {"type": "code", "source": "def curse_analysis(n_points, dimensions):\n    \"\"\"Analyze the curse of dimensionality.\n    Args: n_points (int), dimensions (list of ints)\n    Returns: dict with 'dimensions', 'distance_ratios', 'mean_nn_distances',\n             'distance_stds'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "result = curse_analysis(200, [2, 10, 50, 100, 500])\nfor d, r, nn in zip(result['dimensions'], result['distance_ratios'], result['mean_nn_distances']):\n    print(f'd={d:4d}: dist ratio = {r:.3f}, mean NN dist = {nn:.3f}')"}
+      {
+        "type": "markdown",
+        "source": "## The Curse of Dimensionality\nSee why high dimensions break everything."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy.spatial.distance import pdist\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Distance Concentration\nWatch nearest-to-farthest distance ratio collapse as dimensions grow."
+      },
+      {
+        "type": "code",
+        "source": "dims = [2, 5, 10, 25, 50, 100, 250, 500, 1000]\nratios = []\n\nfor d in dims:\n    points = np.random.uniform(0, 1, (100, d))\n    dists = pdist(points)\n    ratio = (np.max(dists) - np.min(dists)) / np.min(dists)\n    ratios.append(ratio)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(dims, ratios, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nax.set_xlabel('Number of Dimensions', fontsize=12)\nax.set_ylabel('(max_dist - min_dist) / min_dist', fontsize=12)\nax.set_title('Distance Concentration: Distances Become Meaningless', fontsize=13)\nax.set_xscale('log')\nax.spines[['top','right']].set_visible(False)\nax.grid(True, alpha=0.1)\nplt.tight_layout()\nplt.savefig('/tmp/curse_distance.png', dpi=100)\nplt.show()\nprint(f'Ratio in 2D: {ratios[0]:.2f} → in 1000D: {ratios[-1]:.2f}')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Volume of Hypersphere Shrinks\nFraction of a hypercube's volume inside the inscribed hypersphere approaches zero."
+      },
+      {
+        "type": "code",
+        "source": "from scipy.special import gamma\n\ndef hypersphere_volume_fraction(d):\n    # Volume of unit hypersphere / Volume of [-1,1]^d hypercube\n    sphere_vol = np.pi**(d/2) / gamma(d/2 + 1)\n    cube_vol = 2**d\n    return sphere_vol / cube_vol\n\ndims_v = list(range(1, 51))\nfractions = [hypersphere_volume_fraction(d) for d in dims_v]\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(dims_v, fractions, color='#fb7185', linewidth=2.5)\nax.fill_between(dims_v, fractions, alpha=0.1, color='#fb7185')\nax.set_xlabel('Dimensions', fontsize=12)\nax.set_ylabel('Sphere/Cube Volume Ratio', fontsize=12)\nax.set_title('Volume Concentrates in Corners', fontsize=13)\nax.set_yscale('log')\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/curse_volume.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `curse_analysis(n_points, dimensions)` that quantifies the curse."
+      },
+      {
+        "type": "code",
+        "source": "def curse_analysis(n_points, dimensions):\n    \"\"\"Analyze the curse of dimensionality.\n    Args: n_points (int), dimensions (list of ints)\n    Returns: dict with 'dimensions', 'distance_ratios', 'mean_nn_distances',\n             'distance_stds'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "result = curse_analysis(200, [2, 10, 50, 100, 500])\nfor d, r, nn in zip(result['dimensions'], result['distance_ratios'], result['mean_nn_distances']):\n    print(f'd={d:4d}: dist ratio = {r:.3f}, mean NN dist = {nn:.3f}')"
+      }
     ],
     "test_cases": [
       {

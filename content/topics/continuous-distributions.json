@@ -8,7 +8,50 @@
     "sections": [
       {
         "heading": "From Discrete to Continuous",
-        "body": "Discrete distributions handle countable outcomes — rolling a die, counting website clicks. But many real-world quantities are **continuous**: temperature, weight, stock prices, model prediction scores.\n\nThe key shift: for continuous variables, the probability of any *exact* value is zero. P(height = 175.0000... cm) = 0. Instead, we ask about **ranges**: P(170 < height < 180).\n\nThis is where the **probability density function (PDF)** comes in. The area under the PDF curve between two points gives you the probability of falling in that range."
+        "body": "Discrete distributions handle countable outcomes — rolling a die, counting website clicks. But many real-world quantities are **continuous**: temperature, weight, stock prices, model prediction scores.\n\nThe key shift: for continuous variables, the probability of any *exact* value is zero. P(height = 175.0000... cm) = 0. Instead, we ask about **ranges**: P(170 < height < 180).\n\nThis is where the **probability density function (PDF)** comes in. The area under the PDF curve between two points gives you the probability of falling in that range.",
+        "visual": {
+          "type": "comparison",
+          "title": "Distribution Types",
+          "items": [
+            {
+              "label": "Uniform",
+              "items": [
+                "Equal probability everywhere",
+                "Use: random number generation",
+                "Params: a (min), b (max)"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Exponential",
+              "items": [
+                "Time between events",
+                "Memoryless property",
+                "Param: λ (rate)"
+              ],
+              "color": "success"
+            },
+            {
+              "label": "Beta",
+              "items": [
+                "Probabilities of probabilities",
+                "Flexible shape [0,1]",
+                "Params: α, β"
+              ],
+              "color": "warning"
+            },
+            {
+              "label": "Gamma",
+              "items": [
+                "Sum of exponentials",
+                "Waiting time for k events",
+                "Params: k, θ"
+              ],
+              "color": "purple"
+            }
+          ],
+          "columns": 4
+        }
       },
       {
         "heading": "Uniform Distribution",
@@ -40,28 +83,55 @@
       }
     ],
     "key_formulas": [
-      {"name": "Uniform PDF", "latex": "f(x) = \\frac{1}{b-a}, \\quad a \\le x \\le b"},
-      {"name": "Exponential PDF", "latex": "f(x) = \\lambda e^{-\\lambda x}, \\quad x \\ge 0"},
-      {"name": "Beta PDF", "latex": "f(x) = \\frac{x^{\\alpha-1}(1-x)^{\\beta-1}}{B(\\alpha,\\beta)}"},
-      {"name": "Gamma PDF", "latex": "f(x) = \\frac{\\beta^\\alpha x^{\\alpha-1} e^{-\\beta x}}{\\Gamma(\\alpha)}"}
+      {
+        "name": "Uniform PDF",
+        "latex": "f(x) = \\frac{1}{b-a}, \\quad a \\le x \\le b"
+      },
+      {
+        "name": "Exponential PDF",
+        "latex": "f(x) = \\lambda e^{-\\lambda x}, \\quad x \\ge 0"
+      },
+      {
+        "name": "Beta PDF",
+        "latex": "f(x) = \\frac{x^{\\alpha-1}(1-x)^{\\beta-1}}{B(\\alpha,\\beta)}"
+      },
+      {
+        "name": "Gamma PDF",
+        "latex": "f(x) = \\frac{\\beta^\\alpha x^{\\alpha-1} e^{-\\beta x}}{\\Gamma(\\alpha)}"
+      }
     ]
   },
   "quiz": [
     {
       "question": "What is the probability of getting exactly x = 3.5 from a continuous uniform distribution on [0, 10]?",
-      "options": ["0.1", "0.35", "0", "0.5"],
+      "options": [
+        "0.1",
+        "0.35",
+        "0",
+        "0.5"
+      ],
       "correct": 2,
       "explanation": "For any continuous distribution, the probability of a single exact point is always 0. We can only compute probabilities for ranges (intervals)."
     },
     {
       "question": "If server requests arrive at rate λ = 5 per minute, what's the average time between requests?",
-      "options": ["5 minutes", "0.2 minutes", "0.5 minutes", "2 minutes"],
+      "options": [
+        "5 minutes",
+        "0.2 minutes",
+        "0.5 minutes",
+        "2 minutes"
+      ],
       "correct": 1,
       "explanation": "For an Exponential(λ) distribution, the mean is 1/λ = 1/5 = 0.2 minutes (12 seconds)."
     },
     {
       "question": "Which distribution would you use to model a click-through rate that must be between 0 and 1?",
-      "options": ["Normal", "Beta", "Exponential", "Uniform"],
+      "options": [
+        "Normal",
+        "Beta",
+        "Exponential",
+        "Uniform"
+      ],
       "correct": 1,
       "explanation": "The Beta distribution is defined on [0, 1], making it ideal for modeling probabilities, proportions, and rates. It's also the conjugate prior for Binomial data."
     },
@@ -87,15 +157,42 @@
       "For the Beta distribution, try different (α, β) pairs like (2,5), (5,2), and (5,5) to see how shape changes"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Visualizing Continuous Distributions\nLet's see how Uniform, Exponential, and Beta distributions look and behave."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Uniform vs Exponential vs Beta\nPlot histograms of 10,000 samples from each distribution side by side."},
-      {"type": "code", "source": "fig, axes = plt.subplots(1, 3, figsize=(14, 4))\n\n# Uniform\ndata_u = np.random.uniform(0, 10, 10000)\naxes[0].hist(data_u, bins=50, color='#818cf8', alpha=0.8, edgecolor='none')\naxes[0].set_title('Uniform(0, 10)', fontsize=12)\naxes[0].set_xlabel('Value')\n\n# Exponential\ndata_e = np.random.exponential(scale=2, size=10000)\naxes[1].hist(data_e, bins=50, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title('Exponential(λ=0.5)', fontsize=12)\naxes[1].set_xlabel('Value')\n\n# Beta\ndata_b = np.random.beta(2, 5, 10000)\naxes[2].hist(data_b, bins=50, color='#c084fc', alpha=0.8, edgecolor='none')\naxes[2].set_title('Beta(2, 5)', fontsize=12)\naxes[2].set_xlabel('Value')\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/cont_dist.png', dpi=100, bbox_inches='tight')\nplt.show()\nprint('Plot saved!')"},
-      {"type": "markdown", "source": "### 2. How Beta Shape Parameters Work\nSee how α and β control the shape of the Beta distribution."},
-      {"type": "code", "source": "fig, ax = plt.subplots(figsize=(10, 5))\nx = np.linspace(0, 1, 200)\nfrom scipy import stats\n\nparams = [(0.5, 0.5), (1, 1), (2, 5), (5, 2), (5, 5), (10, 10)]\ncolors = ['#fb7185', '#fbbf24', '#34d399', '#818cf8', '#c084fc', '#2dd4bf']\nfor (a, b), c in zip(params, colors):\n    y = stats.beta.pdf(x, a, b)\n    ax.plot(x, y, linewidth=2, label=f'α={a}, β={b}', color=c)\n\nax.set_xlabel('x', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('Beta Distribution: Effect of α and β', fontsize=13)\nax.legend(fontsize=10)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/beta_shapes.png', dpi=100, bbox_inches='tight')\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `distribution_stats(dist_name, n_samples, **params)` that returns a dict with mean, std, min, max, and median."},
-      {"type": "code", "source": "def distribution_stats(dist_name, n_samples, **params):\n    \"\"\"Generate samples and compute stats.\n    dist_name: 'uniform', 'exponential', or 'beta'\n    Returns: dict with mean, std, min, max, median\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test it\nresult = distribution_stats('beta', 100000, a=2, b=5)\nprint(result)\n# Expected: mean ≈ 0.286, std ≈ 0.16"}
+      {
+        "type": "markdown",
+        "source": "## Visualizing Continuous Distributions\nLet's see how Uniform, Exponential, and Beta distributions look and behave."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Uniform vs Exponential vs Beta\nPlot histograms of 10,000 samples from each distribution side by side."
+      },
+      {
+        "type": "code",
+        "source": "fig, axes = plt.subplots(1, 3, figsize=(14, 4))\n\n# Uniform\ndata_u = np.random.uniform(0, 10, 10000)\naxes[0].hist(data_u, bins=50, color='#818cf8', alpha=0.8, edgecolor='none')\naxes[0].set_title('Uniform(0, 10)', fontsize=12)\naxes[0].set_xlabel('Value')\n\n# Exponential\ndata_e = np.random.exponential(scale=2, size=10000)\naxes[1].hist(data_e, bins=50, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title('Exponential(λ=0.5)', fontsize=12)\naxes[1].set_xlabel('Value')\n\n# Beta\ndata_b = np.random.beta(2, 5, 10000)\naxes[2].hist(data_b, bins=50, color='#c084fc', alpha=0.8, edgecolor='none')\naxes[2].set_title('Beta(2, 5)', fontsize=12)\naxes[2].set_xlabel('Value')\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/cont_dist.png', dpi=100, bbox_inches='tight')\nplt.show()\nprint('Plot saved!')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. How Beta Shape Parameters Work\nSee how α and β control the shape of the Beta distribution."
+      },
+      {
+        "type": "code",
+        "source": "fig, ax = plt.subplots(figsize=(10, 5))\nx = np.linspace(0, 1, 200)\nfrom scipy import stats\n\nparams = [(0.5, 0.5), (1, 1), (2, 5), (5, 2), (5, 5), (10, 10)]\ncolors = ['#fb7185', '#fbbf24', '#34d399', '#818cf8', '#c084fc', '#2dd4bf']\nfor (a, b), c in zip(params, colors):\n    y = stats.beta.pdf(x, a, b)\n    ax.plot(x, y, linewidth=2, label=f'α={a}, β={b}', color=c)\n\nax.set_xlabel('x', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('Beta Distribution: Effect of α and β', fontsize=13)\nax.legend(fontsize=10)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/beta_shapes.png', dpi=100, bbox_inches='tight')\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `distribution_stats(dist_name, n_samples, **params)` that returns a dict with mean, std, min, max, and median."
+      },
+      {
+        "type": "code",
+        "source": "def distribution_stats(dist_name, n_samples, **params):\n    \"\"\"Generate samples and compute stats.\n    dist_name: 'uniform', 'exponential', or 'beta'\n    Returns: dict with mean, std, min, max, median\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test it\nresult = distribution_stats('beta', 100000, a=2, b=5)\nprint(result)\n# Expected: mean ≈ 0.286, std ≈ 0.16"
+      }
     ],
     "test_cases": [
       {

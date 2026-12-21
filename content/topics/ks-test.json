@@ -8,7 +8,32 @@
     "sections": [
       {
         "heading": "The Kolmogorov-Smirnov Test",
-        "body": "The **KS test** answers: do two samples come from the same distribution? Or: does a sample come from a specific theoretical distribution?\n\nIt works by comparing **cumulative distribution functions (CDFs)**. The KS statistic D is the maximum vertical distance between two CDFs:\n\n$$D = \\max_x |F_1(x) - F_2(x)|$$\n\nIf D is large, the distributions are very different. If D is small, they might be the same.\n\nTwo flavors:\n- **One-sample KS test**: compare data against a theoretical distribution (e.g., is this data normal?)\n- **Two-sample KS test**: compare two datasets (e.g., did the user behavior distribution change after a redesign?)"
+        "body": "The **KS test** answers: do two samples come from the same distribution? Or: does a sample come from a specific theoretical distribution?\n\nIt works by comparing **cumulative distribution functions (CDFs)**. The KS statistic D is the maximum vertical distance between two CDFs:\n\n$$D = \\max_x |F_1(x) - F_2(x)|$$\n\nIf D is large, the distributions are very different. If D is small, they might be the same.\n\nTwo flavors:\n- **One-sample KS test**: compare data against a theoretical distribution (e.g., is this data normal?)\n- **Two-sample KS test**: compare two datasets (e.g., did the user behavior distribution change after a redesign?)",
+        "visual": {
+          "type": "comparison",
+          "title": "KS Test Applications",
+          "items": [
+            {
+              "label": "Normality Check",
+              "items": [
+                "Compare sample to Normal CDF",
+                "Pre-check for parametric tests",
+                "Alternative: Shapiro-Wilk"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Data Drift Detection",
+              "items": [
+                "Compare train vs production data",
+                "Monitor model inputs over time",
+                "Alert when distributions shift"
+              ],
+              "color": "danger"
+            }
+          ],
+          "columns": 2
+        }
       },
       {
         "heading": "When to Use the KS Test",
@@ -24,26 +49,47 @@
       }
     ],
     "key_formulas": [
-      {"name": "KS Statistic", "latex": "D = \\max_x |F_1(x) - F_2(x)|"},
-      {"name": "One-sample KS", "latex": "D = \\max_x |F_n(x) - F_0(x)|"}
+      {
+        "name": "KS Statistic",
+        "latex": "D = \\max_x |F_1(x) - F_2(x)|"
+      },
+      {
+        "name": "One-sample KS",
+        "latex": "D = \\max_x |F_n(x) - F_0(x)|"
+      }
     ]
   },
   "quiz": [
     {
       "question": "The KS statistic measures:",
-      "options": ["The difference in means", "The maximum distance between two CDFs", "The correlation between variables", "The sum of squared differences"],
+      "options": [
+        "The difference in means",
+        "The maximum distance between two CDFs",
+        "The correlation between variables",
+        "The sum of squared differences"
+      ],
       "correct": 1,
       "explanation": "The KS statistic D is the maximum vertical distance between two cumulative distribution functions (CDFs), capturing any kind of distributional difference."
     },
     {
       "question": "In production ML, the KS test is most commonly used for:",
-      "options": ["Feature selection", "Data drift detection", "Model training", "Hyperparameter tuning"],
+      "options": [
+        "Feature selection",
+        "Data drift detection",
+        "Model training",
+        "Hyperparameter tuning"
+      ],
       "correct": 1,
       "explanation": "The KS test is a standard tool for detecting data drift — comparing the distribution of features in production against the training distribution to flag when a model might need retraining."
     },
     {
       "question": "A limitation of the KS test with very large samples is:",
-      "options": ["It becomes less accurate", "It detects trivially small differences as significant", "It stops working entirely", "It requires normality"],
+      "options": [
+        "It becomes less accurate",
+        "It detects trivially small differences as significant",
+        "It stops working entirely",
+        "It requires normality"
+      ],
       "correct": 1,
       "explanation": "With large n, even tiny, practically meaningless differences will produce significant p-values. Always pair the KS test with a look at the actual D statistic magnitude."
     }
@@ -58,13 +104,34 @@
       "Flag drift when p_value < 0.05 for any feature"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## KS Test for Data Drift\nDetect when your production data has shifted from training data."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Visualize the KS Statistic\nSee how the KS test compares CDFs."},
-      {"type": "code", "source": "train_data = np.random.normal(50, 10, 500)\nprod_data = np.random.normal(53, 12, 500)  # slightly shifted\n\nks_stat, p_val = stats.ks_2samp(train_data, prod_data)\n\nfig, ax = plt.subplots(figsize=(10, 5))\n\n# Empirical CDFs\nfor data, label, color in [(train_data, 'Training', '#818cf8'), (prod_data, 'Production', '#fb7185')]:\n    sorted_d = np.sort(data)\n    cdf = np.arange(1, len(sorted_d)+1) / len(sorted_d)\n    ax.plot(sorted_d, cdf, linewidth=2, label=label, color=color)\n\n# Mark maximum difference\nax.annotate(f'D = {ks_stat:.3f}\\np = {p_val:.4f}',\n            xy=(55, 0.5), fontsize=12, fontweight='bold',\n            bbox=dict(boxstyle='round,pad=0.5', facecolor='#27272a', edgecolor='#3f3f46'))\nax.set_xlabel('Feature Value', fontsize=12)\nax.set_ylabel('CDF', fontsize=12)\nax.set_title('KS Test: Training vs Production Distribution', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/ks_test.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 2. Your Task\nWrite `detect_drift(train_features, prod_features, feature_names, threshold)`."},
-      {"type": "code", "source": "def detect_drift(train_features, prod_features, feature_names, threshold=0.05):\n    \"\"\"Detect data drift using KS tests per feature.\n    Returns: dict with 'results' (list of per-feature dicts with\n             'feature', 'ks_statistic', 'p_value', 'drifted'),\n             'n_drifted', 'drifted_features'\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Test: simulate training and production data with drift in some features\nn = 1000\ntrain = np.column_stack([\n    np.random.normal(0, 1, n),   # feature A: no drift\n    np.random.normal(5, 2, n),   # feature B: no drift\n    np.random.normal(10, 3, n),  # feature C: will drift\n])\nprod = np.column_stack([\n    np.random.normal(0, 1, n),   # feature A: same\n    np.random.normal(5, 2, n),   # feature B: same\n    np.random.normal(12, 3, n),  # feature C: DRIFTED!\n])\nresult = detect_drift(train, prod, ['A', 'B', 'C'])\nfor r in result['results']:\n    print(f\"Feature {r['feature']}: D={r['ks_statistic']:.3f}, p={r['p_value']:.4f}, drift={r['drifted']}\")\nprint(f\"\\nDrifted features: {result['drifted_features']}\")"}
+      {
+        "type": "markdown",
+        "source": "## KS Test for Data Drift\nDetect when your production data has shifted from training data."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Visualize the KS Statistic\nSee how the KS test compares CDFs."
+      },
+      {
+        "type": "code",
+        "source": "train_data = np.random.normal(50, 10, 500)\nprod_data = np.random.normal(53, 12, 500)  # slightly shifted\n\nks_stat, p_val = stats.ks_2samp(train_data, prod_data)\n\nfig, ax = plt.subplots(figsize=(10, 5))\n\n# Empirical CDFs\nfor data, label, color in [(train_data, 'Training', '#818cf8'), (prod_data, 'Production', '#fb7185')]:\n    sorted_d = np.sort(data)\n    cdf = np.arange(1, len(sorted_d)+1) / len(sorted_d)\n    ax.plot(sorted_d, cdf, linewidth=2, label=label, color=color)\n\n# Mark maximum difference\nax.annotate(f'D = {ks_stat:.3f}\\np = {p_val:.4f}',\n            xy=(55, 0.5), fontsize=12, fontweight='bold',\n            bbox=dict(boxstyle='round,pad=0.5', facecolor='#27272a', edgecolor='#3f3f46'))\nax.set_xlabel('Feature Value', fontsize=12)\nax.set_ylabel('CDF', fontsize=12)\nax.set_title('KS Test: Training vs Production Distribution', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/ks_test.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Your Task\nWrite `detect_drift(train_features, prod_features, feature_names, threshold)`."
+      },
+      {
+        "type": "code",
+        "source": "def detect_drift(train_features, prod_features, feature_names, threshold=0.05):\n    \"\"\"Detect data drift using KS tests per feature.\n    Returns: dict with 'results' (list of per-feature dicts with\n             'feature', 'ks_statistic', 'p_value', 'drifted'),\n             'n_drifted', 'drifted_features'\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Test: simulate training and production data with drift in some features\nn = 1000\ntrain = np.column_stack([\n    np.random.normal(0, 1, n),   # feature A: no drift\n    np.random.normal(5, 2, n),   # feature B: no drift\n    np.random.normal(10, 3, n),  # feature C: will drift\n])\nprod = np.column_stack([\n    np.random.normal(0, 1, n),   # feature A: same\n    np.random.normal(5, 2, n),   # feature B: same\n    np.random.normal(12, 3, n),  # feature C: DRIFTED!\n])\nresult = detect_drift(train, prod, ['A', 'B', 'C'])\nfor r in result['results']:\n    print(f\"Feature {r['feature']}: D={r['ks_statistic']:.3f}, p={r['p_value']:.4f}, drift={r['drifted']}\")\nprint(f\"\\nDrifted features: {result['drifted_features']}\")"
+      }
     ],
     "test_cases": [
       {

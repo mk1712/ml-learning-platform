@@ -8,7 +8,34 @@
     "sections": [
       {
         "heading": "The Embedding Revolution",
-        "body": "BoW and TF-IDF have a critical flaw: they treat words as **independent** symbols. 'King' and 'queen' are as different as 'king' and 'banana' — there's no notion of similarity.\n\n**Word embeddings** solve this by mapping each word to a **dense, low-dimensional vector** (typically 50-300 dimensions) where **similar words have similar vectors**.\n\nThe breakthrough: these embeddings are **learned from data**, not hand-crafted. By training on billions of words of text, the model discovers that 'king' and 'queen' are similar, that 'Paris' is to 'France' as 'Berlin' is to 'Germany', all without being explicitly taught."
+        "body": "BoW and TF-IDF have a critical flaw: they treat words as **independent** symbols. 'King' and 'queen' are as different as 'king' and 'banana' — there's no notion of similarity.\n\n**Word embeddings** solve this by mapping each word to a **dense, low-dimensional vector** (typically 50-300 dimensions) where **similar words have similar vectors**.\n\nThe breakthrough: these embeddings are **learned from data**, not hand-crafted. By training on billions of words of text, the model discovers that 'king' and 'queen' are similar, that 'Paris' is to 'France' as 'Berlin' is to 'Germany', all without being explicitly taught.",
+        "visual": {
+          "type": "comparison",
+          "title": "Sparse vs Dense Representations",
+          "items": [
+            {
+              "label": "BoW / TF-IDF (Sparse)",
+              "items": [
+                "100,000+ dimensions",
+                "Most values are 0",
+                "No similarity notion",
+                "'king' ≠ 'queen'"
+              ],
+              "color": "dim"
+            },
+            {
+              "label": "Word Embeddings (Dense)",
+              "items": [
+                "50-300 dimensions",
+                "Every value meaningful",
+                "Similar words → similar vectors",
+                "'king' ≈ 'queen'"
+              ],
+              "color": "accent"
+            }
+          ],
+          "columns": 2
+        }
       },
       {
         "heading": "How Word2Vec Works",
@@ -16,6 +43,31 @@
         "example": {
           "title": "The Famous King - Man + Woman = Queen",
           "body": "Word2Vec famously captures analogies through vector arithmetic:\nvec('king') - vec('man') + vec('woman') ≈ vec('queen')\n\nThe 'royalty' direction (king → queen) is parallel to the 'gender' direction (man → woman). This shows the embeddings encode rich semantic relationships as geometric directions."
+        },
+        "visual": {
+          "type": "comparison",
+          "title": "Word2Vec Architectures",
+          "items": [
+            {
+              "label": "CBOW",
+              "items": [
+                "Context → Target word",
+                "Faster training",
+                "Better for frequent words"
+              ],
+              "color": "accent"
+            },
+            {
+              "label": "Skip-gram",
+              "items": [
+                "Target word → Context",
+                "Better for rare words",
+                "More popular in practice"
+              ],
+              "color": "success"
+            }
+          ],
+          "columns": 2
         }
       },
       {
@@ -28,27 +80,51 @@
       }
     ],
     "key_formulas": [
-      {"name": "Skip-gram Objective", "latex": "\\max \\sum_{t=1}^T \\sum_{-c \\le j \\le c, j \\ne 0} \\log P(w_{t+j} | w_t)"},
-      {"name": "Cosine Similarity", "latex": "\\text{sim}(u, v) = \\frac{u \\cdot v}{||u|| \\cdot ||v||}"},
-      {"name": "Document Vector", "latex": "\\mathbf{d} = \\frac{1}{|d|} \\sum_{w \\in d} \\mathbf{e}_w"}
+      {
+        "name": "Skip-gram Objective",
+        "latex": "\\max \\sum_{t=1}^T \\sum_{-c \\le j \\le c, j \\ne 0} \\log P(w_{t+j} | w_t)"
+      },
+      {
+        "name": "Cosine Similarity",
+        "latex": "\\text{sim}(u, v) = \\frac{u \\cdot v}{||u|| \\cdot ||v||}"
+      },
+      {
+        "name": "Document Vector",
+        "latex": "\\mathbf{d} = \\frac{1}{|d|} \\sum_{w \\in d} \\mathbf{e}_w"
+      }
     ]
   },
   "quiz": [
     {
       "question": "Word2Vec learns word embeddings by:",
-      "options": ["Looking up a dictionary", "Predicting words from their context (or context from words)", "Counting word co-occurrences", "Using labeled sentiment data"],
+      "options": [
+        "Looking up a dictionary",
+        "Predicting words from their context (or context from words)",
+        "Counting word co-occurrences",
+        "Using labeled sentiment data"
+      ],
       "correct": 1,
       "explanation": "Word2Vec trains a neural network on a prediction task: CBOW predicts a word from context, Skip-gram predicts context from a word. Similar contexts produce similar embeddings."
     },
     {
       "question": "vec('king') - vec('man') + vec('woman') ≈ vec('queen') works because:",
-      "options": ["It's hard-coded", "Embeddings encode semantic directions like gender and royalty as linear patterns", "Queen is the closest word to king", "It's a coincidence"],
+      "options": [
+        "It's hard-coded",
+        "Embeddings encode semantic directions like gender and royalty as linear patterns",
+        "Queen is the closest word to king",
+        "It's a coincidence"
+      ],
       "correct": 1,
       "explanation": "Word embeddings encode semantic relationships as directions in vector space. The 'gender' direction (man→woman) can be applied to 'king' to get 'queen' — the embeddings learned this structure from data."
     },
     {
       "question": "A simple way to get a document vector from word embeddings is:",
-      "options": ["Concatenate all word vectors", "Take the first word's vector", "Average all word vectors in the document", "Use only the longest word"],
+      "options": [
+        "Concatenate all word vectors",
+        "Take the first word's vector",
+        "Average all word vectors in the document",
+        "Use only the longest word"
+      ],
       "correct": 2,
       "explanation": "Averaging word vectors is the simplest and most common approach for document-level embeddings. It's not perfect (loses word order) but works surprisingly well as a baseline."
     }
@@ -63,15 +139,42 @@
       "Cosine similarity between embedding vectors measures word similarity"
     ],
     "notebook_cells": [
-      {"type": "markdown", "source": "## Word Embeddings\nBuild intuition for how embeddings capture meaning."},
-      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import TruncatedSVD\n\nnp.random.seed(42)"},
-      {"type": "markdown", "source": "### 1. Build Embeddings from Co-occurrence\nSVD on a co-occurrence matrix produces word embeddings (this is GloVe's approach)."},
-      {"type": "code", "source": "corpus = [\n    'the king sat on the throne',\n    'the queen sat beside the king',\n    'the prince is son of the king and queen',\n    'the princess is daughter of the king and queen',\n    'the man worked in the field',\n    'the woman worked in the garden',\n    'the boy played in the field',\n    'the girl played in the garden',\n    'the king ruled the kingdom',\n    'the queen ruled the kingdom wisely'\n] * 10  # repeat for more signal\n\nimport re\ntokens_list = [re.findall(r'\\b\\w+\\b', s.lower()) for s in corpus]\nvocab = sorted(set(w for tokens in tokens_list for w in tokens))\nw2i = {w: i for i, w in enumerate(vocab)}\nV = len(vocab)\n\n# Build co-occurrence matrix (window=2)\ncooccur = np.zeros((V, V))\nfor tokens in tokens_list:\n    for i, w in enumerate(tokens):\n        for j in range(max(0, i-2), min(len(tokens), i+3)):\n            if i != j:\n                cooccur[w2i[w], w2i[tokens[j]]] += 1\n\n# Apply SVD for 10-dimensional embeddings\nsvd = TruncatedSVD(n_components=10)\nembeddings = svd.fit_transform(np.log1p(cooccur))  # log smoothing\n\ndef cosine_sim(w1, w2):\n    v1, v2 = embeddings[w2i[w1]], embeddings[w2i[w2]]\n    return float(np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2)))\n\nprint('Word similarities:')\npairs = [('king', 'queen'), ('king', 'man'), ('boy', 'girl'), ('king', 'field')]\nfor w1, w2 in pairs:\n    print(f'  sim({w1}, {w2}) = {cosine_sim(w1, w2):.3f}')"},
-      {"type": "markdown", "source": "### 2. Visualize Embeddings in 2D\nProject word embeddings to 2D and see semantic clusters."},
-      {"type": "code", "source": "from sklearn.decomposition import PCA\n\nselect_words = ['king', 'queen', 'prince', 'princess', 'man', 'woman', 'boy', 'girl', 'throne', 'kingdom', 'field', 'garden']\nselect_idx = [w2i[w] for w in select_words]\nselect_emb = embeddings[select_idx]\n\npca2d = PCA(n_components=2).fit_transform(select_emb)\n\nfig, ax = plt.subplots(figsize=(8, 6))\ncolors = ['#fb7185']*4 + ['#818cf8']*4 + ['#34d399']*4\nfor i, (w, c) in enumerate(zip(select_words, colors)):\n    ax.scatter(pca2d[i, 0], pca2d[i, 1], color=c, s=100, zorder=5)\n    ax.annotate(w, (pca2d[i, 0], pca2d[i, 1]), textcoords='offset points',\n                xytext=(8, 5), fontsize=11, fontweight='bold', color=c)\nax.set_title('Word Embeddings in 2D (Royalty / Common / Places)', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/word_embeddings.png', dpi=100)\nplt.show()"},
-      {"type": "markdown", "source": "### 3. Your Task\nWrite `document_similarity(doc1, doc2, embeddings_dict)` using averaged word vectors."},
-      {"type": "code", "source": "def document_similarity(doc1, doc2, word_vectors, dim=10):\n    \"\"\"Compute cosine similarity between two documents using averaged word embeddings.\n    word_vectors: dict mapping word -> numpy array\n    Returns: float cosine similarity\n    \"\"\"\n    # Your code here\n    pass"},
-      {"type": "code", "source": "# Build a word_vectors dict\nword_vectors = {w: embeddings[i] for w, i in w2i.items()}\n\nprint(document_similarity('the king ruled', 'the queen ruled', word_vectors))\nprint(document_similarity('the king ruled', 'the boy played', word_vectors))\nprint('First should be higher (more similar)!')"}
+      {
+        "type": "markdown",
+        "source": "## Word Embeddings\nBuild intuition for how embeddings capture meaning."
+      },
+      {
+        "type": "code",
+        "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import TruncatedSVD\n\nnp.random.seed(42)"
+      },
+      {
+        "type": "markdown",
+        "source": "### 1. Build Embeddings from Co-occurrence\nSVD on a co-occurrence matrix produces word embeddings (this is GloVe's approach)."
+      },
+      {
+        "type": "code",
+        "source": "corpus = [\n    'the king sat on the throne',\n    'the queen sat beside the king',\n    'the prince is son of the king and queen',\n    'the princess is daughter of the king and queen',\n    'the man worked in the field',\n    'the woman worked in the garden',\n    'the boy played in the field',\n    'the girl played in the garden',\n    'the king ruled the kingdom',\n    'the queen ruled the kingdom wisely'\n] * 10  # repeat for more signal\n\nimport re\ntokens_list = [re.findall(r'\\b\\w+\\b', s.lower()) for s in corpus]\nvocab = sorted(set(w for tokens in tokens_list for w in tokens))\nw2i = {w: i for i, w in enumerate(vocab)}\nV = len(vocab)\n\n# Build co-occurrence matrix (window=2)\ncooccur = np.zeros((V, V))\nfor tokens in tokens_list:\n    for i, w in enumerate(tokens):\n        for j in range(max(0, i-2), min(len(tokens), i+3)):\n            if i != j:\n                cooccur[w2i[w], w2i[tokens[j]]] += 1\n\n# Apply SVD for 10-dimensional embeddings\nsvd = TruncatedSVD(n_components=10)\nembeddings = svd.fit_transform(np.log1p(cooccur))  # log smoothing\n\ndef cosine_sim(w1, w2):\n    v1, v2 = embeddings[w2i[w1]], embeddings[w2i[w2]]\n    return float(np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2)))\n\nprint('Word similarities:')\npairs = [('king', 'queen'), ('king', 'man'), ('boy', 'girl'), ('king', 'field')]\nfor w1, w2 in pairs:\n    print(f'  sim({w1}, {w2}) = {cosine_sim(w1, w2):.3f}')"
+      },
+      {
+        "type": "markdown",
+        "source": "### 2. Visualize Embeddings in 2D\nProject word embeddings to 2D and see semantic clusters."
+      },
+      {
+        "type": "code",
+        "source": "from sklearn.decomposition import PCA\n\nselect_words = ['king', 'queen', 'prince', 'princess', 'man', 'woman', 'boy', 'girl', 'throne', 'kingdom', 'field', 'garden']\nselect_idx = [w2i[w] for w in select_words]\nselect_emb = embeddings[select_idx]\n\npca2d = PCA(n_components=2).fit_transform(select_emb)\n\nfig, ax = plt.subplots(figsize=(8, 6))\ncolors = ['#fb7185']*4 + ['#818cf8']*4 + ['#34d399']*4\nfor i, (w, c) in enumerate(zip(select_words, colors)):\n    ax.scatter(pca2d[i, 0], pca2d[i, 1], color=c, s=100, zorder=5)\n    ax.annotate(w, (pca2d[i, 0], pca2d[i, 1]), textcoords='offset points',\n                xytext=(8, 5), fontsize=11, fontweight='bold', color=c)\nax.set_title('Word Embeddings in 2D (Royalty / Common / Places)', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/word_embeddings.png', dpi=100)\nplt.show()"
+      },
+      {
+        "type": "markdown",
+        "source": "### 3. Your Task\nWrite `document_similarity(doc1, doc2, embeddings_dict)` using averaged word vectors."
+      },
+      {
+        "type": "code",
+        "source": "def document_similarity(doc1, doc2, word_vectors, dim=10):\n    \"\"\"Compute cosine similarity between two documents using averaged word embeddings.\n    word_vectors: dict mapping word -> numpy array\n    Returns: float cosine similarity\n    \"\"\"\n    # Your code here\n    pass"
+      },
+      {
+        "type": "code",
+        "source": "# Build a word_vectors dict\nword_vectors = {w: embeddings[i] for w, i in w2i.items()}\n\nprint(document_similarity('the king ruled', 'the queen ruled', word_vectors))\nprint(document_similarity('the king ruled', 'the boy played', word_vectors))\nprint('First should be higher (more similar)!')"
+      }
     ],
     "test_cases": [
       {
