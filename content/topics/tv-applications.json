@@ -8,7 +8,7 @@
     "sections": [
       {
         "heading": "Choosing the Right Vectorization",
-        "body": "Quick decision guide:\n\n| Task | Recommended | Why |\n|------|------------|-----|\n| Spam detection | TF-IDF + Naive Bayes | Fast, interpretable, >95% accuracy |\n| Sentiment analysis | TF-IDF bigrams or BERT | Bigrams catch negation; BERT for best accuracy |\n| Topic modeling | TF-IDF + LDA | LDA expects word counts, not embeddings |\n| Semantic search | Sentence-BERT | Captures meaning, not just keywords |\n| Document clustering | TF-IDF or Doc2Vec | TF-IDF for interpretable clusters |\n| Question answering | BERT | Needs deep language understanding |\n| Multi-language | Multilingual BERT/SBERT | Cross-language embeddings |\n\nDefault: start with TF-IDF. If performance is insufficient, upgrade to embeddings.",
+        "body": "Quick decision guide:\n\nDefault: start with TF-IDF. If performance is insufficient, upgrade to embeddings.",
         "visual": {
           "type": "table",
           "title": "Choosing the Right Vectorization",

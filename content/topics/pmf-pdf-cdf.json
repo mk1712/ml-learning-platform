@@ -85,7 +85,49 @@
       },
       {
         "heading": "PMF vs PDF vs CDF",
-        "body": "| Feature | PMF | PDF | CDF |\n|---------|-----|-----|-----|\n| For | Discrete | Continuous | Both |\n| Y-axis | Probability | Density | Cumulative probability |\n| Values | 0 to 1 | ≥ 0 (can exceed 1) | 0 to 1 |\n| Sum/Integral | Sums to 1 | Integrates to 1 | Approaches 1 |\n| Shape | Bar chart | Smooth curve | S-shaped curve |\n\n**Important**: PDF values CAN be greater than 1! Only areas under the PDF represent probabilities. A very narrow, tall spike can have density > 1 while the area under it is still ≤ 1."
+        "body": "**Important**: PDF values CAN be greater than 1! Only areas under the PDF represent probabilities. A very narrow, tall spike can have density > 1 while the area under it is still ≤ 1.",
+        "visual": {
+          "type": "table",
+          "title": "PMF vs PDF vs CDF",
+          "headers": [
+            "Feature",
+            "PMF",
+            "PDF",
+            "CDF"
+          ],
+          "rows": [
+            [
+              "For",
+              "Discrete",
+              "Continuous",
+              "Both"
+            ],
+            [
+              "Y-axis",
+              "Probability",
+              "Density",
+              "Cumulative probability"
+            ],
+            [
+              "Values",
+              "0 to 1",
+              "≥ 0 (can exceed 1)",
+              "0 to 1"
+            ],
+            [
+              "Sum/Integral",
+              "Sums to 1",
+              "Integrates to 1",
+              "Approaches 1"
+            ],
+            [
+              "Shape",
+              "Bar chart",
+              "Smooth curve",
+              "S-shaped curve"
+            ]
+          ]
+        }
       }
     ],
     "key_formulas": [
