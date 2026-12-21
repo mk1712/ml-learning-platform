@@ -67,6 +67,25 @@
             <a href="/sandbox" class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-200 {% if request.path == '/sandbox' %}text-cream bg-surface2{% else %}text-muted hover:text-cream hover:bg-surface2/50{% endif %}">Sandbox</a>
         </nav>
         <div class="ml-auto flex items-center gap-3">
+            <!-- Search -->
+            <div class="relative" id="search-wrapper">
+                <div class="flex items-center gap-2 bg-surface2/50 rounded-lg px-3 py-1.5 cursor-pointer hover:bg-surface2 transition-colors" id="search-trigger">
+                    <svg class="w-3.5 h-3.5 text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span class="text-[11px] text-dim hidden sm:inline">Search</span>
+                    <kbd class="hidden sm:inline text-[10px] text-dim bg-surface3 px-1.5 py-0.5 rounded font-mono">/</kbd>
+                </div>
+                <div id="search-modal" class="hidden fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]">
+                    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="search-backdrop"></div>
+                    <div class="relative w-full max-w-lg mx-4 bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="flex items-center gap-3 px-4 py-3 border-b border-border-subtle">
+                            <svg class="w-4 h-4 text-dim flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input id="search-input" type="text" placeholder="Search chapters and sections..." class="flex-1 bg-transparent text-cream text-sm outline-none placeholder:text-dim">
+                            <kbd class="text-[10px] text-dim bg-surface2 px-1.5 py-0.5 rounded font-mono">Esc</kbd>
+                        </div>
+                        <div id="search-results" class="max-h-80 overflow-y-auto p-2"></div>
+                    </div>
+                </div>
+            </div>
             <div class="hidden sm:flex items-center gap-1.5 text-xs text-muted bg-surface2/50 rounded-full px-3 py-1">
                 <div class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></div>
                 <span>Learning</span>
@@ -112,6 +131,9 @@
             </div>
         </main>
     </div>
+
+    <!-- Achievement Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[200] flex flex-col gap-3 pointer-events-none"></div>
 
     <script src="/static/js/app.js"></script>
     {% block scripts %}{% endblock %}

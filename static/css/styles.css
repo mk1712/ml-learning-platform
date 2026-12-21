@@ -364,3 +364,70 @@
     border-color: #818cf8;
     background: rgba(129, 140, 248, 0.05);
 }
+
+/* Toast animations */
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(100%) scale(0.9); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toast-out {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to { opacity: 0; transform: translateX(100%) scale(0.9); }
+}
+.animate-toast-in { animation: toast-in 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-toast-out { animation: toast-out 0.3s ease-in forwards; }
+
+/* Celebration confetti */
+.celebration-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.celebration-confetti::before,
+.celebration-confetti::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: confetti-fall 2s ease-in-out infinite;
+}
+.celebration-confetti::before {
+    background: #818cf8;
+    left: 20%;
+    animation-delay: 0s;
+}
+.celebration-confetti::after {
+    background: #c084fc;
+    left: 70%;
+    animation-delay: 0.5s;
+}
+@keyframes confetti-fall {
+    0% { top: -10%; opacity: 1; transform: rotate(0deg) scale(1); }
+    100% { top: 110%; opacity: 0; transform: rotate(720deg) scale(0.3); }
+}
+
+/* Page enter animation */
+main {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Course section arrow */
+.course-arrow {
+    transition: transform 0.2s ease;
+}
+
+/* Search overlay */
+#search-modal .backdrop-blur-xl {
+    backdrop-filter: blur(20px);
+}
+
+/* Quiz color helpers */
+.bg-success-bg { background: rgba(52, 211, 153, 0.08); }
+.bg-danger-bg { background: rgba(251, 113, 133, 0.08); }
+.bg-warning-bg { background: rgba(251, 191, 36, 0.08); }
+.border-success { border-color: #34d399; }
+.border-danger { border-color: #fb7185; }
+.text-danger { color: #fb7185; }
+.text-warning { color: #fbbf24; }

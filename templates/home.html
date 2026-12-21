@@ -73,55 +73,112 @@
     </div>
 </div>
 
-<!-- Two columns: Progress + Activity -->
-<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-    <!-- Section Progress -->
-    <div class="lg:col-span-3 card">
-        <div class="flex items-center justify-between mb-5">
-            <h3 class="text-sm font-semibold">Section Progress</h3>
-            <span class="text-[11px] text-dim">25 sections</span>
+<!-- Achievements -->
+{% set earned = achievements|selectattr('earned')|list %}
+{% if earned|length > 0 %}
+<div class="mb-10">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-semibold">Achievements</h3>
+        <span class="text-[11px] text-dim">{{ earned|length }} of {{ achievements|length }} unlocked</span>
+    </div>
+    <div class="flex flex-wrap gap-3">
+        {% for a in achievements %}
+        <div class="relative group">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl transition-all duration-200 {{ 'bg-accent/10 border border-accent/30 shadow-lg shadow-accent/10' if a.earned else 'bg-surface2 border border-border-subtle opacity-40' }}">
+                {% if a.icon == 'rocket' %}&#128640;{% elif a.icon == 'book' %}&#128214;{% elif a.icon == 'star' %}&#11088;{% elif a.icon == 'code' %}&#128187;{% elif a.icon == 'fire' %}&#128293;{% elif a.icon == 'trophy' %}&#127942;{% elif a.icon == 'anchor' %}&#9875;{% elif a.icon == 'bolt' %}&#9889;{% elif a.icon == 'flag' %}&#127937;{% elif a.icon == 'terminal' %}&#128433;{% endif %}
+            </div>
+            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-surface3 rounded-lg text-[11px] text-cream whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                <p class="font-semibold">{{ a.name }}</p>
+                <p class="text-dim">{{ a.description }}</p>
+            </div>
         </div>
-        <div class="space-y-2.5" id="section-progress">
-            {% for phase in curriculum.phases %}
-            {% for section in phase.sections %}
-            {% set total = section.chapters|length %}
-            {% set completed = [] %}
-            {% for ch in section.chapters %}
-                {% if progress_map.get(ch.id, {}).get('status') == 'completed' %}
-                    {% if completed.append(1) %}{% endif %}
-                {% endif %}
-            {% endfor %}
-            {% set done = completed|length %}
-            {% set pct = (done / total * 100)|round if total > 0 else 0 %}
-            <a href="/course" class="flex items-center gap-3 group/row hover:bg-surface2/30 rounded-lg px-2 py-1.5 -mx-2 transition-colors">
-                <span class="text-[11px] text-dim w-5 font-mono">{{ '%02d'|format(section.number) }}</span>
-                <span class="text-[13px] flex-shrink-0 w-44 truncate group-hover/row:text-cream transition-colors">{{ section.title }}</span>
-                <div class="flex-1 bg-surface2 rounded-full h-1.5 overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-accent to-purple rounded-full transition-all duration-700" style="width: {{ pct }}%"></div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Learning Goal + Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-10">
+    <!-- Weekly Goal -->
+    <div class="lg:col-span-2 card">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold">Weekly Goal</h3>
+            <button id="btn-edit-goal" class="text-[11px] text-accent hover:text-accent-hover transition-colors">Edit</button>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="relative w-24 h-24 flex-shrink-0">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 36 36">
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#27272a" stroke-width="3"/>
+                    <path id="goal-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#818cf8" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="goal-count" class="text-xl font-bold text-cream">0</span>
                 </div>
-                <span class="text-[11px] text-dim w-12 text-right font-mono">{{ done }}/{{ total }}</span>
-            </a>
-            {% endfor %}
-            {% endfor %}
+            </div>
+            <div>
+                <p class="text-[13px] text-cream font-medium"><span id="goal-completed">0</span> of <span id="goal-target">{{ goal.chapters_per_week }}</span> chapters</p>
+                <p class="text-[11px] text-dim mt-1">this week</p>
+            </div>
+        </div>
+        <div id="goal-editor" class="hidden mt-4 pt-4 border-t border-border-subtle">
+            <label class="text-[12px] text-muted block mb-2">Chapters per week</label>
+            <div class="flex items-center gap-3">
+                <input id="goal-input" type="range" min="1" max="10" value="{{ goal.chapters_per_week }}" class="flex-1 accent-accent">
+                <span id="goal-input-val" class="text-[13px] font-mono text-cream w-6 text-center">{{ goal.chapters_per_week }}</span>
+            </div>
+            <button id="btn-save-goal" class="mt-3 text-[12px] bg-accent/10 text-accent px-4 py-1.5 rounded-lg hover:bg-accent/20 transition-colors font-medium">Save</button>
         </div>
     </div>
 
-    <!-- Activity -->
-    <div class="lg:col-span-2 card">
+    <!-- Activity Heatmap -->
+    <div class="lg:col-span-3 card">
         <div class="flex items-center justify-between mb-5">
             <h3 class="text-sm font-semibold">Activity</h3>
             <span class="text-[11px] text-dim">Last 90 days</span>
         </div>
-        <div id="activity-heatmap" class="grid grid-cols-[repeat(13,1fr)] gap-[3px]">
+        <div id="activity-heatmap"></div>
+        <div class="flex items-center justify-between mt-3">
+            <p id="weekly-summary" class="text-[11px] text-dim"></p>
+            <div class="flex items-center gap-1.5 text-[10px] text-dim">
+                <span>Less</span>
+                <div class="w-2.5 h-2.5 rounded-[3px] bg-surface2"></div>
+                <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/25"></div>
+                <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/55"></div>
+                <div class="w-2.5 h-2.5 rounded-[3px] bg-accent"></div>
+                <span>More</span>
+            </div>
         </div>
-        <div class="flex items-center justify-end gap-1.5 mt-3 text-[10px] text-dim">
-            <span>Less</span>
-            <div class="w-2.5 h-2.5 rounded-[3px] bg-surface2"></div>
-            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/25"></div>
-            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent/55"></div>
-            <div class="w-2.5 h-2.5 rounded-[3px] bg-accent"></div>
-            <span>More</span>
-        </div>
+    </div>
+</div>
+
+<!-- Section Progress -->
+<div class="card mb-10">
+    <div class="flex items-center justify-between mb-5">
+        <h3 class="text-sm font-semibold">Section Progress</h3>
+        <span class="text-[11px] text-dim">25 sections</span>
+    </div>
+    <div class="space-y-2.5" id="section-progress">
+        {% for phase in curriculum.phases %}
+        {% for section in phase.sections %}
+        {% set total = section.chapters|length %}
+        {% set completed = [] %}
+        {% for ch in section.chapters %}
+            {% if progress_map.get(ch.id, {}).get('status') == 'completed' %}
+                {% if completed.append(1) %}{% endif %}
+            {% endif %}
+        {% endfor %}
+        {% set done = completed|length %}
+        {% set pct = (done / total * 100)|round if total > 0 else 0 %}
+        <a href="/course" class="flex items-center gap-3 group/row hover:bg-surface2/30 rounded-lg px-2 py-1.5 -mx-2 transition-colors">
+            <span class="text-[11px] text-dim w-5 font-mono">{{ '%02d'|format(section.number) }}</span>
+            <span class="text-[13px] flex-shrink-0 w-44 truncate group-hover/row:text-cream transition-colors">{{ section.title }}</span>
+            <div class="flex-1 bg-surface2 rounded-full h-1.5 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-accent to-purple rounded-full transition-all duration-700" style="width: {{ pct }}%"></div>
+            </div>
+            <span class="text-[11px] text-dim w-12 text-right font-mono">{{ done }}/{{ total }}</span>
+        </a>
+        {% endfor %}
+        {% endfor %}
     </div>
 </div>
 {% endblock %}
@@ -131,5 +188,43 @@
 <script>
     const activityData = {{ activity|tojson }};
     if (typeof renderHeatmap === 'function') renderHeatmap(activityData);
+
+    // Weekly goal
+    const goalTarget = {{ goal.chapters_per_week }};
+    const weeklyCompleted = {{ stats.completed }};
+
+    const goalRing = document.getElementById('goal-ring');
+    const goalCount = document.getElementById('goal-count');
+    const goalCompleted = document.getElementById('goal-completed');
+
+    if (goalRing && goalCount) {
+        const pct = Math.min(100, Math.round((weeklyCompleted / goalTarget) * 100));
+        goalRing.setAttribute('stroke-dasharray', `${pct}, 100`);
+        goalCount.textContent = weeklyCompleted;
+        if (goalCompleted) goalCompleted.textContent = weeklyCompleted;
+    }
+
+    // Goal editor
+    const editBtn = document.getElementById('btn-edit-goal');
+    const goalEditor = document.getElementById('goal-editor');
+    const goalInput = document.getElementById('goal-input');
+    const goalInputVal = document.getElementById('goal-input-val');
+    const saveGoalBtn = document.getElementById('btn-save-goal');
+
+    if (editBtn) editBtn.addEventListener('click', () => goalEditor.classList.toggle('hidden'));
+    if (goalInput) goalInput.addEventListener('input', () => { goalInputVal.textContent = goalInput.value; });
+    if (saveGoalBtn) {
+        saveGoalBtn.addEventListener('click', async () => {
+            await fetch('/api/goal', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({chapters_per_week: parseInt(goalInput.value)})
+            });
+            document.getElementById('goal-target').textContent = goalInput.value;
+            goalEditor.classList.add('hidden');
+            const newPct = Math.min(100, Math.round((weeklyCompleted / parseInt(goalInput.value)) * 100));
+            goalRing.setAttribute('stroke-dasharray', `${newPct}, 100`);
+        });
+    }
 </script>
 {% endblock %}

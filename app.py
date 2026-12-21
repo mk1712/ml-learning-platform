@@ -9,7 +9,9 @@ from db.database import (
     init_db, get_progress, update_progress, mark_read,
     save_quiz_score, save_code_submission, check_chapter_complete,
     record_daily_activity, get_stats, get_activity_data,
-    get_recent_submissions, get_section_progress
+    get_recent_submissions, get_section_progress,
+    increment_time, get_achievements, check_and_award_achievements,
+    get_notes, save_note, delete_note, get_goal, set_goal
 )
 from executor.sandbox import run_code, run_tests
 from executor.kernel import kernel_manager
@@ -43,16 +45,38 @@ def find_chapter_info(curriculum, chapter_id):
                     }
     return None
 
-def get_next_chapter(curriculum, chapter_id):
+def get_chapter_nav(curriculum, chapter_id):
     all_chapters = []
     for phase in curriculum['phases']:
         for section in phase['sections']:
             for ch in section.get('chapters', []):
-                all_chapters.append((ch['id'], section['id']))
-    for i, (cid, sid) in enumerate(all_chapters):
-        if cid == chapter_id and i + 1 < len(all_chapters):
-            return all_chapters[i + 1]
-    return None
+                all_chapters.append((ch['id'], section['id'], section['title'], ch))
+    prev_ch = None
+    next_ch = None
+    current_idx = 0
+    section_total = 0
+    section_pos = 0
+    for i, (cid, sid, stitle, ch) in enumerate(all_chapters):
+        if cid == chapter_id:
+            current_idx = i
+            if i > 0:
+                prev_ch = all_chapters[i - 1]
+            if i + 1 < len(all_chapters):
+                next_ch = all_chapters[i + 1]
+            for phase in curriculum['phases']:
+                for section in phase['sections']:
+                    chs = section.get('chapters', [])
+                    for j, c in enumerate(chs):
+                        if c['id'] == chapter_id:
+                            section_total = len(chs)
+                            section_pos = j + 1
+            break
+    return {
+        'prev': {'id': prev_ch[0], 'title': prev_ch[3]['title']} if prev_ch else None,
+        'next': {'id': next_ch[0], 'title': next_ch[3]['title']} if next_ch else None,
+        'section_pos': section_pos,
+        'section_total': section_total,
+    }
 
 @app.route('/')
 def home():
@@ -73,12 +97,16 @@ def home():
                     if not p or p['status'] != 'completed':
                         current_chapter = {'chapter': ch, 'section': section}
 
+    achievements = get_achievements()
+    goal = get_goal()
     return render_template('home.html',
                            curriculum=curriculum,
                            stats=stats,
                            activity=activity,
                            current_chapter=current_chapter,
-                           progress_map=progress_map)
+                           progress_map=progress_map,
+                           achievements=achievements,
+                           goal=goal)
 
 @app.route('/course')
 def course():
@@ -110,13 +138,15 @@ def chapter(chapter_id):
     content = load_chapter(chapter_id)
     progress = get_progress(chapter_id)
     submissions = get_recent_submissions(chapter_id)
-    next_ch = get_next_chapter(curriculum, chapter_id)
+    nav = get_chapter_nav(curriculum, chapter_id)
+    notes = get_notes(chapter_id)
     return render_template('chapter.html',
                            info=info,
                            content=content,
                            progress=progress,
                            submissions=submissions,
-                           next_chapter=next_ch,
+                           nav=nav,
+                           notes=notes,
                            curriculum=curriculum)
 
 @app.route('/sandbox')
@@ -139,7 +169,8 @@ def api_update_progress(chapter_id):
     elif action == 'start':
         update_progress(chapter_id, section_id, status='in_progress')
     completed = check_chapter_complete(chapter_id)
-    return jsonify({'ok': True, 'completed': completed, 'progress': get_progress(chapter_id)})
+    new_achievements = check_and_award_achievements()
+    return jsonify({'ok': True, 'completed': completed, 'progress': get_progress(chapter_id), 'new_achievements': new_achievements})
 
 @app.route('/api/run', methods=['POST'])
 def api_run():
@@ -177,6 +208,8 @@ def api_submit(chapter_id):
     output = json.dumps(result['results'], indent=2)
     save_code_submission(chapter_id, section_id, code, output, result['all_passed'])
     check_chapter_complete(chapter_id)
+    new_achievements = check_and_award_achievements()
+    result['new_achievements'] = new_achievements
     return jsonify(result)
 
 @app.route('/api/quiz/<chapter_id>', methods=['POST'])
@@ -203,7 +236,8 @@ def api_quiz(chapter_id):
     save_quiz_score(chapter_id, section_id, score)
     record_daily_activity(quizzes_taken=1)
     check_chapter_complete(chapter_id)
-    return jsonify({'score': score, 'results': results})
+    new_achievements = check_and_award_achievements()
+    return jsonify({'score': score, 'results': results, 'new_achievements': new_achievements})
 
 @app.route('/api/stats')
 def api_stats():
@@ -222,6 +256,63 @@ def api_solution(chapter_id):
     if not progress or progress['code_submissions'] < 1:
         return jsonify({'error': 'Submit at least one attempt first'}), 403
     return jsonify({'solution': content['exercise']['solution']})
+
+@app.route('/api/search')
+def api_search():
+    q = request.args.get('q', '').strip().lower()
+    if not q or len(q) < 2:
+        return jsonify([])
+    curriculum = load_curriculum()
+    results = []
+    for phase in curriculum['phases']:
+        for section in phase['sections']:
+            if q in section['title'].lower():
+                results.append({'type': 'section', 'id': section['id'], 'title': section['title'], 'phase': phase['name']})
+            for ch in section.get('chapters', []):
+                if q in ch['title'].lower():
+                    results.append({'type': 'chapter', 'id': ch['id'], 'title': ch['title'], 'section': section['title']})
+    return jsonify(results[:15])
+
+@app.route('/api/progress/<chapter_id>/time', methods=['POST'])
+def api_track_time(chapter_id):
+    data = request.json
+    seconds = data.get('seconds', 0)
+    if seconds > 0:
+        increment_time(chapter_id, seconds)
+    return jsonify({'ok': True})
+
+@app.route('/api/achievements')
+def api_achievements():
+    return jsonify(get_achievements())
+
+@app.route('/api/notes/<chapter_id>', methods=['GET'])
+def api_get_notes(chapter_id):
+    return jsonify(get_notes(chapter_id))
+
+@app.route('/api/notes/<chapter_id>', methods=['POST'])
+def api_save_note(chapter_id):
+    data = request.json
+    content = data.get('content', '').strip()
+    if content:
+        note_id = save_note(chapter_id, content)
+        return jsonify({'ok': True, 'id': note_id})
+    return jsonify({'error': 'Empty note'}), 400
+
+@app.route('/api/notes/<chapter_id>/<int:note_id>', methods=['DELETE'])
+def api_delete_note(chapter_id, note_id):
+    delete_note(note_id)
+    return jsonify({'ok': True})
+
+@app.route('/api/goal', methods=['GET'])
+def api_get_goal():
+    return jsonify(get_goal())
+
+@app.route('/api/goal', methods=['POST'])
+def api_set_goal():
+    data = request.json
+    chapters_per_week = data.get('chapters_per_week', 3)
+    set_goal(chapters_per_week)
+    return jsonify({'ok': True})
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))

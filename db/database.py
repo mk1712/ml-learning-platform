@@ -162,3 +162,115 @@ def get_section_progress():
     ''').fetchall()
     conn.close()
     return {r['section_id']: {'total': r['total'], 'completed': r['completed']} for r in rows}
+
+def increment_time(chapter_id, seconds):
+    conn = get_db()
+    existing = conn.execute('SELECT * FROM progress WHERE chapter_id = ?', (chapter_id,)).fetchone()
+    if existing:
+        conn.execute('UPDATE progress SET time_spent_seconds = time_spent_seconds + ? WHERE chapter_id = ?', (seconds, chapter_id))
+    conn.commit()
+    conn.close()
+
+ACHIEVEMENT_DEFS = [
+    {'id': 'first_steps', 'name': 'First Steps', 'description': 'Complete your first chapter', 'icon': 'rocket'},
+    {'id': 'bookworm', 'name': 'Bookworm', 'description': 'Read 10 chapters', 'icon': 'book'},
+    {'id': 'quiz_master', 'name': 'Quiz Master', 'description': 'Score 100% on 5 quizzes', 'icon': 'star'},
+    {'id': 'code_warrior', 'name': 'Code Warrior', 'description': 'Pass 10 code exercises', 'icon': 'code'},
+    {'id': 'streak_3', 'name': 'Streak Builder', 'description': '3-day learning streak', 'icon': 'fire'},
+    {'id': 'streak_7', 'name': 'Week Warrior', 'description': '7-day learning streak', 'icon': 'trophy'},
+    {'id': 'deep_diver', 'name': 'Deep Diver', 'description': 'Complete an entire section', 'icon': 'anchor'},
+    {'id': 'speed_demon', 'name': 'Speed Demon', 'description': 'Complete a chapter in under 10 minutes', 'icon': 'bolt'},
+    {'id': 'half_way', 'name': 'Halfway There', 'description': 'Complete 50 chapters', 'icon': 'flag'},
+    {'id': 'centurion', 'name': 'Centurion', 'description': 'Run 100 code cells', 'icon': 'terminal'},
+]
+
+def get_achievements():
+    conn = get_db()
+    rows = conn.execute('SELECT * FROM achievements ORDER BY earned_at DESC').fetchall()
+    conn.close()
+    earned = {r['id']: dict(r) for r in rows}
+    result = []
+    for a in ACHIEVEMENT_DEFS:
+        entry = dict(a)
+        if a['id'] in earned:
+            entry['earned'] = True
+            entry['earned_at'] = earned[a['id']]['earned_at']
+        else:
+            entry['earned'] = False
+        result.append(entry)
+    return result
+
+def check_and_award_achievements():
+    conn = get_db()
+    earned = set(r['id'] for r in conn.execute('SELECT id FROM achievements').fetchall())
+    new = []
+
+    completed = conn.execute("SELECT COUNT(*) as c FROM progress WHERE status = 'completed'").fetchone()['c']
+    reads = conn.execute("SELECT COUNT(*) as c FROM progress WHERE read_complete = 1").fetchone()['c']
+    perfect_quizzes = conn.execute("SELECT COUNT(*) as c FROM progress WHERE quiz_score = 100").fetchone()['c']
+    code_passed = conn.execute("SELECT COUNT(*) as c FROM progress WHERE code_passed = 1").fetchone()['c']
+    streak = calculate_streak(conn)
+    code_runs_total = conn.execute("SELECT COALESCE(SUM(code_runs), 0) as c FROM daily_activity").fetchone()['c']
+    fast_chapters = conn.execute("SELECT COUNT(*) as c FROM progress WHERE status = 'completed' AND time_spent_seconds > 0 AND time_spent_seconds < 600").fetchone()['c']
+
+    checks = [
+        ('first_steps', completed >= 1),
+        ('bookworm', reads >= 10),
+        ('quiz_master', perfect_quizzes >= 5),
+        ('code_warrior', code_passed >= 10),
+        ('streak_3', streak >= 3),
+        ('streak_7', streak >= 7),
+        ('speed_demon', fast_chapters >= 1),
+        ('half_way', completed >= 50),
+        ('centurion', code_runs_total >= 100),
+    ]
+
+    section_ids = set(r['section_id'] for r in conn.execute("SELECT DISTINCT section_id FROM progress WHERE status = 'completed'").fetchall())
+    if section_ids:
+        checks.append(('deep_diver', True))
+
+    for aid, condition in checks:
+        if aid not in earned and condition:
+            a_def = next((a for a in ACHIEVEMENT_DEFS if a['id'] == aid), None)
+            if a_def:
+                conn.execute('INSERT OR IGNORE INTO achievements (id, name, description, icon) VALUES (?, ?, ?, ?)',
+                             (aid, a_def['name'], a_def['description'], a_def['icon']))
+                new.append(a_def)
+
+    conn.commit()
+    conn.close()
+    return new
+
+def get_notes(chapter_id):
+    conn = get_db()
+    rows = conn.execute('SELECT * FROM notes WHERE chapter_id = ? ORDER BY created_at DESC', (chapter_id,)).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+def save_note(chapter_id, content):
+    conn = get_db()
+    cur = conn.execute('INSERT INTO notes (chapter_id, content) VALUES (?, ?)', (chapter_id, content))
+    conn.commit()
+    note_id = cur.lastrowid
+    conn.close()
+    return note_id
+
+def delete_note(note_id):
+    conn = get_db()
+    conn.execute('DELETE FROM notes WHERE id = ?', (note_id,))
+    conn.commit()
+    conn.close()
+
+def get_goal():
+    conn = get_db()
+    row = conn.execute("SELECT value FROM settings WHERE key = 'weekly_goal'").fetchone()
+    conn.close()
+    if row:
+        return {'chapters_per_week': int(row['value'])}
+    return {'chapters_per_week': 3}
+
+def set_goal(chapters_per_week):
+    conn = get_db()
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('weekly_goal', ?)", (str(chapters_per_week),))
+    conn.commit()
+    conn.close()

@@ -10,7 +10,7 @@
 
 {% block content %}
 <!-- Breadcrumb -->
-<div class="flex items-center gap-2 text-[13px] text-dim mb-6">
+<div class="flex items-center gap-2 text-[13px] text-dim mb-4">
     <a href="/course" class="hover:text-cream transition-colors">Curriculum</a>
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
     <span class="text-muted">{{ info.section.title }}</span>
@@ -18,12 +18,36 @@
     <span class="text-cream">Chapter {{ '%02d'|format(info.chapter.number) }}</span>
 </div>
 
+<!-- Chapter Navigation -->
+<div class="flex items-center justify-between mb-6 bg-surface/60 backdrop-blur-sm rounded-xl border border-border-subtle px-4 py-2.5">
+    {% if nav.prev %}
+    <a href="/chapter/{{ nav.prev.id }}" class="flex items-center gap-2 text-[12px] text-muted hover:text-cream transition-colors group" title="{{ nav.prev.title }}">
+        <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <span class="hidden sm:inline max-w-[150px] truncate">{{ nav.prev.title }}</span>
+        <span class="sm:hidden">Previous</span>
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+    <span class="text-[11px] text-dim font-mono">{{ nav.section_pos }} / {{ nav.section_total }}</span>
+    {% if nav.next %}
+    <a href="/chapter/{{ nav.next.id }}" class="flex items-center gap-2 text-[12px] text-muted hover:text-cream transition-colors group" title="{{ nav.next.title }}">
+        <span class="hidden sm:inline max-w-[150px] truncate">{{ nav.next.title }}</span>
+        <span class="sm:hidden">Next</span>
+        <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+</div>
+
 <div class="mb-8">
     <h1 class="text-2xl lg:text-3xl font-bold tracking-tight mb-2">{{ info.chapter.title }}</h1>
-    <p class="text-sm text-muted">
-        {{ info.section.title }}
-        {% if content %}&middot; {{ content.read_time_minutes }} min read{% endif %}
-    </p>
+    <div class="flex items-center gap-3 text-sm text-muted">
+        <span>{{ info.section.title }}</span>
+        {% if content %}<span>&middot;</span><span>{{ content.read_time_minutes }} min read</span>{% endif %}
+        <span id="time-display" class="hidden">&middot; <span id="time-value"></span></span>
+    </div>
 </div>
 
 {% if not content %}
@@ -36,17 +60,42 @@
 </div>
 {% else %}
 
-<!-- Tabs -->
+<!-- Tabs with Progress Indicators -->
 <div class="flex gap-1 mb-8 bg-surface/80 backdrop-blur-sm rounded-xl p-1 border border-border-subtle">
-    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 bg-surface2 text-cream shadow-sm" data-tab="read">
+    <button class="chapter-tab flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 bg-surface2 text-cream shadow-sm" data-tab="read">
         Read
+        {% if progress and progress.read_complete %}
+        <span class="w-2 h-2 rounded-full bg-success flex-shrink-0"></span>
+        {% endif %}
     </button>
-    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="practice">
+    <button class="chapter-tab flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="practice">
         Practice
+        {% if progress and progress.quiz_score is not none %}
+        <span class="text-[10px] bg-purple-bg text-purple px-1.5 py-0.5 rounded-md font-medium flex-shrink-0">{{ progress.quiz_score }}%</span>
+        {% endif %}
     </button>
-    <button class="chapter-tab flex-1 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="code">
+    <button class="chapter-tab flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 text-dim hover:text-muted" data-tab="code">
         Code
+        {% if progress and progress.code_passed %}
+        <span class="w-2 h-2 rounded-full bg-success flex-shrink-0"></span>
+        {% endif %}
     </button>
+</div>
+
+<!-- Completion Celebration (hidden by default) -->
+<div id="celebration" class="hidden mb-8 relative overflow-hidden rounded-2xl bg-gradient-to-r from-success/10 via-accent/10 to-purple/10 border border-success/30 p-6 text-center">
+    <div class="celebration-confetti"></div>
+    <div class="relative z-10">
+        <div class="text-3xl mb-2">&#127881;</div>
+        <h2 class="text-xl font-bold text-cream mb-1">Chapter Complete!</h2>
+        <p class="text-sm text-muted mb-4">You've finished reading, the quiz, and the code exercise.</p>
+        {% if nav.next %}
+        <a href="/chapter/{{ nav.next.id }}" class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-xl text-[13px] font-medium transition-all">
+            Continue to Next Chapter
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </a>
+        {% endif %}
+    </div>
 </div>
 
 <!-- READ TAB -->
@@ -85,6 +134,34 @@
         </div>
         {% endif %}
 
+        <!-- Notes Section -->
+        <div class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                    My Notes
+                </h3>
+                <button id="btn-add-note" class="text-[12px] text-accent hover:text-accent-hover transition-colors font-medium">+ Add Note</button>
+            </div>
+            <div id="note-input-wrap" class="hidden mb-4">
+                <textarea id="note-input" class="w-full bg-surface2/50 border border-border-subtle rounded-xl px-4 py-3 text-[13px] text-cream placeholder:text-dim outline-none focus:border-accent/40 resize-none" rows="3" placeholder="Write a note about this chapter..."></textarea>
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-cancel-note" class="text-[12px] text-dim hover:text-muted px-3 py-1.5 rounded-lg transition-colors">Cancel</button>
+                    <button id="btn-save-note" class="text-[12px] text-accent bg-accent/10 hover:bg-accent/20 px-3 py-1.5 rounded-lg transition-colors font-medium">Save</button>
+                </div>
+            </div>
+            <div id="notes-list" class="space-y-2">
+                {% for note in notes %}
+                <div class="flex items-start gap-3 bg-surface2/30 rounded-lg px-4 py-3 group" data-note-id="{{ note.id }}">
+                    <p class="text-[13px] text-cream/80 flex-1">{{ note.content }}</p>
+                    <button class="note-delete text-dim hover:text-danger opacity-0 group-hover:opacity-100 transition-all flex-shrink-0" data-id="{{ note.id }}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
         <!-- Mark as Read -->
         <div class="flex items-center justify-between card p-4">
             {% if progress and progress.read_complete %}
@@ -113,6 +190,13 @@
             <p class="text-[13px] text-muted">{{ content.quiz|length }} questions &middot; Best: {% if progress and progress.quiz_score is not none %}<span class="text-cream font-medium">{{ progress.quiz_score }}%</span>{% else %}&mdash;{% endif %}</p>
         </div>
 
+        <!-- Question Navigation Dots -->
+        <div id="quiz-nav" class="flex items-center gap-2 mb-6 flex-wrap">
+            {% for q in content.quiz %}
+            <button class="quiz-nav-dot w-8 h-8 rounded-lg bg-surface2 text-dim text-[11px] font-mono font-medium hover:bg-surface3 transition-all flex items-center justify-center" data-nav="{{ loop.index0 }}">{{ loop.index }}</button>
+            {% endfor %}
+        </div>
+
         <div id="quiz-container" class="space-y-8">
             {% for q in content.quiz %}
             {% set q_idx = loop.index0 %}
@@ -131,9 +215,18 @@
             {% endfor %}
         </div>
 
+        <!-- Review & Submit Button -->
+        <div id="quiz-submit-wrap" class="hidden mt-8 text-center">
+            <p class="text-[13px] text-muted mb-3">You've answered all questions. Ready to submit?</p>
+            <button id="btn-quiz-submit" class="bg-accent hover:bg-accent-hover text-white px-8 py-3 rounded-xl text-[14px] font-medium transition-all duration-200 shadow-lg shadow-accent/20">
+                Review & Submit
+            </button>
+        </div>
+
         <div id="quiz-result" class="hidden mt-8 p-6 rounded-2xl text-center">
             <p class="text-3xl font-bold" id="quiz-score-display"></p>
             <p class="text-[13px] text-muted mt-1" id="quiz-score-detail"></p>
+            <p class="text-[12px] text-dim mt-2" id="quiz-confidence"></p>
             <div class="flex gap-3 justify-center mt-5">
                 <button id="btn-retry-quiz" class="px-5 py-2 rounded-xl border border-border-subtle text-[13px] hover:bg-surface2 transition-all duration-200 font-medium">Retry</button>
                 <button class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-[13px] font-medium transition-all duration-200" onclick="switchTab('code')">Code &rarr;</button>
@@ -152,6 +245,29 @@
         <p class="text-[13px] text-cream/75 leading-relaxed">{{ content.exercise.description }}</p>
     </div>
 
+    <!-- Hints -->
+    {% if content.exercise.hints %}
+    <div class="mb-4">
+        <div id="hints-container" class="space-y-2">
+            {% for hint in content.exercise.hints %}
+            <div class="hint-item hidden" data-hint="{{ loop.index0 }}">
+                <div class="bg-gradient-to-r from-warning/5 to-transparent border border-warning/20 rounded-xl px-5 py-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <svg class="w-3.5 h-3.5 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        <span class="text-[11px] font-semibold text-warning uppercase tracking-wider">Hint {{ loop.index }}</span>
+                    </div>
+                    <p class="text-[13px] text-cream/80">{{ hint }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <button id="btn-hint" class="mt-2 text-[12px] text-warning hover:text-warning/80 transition-colors font-medium flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            Show Hint (1 of {{ content.exercise.hints|length }})
+        </button>
+    </div>
+    {% endif %}
+
     <div id="notebook-container"></div>
 
     <!-- Test Results -->
@@ -169,8 +285,8 @@
         </span>
         {% endif %}
         <button id="btn-solution" class="text-[13px] text-dim hover:text-accent transition-colors">Show Solution</button>
-        {% if next_chapter %}
-        <a href="/chapter/{{ next_chapter[0] }}" class="ml-auto inline-flex items-center gap-1.5 text-[13px] text-accent hover:text-accent-hover transition-colors font-medium">
+        {% if nav.next %}
+        <a href="/chapter/{{ nav.next.id }}" class="ml-auto inline-flex items-center gap-1.5 text-[13px] text-accent hover:text-accent-hover transition-colors font-medium">
             Next Chapter
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </a>
@@ -186,6 +302,8 @@
     const NOTEBOOK_CELLS = {{ (content.exercise.notebook_cells if content and content.exercise and content.exercise.notebook_cells else none)|tojson }};
     const STARTER_CODE = {{ (content.exercise.starter_code if content and content.exercise else '')|tojson }};
     const QUIZ_DATA = {{ (content.quiz if content else [])|tojson }};
+    const HINTS_COUNT = {{ (content.exercise.hints|length if content and content.exercise and content.exercise.hints else 0)|tojson }};
+    const PROGRESS = {{ (progress if progress else {})|tojson }};
 </script>
 {% endblock %}
 
@@ -194,6 +312,7 @@
 <script src="/static/js/quiz.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // --- Notebook Setup ---
     const nbEl = document.getElementById('notebook-container');
     if (!nbEl) return;
 
@@ -222,13 +341,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="ml-auto text-xs ${r.passed ? 'text-success' : 'text-danger'}">${r.passed ? 'PASS' : 'FAIL'}</span>`;
                     testResultsList.appendChild(row);
                 });
+                if (data.new_achievements) showAchievementToasts(data.new_achievements);
+                checkCompletion();
             } catch (e) {
                 console.error(e);
             }
         }
     });
 
-    // Load cells: prefer notebook_cells, fallback to starter_code
     let cells = NOTEBOOK_CELLS;
     if (!cells && STARTER_CODE) {
         cells = [{ type: 'code', source: STARTER_CODE }];
@@ -236,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cells) nb.loadCells(cells);
     else nb.addCell('code');
 
-    // Solution button
+    // --- Solution Button ---
     const solutionBtn = document.getElementById('btn-solution');
     if (solutionBtn) {
         solutionBtn.addEventListener('click', async () => {
@@ -251,21 +371,164 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Mark as Read
+    // --- Mark as Read ---
     const readBtn = document.getElementById('btn-mark-read');
     if (readBtn) {
         readBtn.addEventListener('click', async () => {
-            await fetch(`/api/progress/${CHAPTER_ID}`, {
+            const resp = await fetch(`/api/progress/${CHAPTER_ID}`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({section_id: SECTION_ID, action: 'mark_read'})
             });
+            const data = await resp.json();
             readBtn.outerHTML = `<div class="flex items-center gap-2 text-success">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 <span class="text-[13px] font-medium">Marked as read</span>
             </div>`;
+            const readTab = document.querySelector('.chapter-tab[data-tab="read"]');
+            if (readTab && !readTab.querySelector('.bg-success')) {
+                readTab.insertAdjacentHTML('beforeend', '<span class="w-2 h-2 rounded-full bg-success flex-shrink-0"></span>');
+            }
+            if (data.new_achievements) showAchievementToasts(data.new_achievements);
+            checkCompletion();
         });
     }
+
+    // --- Hints ---
+    let hintsShown = 0;
+    const hintBtn = document.getElementById('btn-hint');
+    if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+            const item = document.querySelector(`.hint-item[data-hint="${hintsShown}"]`);
+            if (item) {
+                item.classList.remove('hidden');
+                hintsShown++;
+                if (hintsShown >= HINTS_COUNT) {
+                    hintBtn.classList.add('hidden');
+                } else {
+                    hintBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg> Show Hint (${hintsShown + 1} of ${HINTS_COUNT})`;
+                }
+            }
+        });
+    }
+
+    // --- Notes ---
+    const addNoteBtn = document.getElementById('btn-add-note');
+    const noteWrap = document.getElementById('note-input-wrap');
+    const noteInput = document.getElementById('note-input');
+    const cancelNoteBtn = document.getElementById('btn-cancel-note');
+    const saveNoteBtn = document.getElementById('btn-save-note');
+    const notesList = document.getElementById('notes-list');
+
+    if (addNoteBtn) {
+        addNoteBtn.addEventListener('click', () => {
+            noteWrap.classList.toggle('hidden');
+            if (!noteWrap.classList.contains('hidden')) noteInput.focus();
+        });
+    }
+    if (cancelNoteBtn) {
+        cancelNoteBtn.addEventListener('click', () => {
+            noteWrap.classList.add('hidden');
+            noteInput.value = '';
+        });
+    }
+    if (saveNoteBtn) {
+        saveNoteBtn.addEventListener('click', async () => {
+            const content = noteInput.value.trim();
+            if (!content) return;
+            const resp = await fetch(`/api/notes/${CHAPTER_ID}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({content})
+            });
+            const data = await resp.json();
+            if (data.ok) {
+                const el = document.createElement('div');
+                el.className = 'flex items-start gap-3 bg-surface2/30 rounded-lg px-4 py-3 group';
+                el.dataset.noteId = data.id;
+                el.innerHTML = `<p class="text-[13px] text-cream/80 flex-1">${escapeHtml(content)}</p>
+                    <button class="note-delete text-dim hover:text-danger opacity-0 group-hover:opacity-100 transition-all flex-shrink-0" data-id="${data.id}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>`;
+                notesList.prepend(el);
+                noteInput.value = '';
+                noteWrap.classList.add('hidden');
+            }
+        });
+    }
+    if (notesList) {
+        notesList.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.note-delete');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            await fetch(`/api/notes/${CHAPTER_ID}/${id}`, {method: 'DELETE'});
+            btn.closest('[data-note-id]').remove();
+        });
+    }
+
+    // --- Time Tracking ---
+    let timeElapsed = {{ (progress.time_spent_seconds if progress and progress.time_spent_seconds else 0)|tojson }};
+    let timerActive = true;
+    const timeDisplay = document.getElementById('time-display');
+    const timeValue = document.getElementById('time-value');
+
+    function formatTime(s) {
+        if (s < 60) return s + 's';
+        const m = Math.floor(s / 60);
+        if (m < 60) return m + ' min';
+        return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    }
+
+    function updateTimeDisplay() {
+        if (timeDisplay && timeValue) {
+            timeDisplay.classList.remove('hidden');
+            timeValue.textContent = formatTime(timeElapsed);
+        }
+    }
+    updateTimeDisplay();
+
+    setInterval(() => {
+        if (timerActive) {
+            timeElapsed++;
+            if (timeElapsed % 5 === 0) updateTimeDisplay();
+        }
+    }, 1000);
+
+    setInterval(() => {
+        if (timeElapsed > 0) {
+            fetch(`/api/progress/${CHAPTER_ID}/time`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({seconds: 60})
+            });
+        }
+    }, 60000);
+
+    document.addEventListener('visibilitychange', () => {
+        timerActive = !document.hidden;
+    });
+
+    // --- Completion Check ---
+    function checkCompletion() {
+        const readDone = !!document.querySelector('.chapter-tab[data-tab="read"] .bg-success');
+        const quizDone = !!document.querySelector('.chapter-tab[data-tab="practice"] .text-purple');
+        const codeDone = !!document.querySelector('.chapter-tab[data-tab="code"] .bg-success');
+        if (readDone && quizDone && codeDone) {
+            const cel = document.getElementById('celebration');
+            if (cel) cel.classList.remove('hidden');
+        }
+    }
+
+    // --- Keyboard Navigation ---
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.classList.contains('CodeMirror')) return;
+        if (e.key === 'ArrowLeft') {
+            const prev = document.querySelector('a[href*="/chapter/"]');
+            if (prev && prev.closest('.flex').querySelector('svg path[d*="15 19"]')) {
+                prev.click();
+            }
+        }
+    });
 });
 </script>
 {% endblock %}
