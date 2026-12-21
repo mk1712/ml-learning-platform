@@ -300,7 +300,7 @@
     const CHAPTER_ID = "{{ info.chapter.id }}";
     const SECTION_ID = "{{ info.section.id }}";
     const NOTEBOOK_CELLS = {{ (content.exercise.notebook_cells if content and content.exercise and content.exercise.notebook_cells else none)|tojson }};
-    const STARTER_CODE = {{ (content.exercise.starter_code if content and content.exercise else '')|tojson }};
+    const STARTER_CODE = {{ (content.exercise.starter_code if content and content.exercise and content.exercise.starter_code is defined else '')|tojson }};
     const QUIZ_DATA = {{ (content.quiz if content else [])|tojson }};
     const HINTS_COUNT = {{ (content.exercise.hints|length if content and content.exercise and content.exercise.hints else 0)|tojson }};
     const PROGRESS = {{ (progress if progress else {})|tojson }};

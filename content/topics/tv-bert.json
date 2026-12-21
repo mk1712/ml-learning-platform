@@ -1,0 +1,87 @@
+{
+  "id": "tv-bert",
+  "section": "text-vectorization",
+  "number": 7,
+  "title": "BERT & Contextual Embeddings",
+  "read_time_minutes": 13,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Limitation of Static Embeddings",
+        "body": "Word2Vec gives each word ONE fixed vector. But words have different meanings in different contexts:\n\n- 'bank' in 'river bank' vs 'bank account'\n- 'bat' in 'baseball bat' vs 'flying bat'\n- 'light' in 'light switch' vs 'light weight'\n\nStatic embeddings average all meanings into one vector. **Contextual embeddings** give each word a DIFFERENT vector depending on its surrounding context."
+      },
+      {
+        "heading": "How BERT Works",
+        "body": "**BERT** (Bidirectional Encoder Representations from Transformers) reads the ENTIRE sentence at once to produce context-aware embeddings.\n\nPre-training tasks:\n1. **Masked Language Model (MLM)**: randomly mask 15% of tokens, predict them from context. This forces BERT to understand bidirectional context.\n2. **Next Sentence Prediction (NSP)**: given two sentences, predict if the second follows the first.\n\nAfter pre-training on massive text (Wikipedia + BookCorpus), BERT understands language deeply and can be **fine-tuned** for specific tasks with little data.\n\nKey properties:\n- Each token gets a 768-dimensional vector (BERT-base) that depends on context\n- 12 transformer layers, 110M parameters\n- Understands word order, grammar, and meaning simultaneously",
+        "example": {
+          "title": "Google Search Upgrade",
+          "body": "In 2019, Google integrated BERT into Search, calling it the biggest improvement in 5 years. The query 'can you get medicine for someone pharmacy' used to miss the nuance that someone is picking up medicine FOR someone else. BERT understands the relationship between 'for' and 'someone', returning results about pharmacy pickup policies instead of general medicine info."
+        }
+      },
+      {
+        "heading": "Using BERT for Text Vectorization",
+        "body": "For text classification/similarity, use **Sentence-BERT (SBERT)**:\n\n```python\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\nembeddings = model.encode(['Hello world', 'How are you'])\n# embeddings.shape = (2, 384)\n```\n\nSBERT is BERT fine-tuned for sentence similarity — it produces embeddings where cosine similarity reflects semantic similarity.\n\nCommon models:\n- `all-MiniLM-L6-v2`: fast, 384D, good for most tasks\n- `all-mpnet-base-v2`: best quality, 768D, slower\n- `paraphrase-multilingual-MiniLM-L12-v2`: supports 50+ languages"
+      },
+      {
+        "heading": "The Embedding Landscape",
+        "body": "Evolution of text vectorization:\n\n1. **BoW / TF-IDF** (2000s): sparse, no semantics\n2. **Word2Vec / GloVe** (2013): dense, static semantics\n3. **ELMo** (2018): contextual, LSTM-based\n4. **BERT** (2018): deeply contextual, transformer-based\n5. **GPT / LLMs** (2020+): generative + contextual\n\nFor **classification**: BERT >> Word2Vec >> TF-IDF (but TF-IDF is still competitive with enough data)\nFor **semantic search**: BERT >> Word2Vec >> TF-IDF\nFor **generation**: GPT-style models\n\nThe gap narrows with more data and simpler tasks. For many production systems, TF-IDF + good feature engineering remains a strong, fast, cheap baseline."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Self-Attention", "latex": "\\text{Attention}(Q,K,V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V"},
+      {"name": "MLM Loss", "latex": "\\mathcal{L} = -\\sum_{i \\in M} \\log P(w_i | \\text{context})"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "The key advantage of BERT over Word2Vec is:",
+      "options": ["BERT is faster", "BERT produces context-dependent embeddings", "BERT has smaller vectors", "BERT doesn't need training data"],
+      "correct": 1,
+      "explanation": "BERT gives each word a DIFFERENT vector depending on context. 'Bank' in 'river bank' gets a different embedding than 'bank' in 'bank account'. Word2Vec gives both the same vector."
+    },
+    {
+      "question": "BERT is pre-trained using:",
+      "options": ["Supervised classification", "Masked language modeling — predicting hidden words from context", "Reinforcement learning", "Image recognition"],
+      "correct": 1,
+      "explanation": "BERT's main pre-training task is MLM: randomly hiding 15% of words and training the model to predict them from surrounding context. This teaches deep language understanding."
+    },
+    {
+      "question": "For building a semantic search engine, the best approach is:",
+      "options": ["TF-IDF with cosine similarity", "Sentence-BERT embeddings with nearest neighbor search", "Keyword matching", "Regular expressions"],
+      "correct": 1,
+      "explanation": "Sentence-BERT produces embeddings where semantic similarity is captured by cosine distance. Combined with efficient nearest-neighbor search (FAISS), this enables finding semantically similar documents regardless of exact word overlap."
+    }
+  ],
+  "exercise": {
+    "title": "Compare Text Vectorization Methods",
+    "description": "Compare TF-IDF, averaged Word2Vec, and simple contextual approaches for a text similarity task. See how each handles polysemy and semantic similarity.",
+    "difficulty": "Medium",
+    "hints": [
+      "Create test pairs with known similarity (paraphrases, unrelated, same-word-different-meaning)",
+      "Use cosine similarity to measure how well each method captures semantic similarity",
+      "TF-IDF will match on shared words; embeddings will match on meaning"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Comparing Vectorization Methods\nSee which method best captures semantic similarity."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. TF-IDF Similarity: Words vs Meaning\nSee where TF-IDF works and where it fails."},
+      {"type": "code", "source": "test_pairs = [\n    ('the cat sat on the mat', 'the cat sat on the mat'),       # identical\n    ('the cat sat on the mat', 'a feline rested on the rug'),   # paraphrase (no word overlap)\n    ('the bank of the river', 'the bank approved the loan'),    # same word, different meaning\n    ('machine learning is fun', 'deep learning is exciting'),   # related topics\n    ('I love pizza', 'quantum physics is complex'),             # unrelated\n]\n\nvec = TfidfVectorizer()\nall_texts = [t for pair in test_pairs for t in pair]\nX = vec.fit_transform(all_texts)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nlabels = ['Identical', 'Paraphrase', 'Same word\\ndiff meaning', 'Related\\ntopics', 'Unrelated']\nsims = []\ncolors_bar = ['#34d399', '#818cf8', '#fb7185', '#fbbf24', '#71717a']\n\nfor i, (t1, t2) in enumerate(test_pairs):\n    v1 = vec.transform([t1])\n    v2 = vec.transform([t2])\n    sim = float(cosine_similarity(v1, v2)[0, 0])\n    sims.append(sim)\n\nax.bar(range(len(labels)), sims, color=colors_bar, alpha=0.8)\nax.set_xticks(range(len(labels)))\nax.set_xticklabels(labels, fontsize=10)\nax.set_ylabel('Cosine Similarity', fontsize=12)\nax.set_title('TF-IDF Similarity (word overlap only!)', fontsize=13)\nfor i, s in enumerate(sims):\n    ax.text(i, s + 0.02, f'{s:.2f}', ha='center', fontsize=11, fontweight='bold')\nax.set_ylim(0, 1.1)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/tfidf_similarity.png', dpi=100)\nplt.show()\nprint('Note: TF-IDF gives 0 for the paraphrase (no shared words)!')"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `similarity_benchmark(pairs, method)` that computes similarity for each pair."},
+      {"type": "code", "source": "def similarity_benchmark(pairs, method='tfidf'):\n    \"\"\"Compute cosine similarity for text pairs.\n    method: 'tfidf' or 'random_embedding' (simulated word vectors)\n    Returns: list of similarity scores\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "results = similarity_benchmark(test_pairs, 'tfidf')\nfor (t1, t2), sim in zip(test_pairs, results):\n    print(f'{sim:.3f} | {t1[:30]:30s} ↔ {t2[:30]}')"}
+    ],
+    "test_cases": [
+      {
+        "call": "similarity_benchmark([('hello world', 'hello world')], 'tfidf')",
+        "check": "abs(result[0] - 1.0) < 0.01",
+        "label": "Identical texts have similarity 1.0"
+      },
+      {
+        "call": "similarity_benchmark([('cat dog', 'fish bird')], 'tfidf')",
+        "check": "result[0] < 0.1",
+        "label": "No-overlap texts have near-zero TF-IDF similarity"
+      }
+    ],
+    "solution": "def similarity_benchmark(pairs, method='tfidf'):\n    all_texts = list(set(t for pair in pairs for t in pair))\n    if method == 'tfidf':\n        vec = TfidfVectorizer()\n        vec.fit(all_texts)\n        sims = []\n        for t1, t2 in pairs:\n            v1, v2 = vec.transform([t1]), vec.transform([t2])\n            sims.append(float(cosine_similarity(v1, v2)[0, 0]))\n        return sims\n    else:\n        import re\n        dim = 50\n        word_embs = {}\n        for t in all_texts:\n            for w in re.findall(r'\\b\\w+\\b', t.lower()):\n                if w not in word_embs:\n                    word_embs[w] = np.random.randn(dim)\n        def doc_vec(text):\n            words = re.findall(r'\\b\\w+\\b', text.lower())\n            vecs = [word_embs[w] for w in words if w in word_embs]\n            return np.mean(vecs, axis=0) if vecs else np.zeros(dim)\n        sims = []\n        for t1, t2 in pairs:\n            v1, v2 = doc_vec(t1), doc_vec(t2)\n            norm = np.linalg.norm(v1) * np.linalg.norm(v2)\n            sims.append(float(np.dot(v1, v2) / norm) if norm > 0 else 0.0)\n        return sims"
+  }
+}

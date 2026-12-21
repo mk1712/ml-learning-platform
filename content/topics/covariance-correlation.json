@@ -1,0 +1,101 @@
+{
+  "id": "covariance-correlation",
+  "section": "probability-statistics",
+  "number": 10,
+  "title": "Covariance & Correlation",
+  "read_time_minutes": 13,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "How Variables Move Together",
+        "body": "So far we've looked at single variables. But ML is about **relationships between variables** — how features relate to each other and to the target.\n\n**Covariance** measures whether two variables tend to move in the same direction:\n- Positive covariance: when X goes up, Y tends to go up\n- Negative covariance: when X goes up, Y tends to go down\n- Zero covariance: no linear relationship\n\n$$\\text{Cov}(X, Y) = E[(X - \\mu_X)(Y - \\mu_Y)]$$\n\nThe problem with covariance: its magnitude depends on the scale of the variables. Cov(height in cm, weight in kg) gives a very different number than Cov(height in m, weight in lbs). We need a normalized version."
+      },
+      {
+        "heading": "Correlation: The Normalized Version",
+        "body": "**Pearson correlation** (r) normalizes covariance to [-1, +1]:\n\n$$r = \\frac{\\text{Cov}(X, Y)}{\\sigma_X \\cdot \\sigma_Y}$$\n\n- r = +1: perfect positive linear relationship\n- r = -1: perfect negative linear relationship\n- r = 0: no linear relationship\n- |r| > 0.7: strong correlation\n- |r| < 0.3: weak correlation\n\n**Critical warning**: correlation measures **linear** relationships only. Two variables can have a perfect quadratic relationship (r² = 1 for X vs X²) but r ≈ 0 for a symmetric distribution. Always plot your data — Anscombe's quartet proves that very different scatter plots can have the same r.",
+        "example": {
+          "title": "Feature Selection with Correlation",
+          "body": "Before training a model, compute the correlation matrix of your features. If two features have |r| > 0.95, they're nearly redundant — drop one to reduce multicollinearity. Also check each feature's correlation with the target: a feature with r ≈ 0 to the target probably won't help a linear model (but might still matter in a tree model that captures nonlinear patterns)."
+        }
+      },
+      {
+        "heading": "The Covariance Matrix",
+        "body": "With d features, the **covariance matrix** Σ is a d×d symmetric matrix where entry (i,j) is Cov(Xi, Xj). The diagonal entries are the variances.\n\nThe covariance matrix is central to:\n- **PCA**: eigendecomposition of the covariance matrix finds the principal components\n- **Gaussian Discriminant Analysis**: each class gets its own covariance matrix\n- **Mahalanobis distance**: accounts for feature correlations when measuring distance\n- **Portfolio optimization**: the covariance matrix of asset returns determines risk\n\nIn `numpy`: `np.cov(X.T)` computes the covariance matrix; `np.corrcoef(X.T)` for correlation."
+      },
+      {
+        "heading": "Correlation ≠ Causation (and Other Traps)",
+        "body": "The most important caveat in statistics:\n\n**Correlation does not imply causation.** Ice cream sales and drowning deaths are correlated — not because ice cream kills, but because both increase in summer (a confounding variable).\n\nOther traps:\n\n- **Spurious correlations**: with enough variables, some will correlate by chance. The number of Nicolas Cage movies correlates with swimming pool drownings.\n- **Simpson's paradox**: a trend that appears in several groups can reverse when the groups are combined. A treatment can look worse overall but be better in every subgroup.\n- **Nonlinear relationships**: zero correlation doesn't mean no relationship. `y = x²` has r ≈ 0 for symmetric x, but the relationship is perfectly deterministic.\n- **Outliers**: a single extreme point can create a strong correlation between otherwise unrelated variables."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Covariance", "latex": "\\text{Cov}(X,Y) = E[(X-\\mu_X)(Y-\\mu_Y)]"},
+      {"name": "Pearson Correlation", "latex": "r = \\frac{\\text{Cov}(X,Y)}{\\sigma_X \\cdot \\sigma_Y}"},
+      {"name": "Sample Covariance", "latex": "s_{xy} = \\frac{1}{n-1}\\sum_{i=1}^n (x_i - \\bar{x})(y_i - \\bar{y})"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "Two features have Pearson correlation r = 0.95. What should you consider doing?",
+      "options": ["Keep both — more features is always better", "Drop one — they're nearly redundant", "Multiply them together", "Nothing — correlation doesn't matter"],
+      "correct": 1,
+      "explanation": "Features with |r| > 0.9 carry nearly the same information. Keeping both adds multicollinearity, which can make models unstable. Drop one or use PCA to combine them."
+    },
+    {
+      "question": "What's the range of Pearson correlation coefficient?",
+      "options": ["0 to 1", "-1 to 1", "0 to ∞", "-∞ to ∞"],
+      "correct": 1,
+      "explanation": "Pearson's r is always between -1 (perfect negative linear relationship) and +1 (perfect positive linear relationship). It's the normalized covariance."
+    },
+    {
+      "question": "If X and Y have r = 0, which statement is correct?",
+      "options": ["X and Y are independent", "X and Y have no linear relationship", "X and Y are unrelated", "X causes Y but Y doesn't cause X"],
+      "correct": 1,
+      "explanation": "r = 0 only means no LINEAR relationship. X and Y could have a strong nonlinear relationship (like y = x²). Independence implies zero correlation, but zero correlation does NOT imply independence."
+    },
+    {
+      "question": "The diagonal of a covariance matrix contains:",
+      "options": ["Correlations", "Means", "Variances", "Eigenvalues"],
+      "correct": 2,
+      "explanation": "Cov(X, X) = Var(X), so the diagonal entries of the covariance matrix are the variances of each variable."
+    }
+  ],
+  "exercise": {
+    "title": "Correlation Analysis & Visualization",
+    "description": "Build a correlation analyzer that computes the correlation matrix, identifies highly correlated pairs, and creates a heatmap visualization.",
+    "difficulty": "Medium",
+    "hints": [
+      "np.corrcoef(X.T) computes the correlation matrix for a data matrix X (samples × features)",
+      "Use np.triu_indices to get upper-triangle pairs and avoid counting each pair twice",
+      "For the heatmap, plt.imshow with a diverging colormap (RdBu_r or coolwarm) centered at 0 works well"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Correlation Analysis\nLearn to compute, visualize, and interpret feature correlations."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize Different Correlations\nSee what different correlation values look like as scatter plots."},
+      {"type": "code", "source": "fig, axes = plt.subplots(1, 5, figsize=(16, 3))\ncorrelations = [-0.9, -0.5, 0, 0.5, 0.9]\ncolors = ['#fb7185', '#fbbf24', '#71717a', '#34d399', '#818cf8']\n\nfor ax, r, c in zip(axes, correlations, colors):\n    # Generate correlated data using Cholesky\n    mean = [0, 0]\n    cov = [[1, r], [r, 1]]\n    data = np.random.multivariate_normal(mean, cov, 200)\n    ax.scatter(data[:, 0], data[:, 1], alpha=0.5, s=15, color=c)\n    ax.set_title(f'r = {r}', fontsize=12, fontweight='bold')\n    ax.set_xlim(-4, 4)\n    ax.set_ylim(-4, 4)\n    ax.set_aspect('equal')\n    ax.spines[['top','right']].set_visible(False)\n\nplt.tight_layout()\nplt.savefig('/tmp/correlations.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Correlation Heatmap\nCreate a heatmap of the correlation matrix for a sample dataset."},
+      {"type": "code", "source": "# Simulate a dataset with known correlations\nn = 500\nage = np.random.normal(35, 10, n)\nincome = age * 1500 + np.random.normal(0, 10000, n)  # correlated with age\nspending = income * 0.3 + np.random.normal(0, 5000, n)  # correlated with income\ndebt = np.random.normal(20000, 15000, n)  # independent\nscore = -0.5 * debt + 0.3 * income + np.random.normal(0, 5000, n)\n\nX = np.column_stack([age, income, spending, debt, score])\nnames = ['Age', 'Income', 'Spending', 'Debt', 'Score']\ncorr = np.corrcoef(X.T)\n\nfig, ax = plt.subplots(figsize=(7, 6))\nim = ax.imshow(corr, cmap='RdBu_r', vmin=-1, vmax=1)\nax.set_xticks(range(len(names)))\nax.set_yticks(range(len(names)))\nax.set_xticklabels(names, fontsize=11)\nax.set_yticklabels(names, fontsize=11)\nfor i in range(len(names)):\n    for j in range(len(names)):\n        ax.text(j, i, f'{corr[i,j]:.2f}', ha='center', va='center', fontsize=10,\n                color='white' if abs(corr[i,j]) > 0.5 else 'black')\nplt.colorbar(im, ax=ax, shrink=0.8, label='Correlation')\nax.set_title('Feature Correlation Matrix', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/corr_heatmap.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 3. Your Task\nWrite `find_correlated_pairs(X, feature_names, threshold)` that returns highly correlated pairs."},
+      {"type": "code", "source": "def find_correlated_pairs(X, feature_names, threshold=0.7):\n    \"\"\"Find pairs of features with |correlation| > threshold.\n    Returns: list of dicts with 'feature_1', 'feature_2', 'correlation'\n             sorted by abs(correlation) descending\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test\npairs = find_correlated_pairs(X, names, threshold=0.5)\nfor p in pairs:\n    print(f\"{p['feature_1']} ↔ {p['feature_2']}: r = {p['correlation']:.3f}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "find_correlated_pairs(np.column_stack([np.arange(100), np.arange(100)*2, np.random.randn(100)]), ['A','B','C'], threshold=0.7)",
+        "check": "len(result) >= 1 and result[0]['feature_1'] == 'A' and result[0]['feature_2'] == 'B'",
+        "label": "Detects perfect correlation between A and B"
+      },
+      {
+        "call": "find_correlated_pairs(np.random.randn(100, 3), ['X','Y','Z'], threshold=0.9)",
+        "check": "len(result) == 0",
+        "label": "No spurious high correlations in random data"
+      },
+      {
+        "call": "find_correlated_pairs(np.column_stack([np.arange(50), -np.arange(50)]), ['P','Q'], threshold=0.5)",
+        "check": "len(result) == 1 and result[0]['correlation'] < -0.9",
+        "label": "Detects negative correlation"
+      }
+    ],
+    "solution": "def find_correlated_pairs(X, feature_names, threshold=0.7):\n    corr = np.corrcoef(X.T)\n    n = len(feature_names)\n    pairs = []\n    for i in range(n):\n        for j in range(i+1, n):\n            r = corr[i, j]\n            if abs(r) > threshold:\n                pairs.append({'feature_1': feature_names[i], 'feature_2': feature_names[j], 'correlation': float(r)})\n    pairs.sort(key=lambda p: abs(p['correlation']), reverse=True)\n    return pairs"
+  }
+}

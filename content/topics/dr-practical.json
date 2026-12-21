@@ -1,0 +1,79 @@
+{
+  "id": "dr-practical",
+  "section": "dimensionality-reduction",
+  "number": 8,
+  "title": "Practical Guide to DR",
+  "read_time_minutes": 11,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Choosing the Right Method",
+        "body": "Here's a decision flowchart for dimensionality reduction:\n\n**Goal: Visualization (2D/3D)?**\n- Try UMAP first (fast, good global structure)\n- t-SNE for best cluster separation\n- PCA for a quick linear look\n\n**Goal: Preprocessing for a classifier?**\n- PCA if the data is continuous and not too nonlinear\n- LDA if you have labeled data and want max class separation\n- Truncated SVD for sparse data (text, one-hot encoded)\n\n**Goal: Compression / denoising?**\n- PCA or SVD: keep components explaining 95-99% of variance\n- Autoencoders (neural networks) for complex nonlinear compression\n\n**Data is sparse (text, recommendations)?**\n- TruncatedSVD (doesn't require centering, works on sparse matrices)\n- NMF for non-negative data (term-document matrices)"
+      },
+      {
+        "heading": "Common Pitfalls",
+        "body": "**1. Forgetting to scale**: PCA on unscaled features is dominated by high-magnitude features. Always `StandardScaler()` first.\n\n**2. Applying PCA to the full dataset**: fit PCA on training data only, then `transform` the test data. Otherwise you're leaking test information.\n\n```python\npca = PCA(n_components=50)\nX_train_pca = pca.fit_transform(X_train)  # fit + transform\nX_test_pca = pca.transform(X_test)        # transform only!\n```\n\n**3. Using t-SNE features for modeling**: t-SNE distorts distances. Never use its output as features for a classifier.\n\n**4. Keeping too few components**: aggressive reduction loses signal. Always check downstream task performance.\n\n**5. Ignoring categorical features**: PCA is for continuous features. For mixed data, use FAMD (Factor Analysis for Mixed Data) or encode categoricals first."
+      },
+      {
+        "heading": "A Complete DR Pipeline",
+        "body": "```python\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.linear_model import LogisticRegression\n\npipe = Pipeline([\n    ('scale', StandardScaler()),\n    ('reduce', PCA(n_components=0.95)),\n    ('classify', LogisticRegression())\n])\n\npipe.fit(X_train, y_train)\nscore = pipe.score(X_test, y_test)\n```\n\nThis pipeline:\n1. Scales features (zero mean, unit variance)\n2. Reduces dimensions (keeping 95% variance)\n3. Trains a classifier on the reduced features\n\nUsing a Pipeline ensures the scaler and PCA are fit only on training data — no data leakage."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Reconstruction Error", "latex": "E = ||X - X_{reconstructed}||_F / ||X||_F"},
+      {"name": "Compression Ratio", "latex": "\\frac{n \\times d}{n \\times k + k + k \\times d}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "Before applying PCA in a train/test setting, you should:",
+      "options": ["Fit on all data, then split", "Fit on training data only, transform both", "Fit separately on train and test", "PCA doesn't need fitting"],
+      "correct": 1,
+      "explanation": "PCA must be fit on training data only, then the same transformation applied to test data. Fitting on all data leaks test information and gives an overly optimistic evaluation."
+    },
+    {
+      "question": "For sparse text data (term-document matrix), which method is most appropriate?",
+      "options": ["PCA", "t-SNE", "TruncatedSVD", "LDA"],
+      "correct": 2,
+      "explanation": "TruncatedSVD works directly on sparse matrices without centering (which would destroy sparsity). PCA requires centering, making sparse matrices dense and memory-expensive."
+    },
+    {
+      "question": "You run PCA and find that 95% of variance is explained by 3 components out of 100. This suggests:",
+      "options": ["Your data is very noisy", "Most features are independent", "Your features are highly correlated", "You need more data"],
+      "correct": 2,
+      "explanation": "If 3 components capture 95% of variance from 100 features, the features are highly redundant/correlated. The intrinsic dimensionality is about 3."
+    }
+  ],
+  "exercise": {
+    "title": "Build a DR Pipeline",
+    "description": "Create a complete pipeline that scales, reduces, and classifies, with cross-validation to find the optimal number of components.",
+    "difficulty": "Medium",
+    "hints": [
+      "Use sklearn.pipeline.Pipeline to chain preprocessing and classification",
+      "Try different n_components values and use cross_val_score to compare",
+      "Plot accuracy vs n_components to find the sweet spot"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Building a DR Pipeline\nPut everything together into a production-ready pipeline."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import make_classification\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Find Optimal Components\nPlot accuracy vs number of PCA components."},
+      {"type": "code", "source": "X, y = make_classification(n_samples=1000, n_features=50, n_informative=10, n_redundant=30, n_classes=3, random_state=42)\n\ncomponents = [2, 5, 10, 15, 20, 30, 40, 50]\nscores = []\n\nfor k in components:\n    pipe = Pipeline([\n        ('scale', StandardScaler()),\n        ('pca', PCA(n_components=k)),\n        ('clf', LogisticRegression(max_iter=500, random_state=42))\n    ])\n    score = np.mean(cross_val_score(pipe, X, y, cv=5))\n    scores.append(score)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(components, scores, 'o-', color='#818cf8', linewidth=2.5, markersize=8)\nbest_idx = np.argmax(scores)\nax.scatter([components[best_idx]], [scores[best_idx]], color='#fb7185', s=200, zorder=5, label=f'Best: {components[best_idx]} components ({scores[best_idx]:.1%})')\nax.set_xlabel('Number of PCA Components', fontsize=12)\nax.set_ylabel('CV Accuracy', fontsize=12)\nax.set_title('Finding the Optimal Number of Components', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/optimal_components.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `optimize_pipeline(X, y, max_components)` that finds the best setup."},
+      {"type": "code", "source": "def optimize_pipeline(X, y, max_components=None):\n    \"\"\"Find optimal PCA components for classification.\n    Returns: dict with 'best_n_components', 'best_accuracy',\n             'all_scores' (dict of n_components: score),\n             'baseline_accuracy' (no PCA)\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "result = optimize_pipeline(X, y)\nprint(f\"Baseline (no PCA): {result['baseline_accuracy']:.1%}\")\nprint(f\"Best with PCA ({result['best_n_components']} components): {result['best_accuracy']:.1%}\")\nprint(f\"Reduction: {X.shape[1]}D → {result['best_n_components']}D\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "optimize_pipeline(X, y)",
+        "check": "result['best_n_components'] <= 50 and result['best_accuracy'] > 0.5",
+        "label": "Finds reasonable number of components"
+      },
+      {
+        "call": "optimize_pipeline(np.random.randn(200, 10), np.array([0]*100+[1]*100), 10)",
+        "check": "'baseline_accuracy' in result and 'best_n_components' in result",
+        "label": "Returns all required fields"
+      }
+    ],
+    "solution": "def optimize_pipeline(X, y, max_components=None):\n    if max_components is None:\n        max_components = X.shape[1]\n    clf = LogisticRegression(max_iter=500, random_state=42)\n    baseline = float(np.mean(cross_val_score(Pipeline([('scale', StandardScaler()), ('clf', clf)]), X, y, cv=5)))\n    components = sorted(set([2, 5, 10, 15, 20, 30, 40, 50, max_components]) & set(range(1, max_components+1)))\n    all_scores = {}\n    for k in components:\n        pipe = Pipeline([('scale', StandardScaler()), ('pca', PCA(n_components=k)), ('clf', LogisticRegression(max_iter=500, random_state=42))])\n        all_scores[k] = float(np.mean(cross_val_score(pipe, X, y, cv=5)))\n    best_k = max(all_scores, key=all_scores.get)\n    return {'best_n_components': best_k, 'best_accuracy': all_scores[best_k], 'all_scores': all_scores, 'baseline_accuracy': baseline}"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "dr-svd",
+  "section": "dimensionality-reduction",
+  "number": 4,
+  "title": "SVD (Singular Value Decomposition)",
+  "read_time_minutes": 12,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "SVD: The Swiss Army Knife",
+        "body": "**Singular Value Decomposition** factorizes ANY matrix (not just square ones) into three components:\n\n$$A = U \\Sigma V^T$$\n\n- **U** (m × m): left singular vectors — patterns in the rows\n- **Σ** (m × n): diagonal matrix of singular values — importance of each pattern\n- **V^T** (n × n): right singular vectors — patterns in the columns\n\nSingular values σ₁ ≥ σ₂ ≥ ... ≥ 0 are always non-negative and sorted. They tell you how much each component contributes. The relationship: σᵢ² ∝ eigenvalue of A^T A."
+      },
+      {
+        "heading": "Truncated SVD for Dimensionality Reduction",
+        "body": "**Truncated SVD** keeps only the top k singular values/vectors:\n\n$$A \\approx U_k \\Sigma_k V_k^T$$\n\nThis is the **best rank-k approximation** of A — no other rank-k matrix is closer (by the Eckart-Young theorem).\n\nWhy use SVD over PCA?\n- SVD works on **any matrix**, not just square covariance matrices\n- More **numerically stable** than eigendecomposition of the covariance matrix\n- Handles **sparse matrices** efficiently (crucial for text data)\n- Actually, `sklearn.decomposition.PCA` uses SVD internally!",
+        "example": {
+          "title": "Latent Semantic Analysis (LSA)",
+          "body": "In NLP, you often have a term-document matrix: rows = words, columns = documents, values = word frequencies. SVD on this matrix discovers 'latent topics'. If documents about cars and vehicles group together in the reduced space, SVD has learned that 'car' and 'vehicle' are semantically similar — without being told. This is Latent Semantic Analysis, the precursor to modern embeddings."
+        }
+      },
+      {
+        "heading": "SVD for Noise Reduction",
+        "body": "Since SVD decomposes a signal into ordered components by importance, you can **denoise** by keeping only the top-k components:\n\n1. Decompose: U, Σ, V^T = SVD(noisy_data)\n2. Zero out small singular values (noise)\n3. Reconstruct: clean_data = U_k × Σ_k × V_k^T\n\nThis works for images, sensor data, and any matrix where the signal has lower rank than the noise.\n\n**Image compression**: a 1000×1000 image stored naively needs 1M values. With rank-50 SVD: 1000×50 + 50 + 50×1000 = 100,050 values — 10× compression with minimal quality loss."
+      }
+    ],
+    "key_formulas": [
+      {"name": "SVD", "latex": "A = U \\Sigma V^T"},
+      {"name": "Truncated SVD", "latex": "A_k = U_k \\Sigma_k V_k^T"},
+      {"name": "Best Approx.", "latex": "A_k = \\arg\\min_{\\text{rank}(B)=k} ||A - B||_F"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "SVD decomposes matrix A into U·Σ·V^T. What are the singular values (Σ)?",
+      "options": ["The eigenvalues of A", "A measure of each component's importance", "The means of each column", "The correlation coefficients"],
+      "correct": 1,
+      "explanation": "Singular values are non-negative scalars that quantify the importance of each component. Larger singular values correspond to more important patterns in the data."
+    },
+    {
+      "question": "What makes truncated SVD the 'best' rank-k approximation?",
+      "options": ["It's the fastest algorithm", "No rank-k matrix has smaller Frobenius error", "It preserves the most rows", "It was invented first"],
+      "correct": 1,
+      "explanation": "The Eckart-Young theorem proves that the truncated SVD minimizes ||A - A_k||_F among all rank-k matrices. No other method can get a closer approximation."
+    },
+    {
+      "question": "SVD is preferred over eigen-PCA for text data because:",
+      "options": ["Text data is always small", "SVD handles sparse matrices efficiently", "Eigendecomposition doesn't exist for text", "SVD is faster on small matrices"],
+      "correct": 1,
+      "explanation": "Term-document matrices are extremely sparse (most words don't appear in most documents). SVD algorithms can exploit sparsity, while computing the full covariance matrix would destroy it."
+    }
+  ],
+  "exercise": {
+    "title": "SVD for Compression and Denoising",
+    "description": "Use truncated SVD to compress a matrix and denoise it. Visualize reconstruction quality at different ranks.",
+    "difficulty": "Medium",
+    "hints": [
+      "np.linalg.svd(X, full_matrices=False) is more efficient for tall/wide matrices",
+      "Reconstruction: U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]",
+      "Frobenius error: np.linalg.norm(original - reconstructed) / np.linalg.norm(original)"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## SVD: Compression & Denoising\nSee how truncated SVD captures the essential structure of a matrix."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. SVD Compression Quality vs Rank\nVisualize how reconstruction improves with more components."},
+      {"type": "code", "source": "# Create a low-rank matrix with noise\ntrue_rank = 5\nA_true = np.random.randn(100, true_rank) @ np.random.randn(true_rank, 80)\nnoise = np.random.randn(100, 80) * 0.5\nA_noisy = A_true + noise\n\nU, S, Vt = np.linalg.svd(A_noisy, full_matrices=False)\n\nranks = list(range(1, 30))\nerrors = []\nfor k in ranks:\n    A_k = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]\n    err = np.linalg.norm(A_noisy - A_k) / np.linalg.norm(A_noisy)\n    errors.append(err)\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 5))\n\n# Singular values\naxes[0].bar(range(1, 21), S[:20], color='#818cf8', alpha=0.7, edgecolor='none')\naxes[0].axvline(true_rank + 0.5, color='#fb7185', linestyle='--', label=f'True rank = {true_rank}')\naxes[0].set_xlabel('Component', fontsize=12)\naxes[0].set_ylabel('Singular Value', fontsize=12)\naxes[0].set_title('Singular Value Spectrum', fontsize=13)\naxes[0].legend(fontsize=11)\n\n# Reconstruction error\naxes[1].plot(ranks, errors, 'o-', color='#34d399', linewidth=2)\naxes[1].axvline(true_rank, color='#fb7185', linestyle='--', alpha=0.7)\naxes[1].set_xlabel('Rank k', fontsize=12)\naxes[1].set_ylabel('Relative Error', fontsize=12)\naxes[1].set_title('Reconstruction Error vs Rank', fontsize=13)\n\nfor ax in axes:\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/svd_compression.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `svd_reduce(X, k)` that performs truncated SVD."},
+      {"type": "code", "source": "def svd_reduce(X, k):\n    \"\"\"Truncated SVD dimensionality reduction.\n    Returns: dict with 'reduced' (n×k), 'reconstructed' (n×d),\n             'singular_values', 'relative_error', 'compression_ratio'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "result = svd_reduce(A_noisy, 5)\nprint(f\"Original: {A_noisy.shape}, Reduced: {result['reduced'].shape}\")\nprint(f\"Relative error: {result['relative_error']:.4f}\")\nprint(f\"Compression ratio: {result['compression_ratio']:.1f}x\")\nprint(f\"Top 5 singular values: {result['singular_values'][:5]}\")\n"}
+    ],
+    "test_cases": [
+      {
+        "call": "svd_reduce(np.random.randn(50, 20), 5)",
+        "check": "result['reduced'].shape == (50, 5) and result['reconstructed'].shape == (50, 20)",
+        "label": "Correct output shapes"
+      },
+      {
+        "call": "svd_reduce(np.eye(10), 10)",
+        "check": "result['relative_error'] < 0.001",
+        "label": "Full rank SVD has near-zero error"
+      },
+      {
+        "call": "svd_reduce(np.random.randn(100, 50), 5)",
+        "check": "result['compression_ratio'] > 1",
+        "label": "Compression ratio > 1"
+      }
+    ],
+    "solution": "def svd_reduce(X, k):\n    X = np.array(X)\n    U, S, Vt = np.linalg.svd(X, full_matrices=False)\n    reduced = U[:, :k] * S[:k]\n    reconstructed = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]\n    error = np.linalg.norm(X - reconstructed) / np.linalg.norm(X)\n    n, d = X.shape\n    original_size = n * d\n    reduced_size = n * k + k + k * d\n    return {'reduced': reduced, 'reconstructed': reconstructed, 'singular_values': S[:k].tolist(), 'relative_error': float(error), 'compression_ratio': original_size / reduced_size}"
+  }
+}

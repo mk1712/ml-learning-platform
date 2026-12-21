@@ -1,0 +1,88 @@
+{
+  "id": "tv-tfidf-math",
+  "section": "text-vectorization",
+  "number": 2,
+  "title": "TF-IDF Mathematics",
+  "read_time_minutes": 12,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Problem with Raw Counts",
+        "body": "Raw word counts have a fundamental problem: common words like 'the', 'is', 'and' dominate the vectors even though they carry no meaning.\n\nRemoval of stop words helps, but many domain-specific common words still cause issues. In a medical corpus, 'patient' appears everywhere — it shouldn't get a high score.\n\n**TF-IDF** solves this elegantly: weight words by how important they are to a *specific document* relative to the *entire corpus*."
+      },
+      {
+        "heading": "Term Frequency (TF)",
+        "body": "**TF(t, d)** = how often term t appears in document d.\n\nVariants:\n- **Raw count**: TF = count(t, d)\n- **Normalized**: TF = count(t, d) / total_words(d)\n- **Log-normalized**: TF = 1 + log(count(t, d)) if count > 0, else 0\n- **Boolean**: TF = 1 if t in d, else 0\n\nLog normalization prevents long documents from dominating — a word appearing 100× isn't 100× more important than one appearing once."
+      },
+      {
+        "heading": "Inverse Document Frequency (IDF)",
+        "body": "**IDF(t)** = how rare the term is across all documents.\n\n$$IDF(t) = \\log \\frac{N}{df(t)}$$\n\nwhere N = total documents, df(t) = number of documents containing term t.\n\n- Word in every document: IDF = log(N/N) = 0 → not useful\n- Word in one document: IDF = log(N/1) = log(N) → very distinctive\n\nIDF automatically downweights common words and upweights rare, discriminative words — without needing a stop word list.",
+        "example": {
+          "title": "Search Engine Ranking",
+          "body": "Google's early ranking algorithm heavily used TF-IDF. When you search for 'python machine learning', the search engine looks for pages where these words appear frequently (high TF) but aren't generic across all pages (high IDF). A page about Python ML tutorials scores higher than one that just mentions 'machine' once in a generic context."
+        }
+      },
+      {
+        "heading": "TF-IDF Combined",
+        "body": "$$\\text{TF-IDF}(t, d) = TF(t, d) \\times IDF(t)$$\n\nHigh TF-IDF means the word is:\n- **Frequent** in this document (high TF)\n- **Rare** across the corpus (high IDF)\n\nThis naturally identifies the most important, distinctive words for each document.\n\nIn scikit-learn:\n```python\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nvec = TfidfVectorizer(max_features=10000, min_df=2, max_df=0.95)\nX = vec.fit_transform(documents)\n```\n\nUseful parameters:\n- `max_features`: limit vocabulary size\n- `min_df=2`: ignore words that appear in fewer than 2 documents (typos)\n- `max_df=0.95`: ignore words that appear in >95% of documents (stop words)\n- `ngram_range=(1,2)`: include bigrams (see Chapter 3)"
+      }
+    ],
+    "key_formulas": [
+      {"name": "TF-IDF", "latex": "\\text{TF-IDF}(t, d) = TF(t, d) \\times \\log\\frac{N}{df(t)}"},
+      {"name": "IDF", "latex": "IDF(t) = \\log\\frac{N}{df(t)}"},
+      {"name": "Cosine Similarity", "latex": "\\cos(\\theta) = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{||\\mathbf{a}|| \\cdot ||\\mathbf{b}||}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "A word with high TF-IDF score is:",
+      "options": ["Common in many documents", "Frequent in one document AND rare across the corpus", "Rare everywhere", "Only in stop words"],
+      "correct": 1,
+      "explanation": "TF-IDF = TF × IDF. High score requires BOTH high term frequency in the document (it's important there) AND high IDF (it's rare overall, so it's discriminative)."
+    },
+    {
+      "question": "The IDF of a word that appears in every document in a corpus of 1000 documents is:",
+      "options": ["1000", "0", "1", "log(1000)"],
+      "correct": 1,
+      "explanation": "IDF = log(N/df). If the word appears in all N=1000 documents, IDF = log(1000/1000) = log(1) = 0. This makes its TF-IDF score zero regardless of TF."
+    },
+    {
+      "question": "TfidfVectorizer(max_df=0.95) means:",
+      "options": ["Keep at most 95% of features", "Ignore words appearing in more than 95% of documents", "Set max TF-IDF score to 0.95", "Use 95% confidence"],
+      "correct": 1,
+      "explanation": "max_df=0.95 removes words that appear in more than 95% of documents, acting as an automatic stop-word filter. These highly common words have near-zero IDF anyway."
+    }
+  ],
+  "exercise": {
+    "title": "TF-IDF from Scratch",
+    "description": "Implement TF-IDF from scratch and compare your results with scikit-learn's TfidfVectorizer. Visualize the most important words per document.",
+    "difficulty": "Medium",
+    "hints": [
+      "TF = count of word in doc / total words in doc (normalized)",
+      "IDF = log(total_docs / docs_containing_word)",
+      "Compare your output to sklearn by checking cosine similarity is near 1.0"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## TF-IDF from Scratch\nUnderstand exactly how TF-IDF weights work."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize TF-IDF Weights\nSee which words get high TF-IDF scores for each document."},
+      {"type": "code", "source": "docs = [\n    'machine learning is a subset of artificial intelligence',\n    'deep learning uses neural networks for machine learning',\n    'natural language processing handles text and speech',\n    'computer vision processes images using deep learning',\n    'reinforcement learning trains agents through rewards'\n]\n\nvec = TfidfVectorizer()\nX = vec.fit_transform(docs).toarray()\nwords = vec.get_feature_names_out()\n\nfig, ax = plt.subplots(figsize=(14, 5))\nim = ax.imshow(X, cmap='YlOrRd', aspect='auto')\nax.set_xticks(range(len(words)))\nax.set_xticklabels(words, rotation=45, ha='right', fontsize=9)\nax.set_yticks(range(len(docs)))\nax.set_yticklabels([f'Doc {i+1}' for i in range(len(docs))], fontsize=10)\nplt.colorbar(im, ax=ax, shrink=0.8, label='TF-IDF Score')\nax.set_title('TF-IDF Matrix: Higher = More Distinctive', fontsize=13)\nplt.tight_layout()\nplt.savefig('/tmp/tfidf_matrix.png', dpi=100)\nplt.show()\n\n# Top words per doc\nfor i, doc in enumerate(docs):\n    top_idx = X[i].argsort()[-3:][::-1]\n    top_words = [(words[j], X[i, j]) for j in top_idx]\n    print(f'Doc {i+1}: {\", \".join(f\"{w} ({s:.2f})\" for w, s in top_words)}')"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite a `SimpleTFIDF` class that computes TF-IDF from scratch."},
+      {"type": "code", "source": "class SimpleTFIDF:\n    def fit(self, documents):\n        \"\"\"Build vocabulary and compute IDF.\"\"\"\n        # Your code here\n        pass\n        return self\n    \n    def transform(self, documents):\n        \"\"\"Compute TF-IDF vectors. Returns numpy array.\"\"\"\n        # Your code here\n        pass\n    \n    def fit_transform(self, documents):\n        return self.fit(documents).transform(documents)"},
+      {"type": "code", "source": "my_tfidf = SimpleTFIDF()\nX_mine = my_tfidf.fit_transform(docs)\nprint(f'Shape: {X_mine.shape}')\nprint(f'Vocab size: {len(my_tfidf.vocabulary_)}')\nprint(f'Sample vector (Doc 1): non-zero entries = {np.sum(X_mine[0] > 0)}')"}
+    ],
+    "test_cases": [
+      {
+        "call": "SimpleTFIDF().fit_transform(['hello world', 'hello there', 'world peace'])",
+        "check": "result.shape[0] == 3 and result.shape[1] == 4",
+        "label": "Correct shape: 3 docs, 4 unique words"
+      },
+      {
+        "call": "SimpleTFIDF().fit_transform(['cat cat cat', 'dog dog'])",
+        "check": "result[0, SimpleTFIDF().fit(['cat cat cat', 'dog dog']).vocabulary_['cat']] > 0",
+        "label": "Cat has non-zero TF-IDF in first doc"
+      }
+    ],
+    "solution": "class SimpleTFIDF:\n    def fit(self, documents):\n        import re\n        self._docs_tokens = [re.findall(r'\\b\\w+\\b', doc.lower()) for doc in documents]\n        vocab = set()\n        for tokens in self._docs_tokens:\n            vocab.update(tokens)\n        self.vocabulary_ = {w: i for i, w in enumerate(sorted(vocab))}\n        N = len(documents)\n        self.idf_ = np.zeros(len(self.vocabulary_))\n        for word, idx in self.vocabulary_.items():\n            df = sum(1 for tokens in self._docs_tokens if word in tokens)\n            self.idf_[idx] = np.log(N / max(df, 1))\n        return self\n    \n    def transform(self, documents):\n        import re\n        X = np.zeros((len(documents), len(self.vocabulary_)))\n        for i, doc in enumerate(documents):\n            tokens = re.findall(r'\\b\\w+\\b', doc.lower())\n            for t in tokens:\n                if t in self.vocabulary_:\n                    X[i, self.vocabulary_[t]] += 1\n            if len(tokens) > 0:\n                X[i] /= len(tokens)\n            X[i] *= self.idf_\n        return X\n    \n    def fit_transform(self, documents):\n        return self.fit(documents).transform(documents)"
+  }
+}

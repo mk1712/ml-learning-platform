@@ -1,0 +1,84 @@
+{
+  "id": "dr-entropy",
+  "section": "dimensionality-reduction",
+  "number": 5,
+  "title": "Information Theory & Entropy",
+  "read_time_minutes": 11,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Entropy: Measuring Uncertainty",
+        "body": "**Entropy** quantifies how much uncertainty or surprise is in a random variable. High entropy = more unpredictable; low entropy = more predictable.\n\n$$H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)$$\n\nExamples:\n- Fair coin: H = -0.5·log₂(0.5) - 0.5·log₂(0.5) = 1 bit (maximum uncertainty)\n- Biased coin (99% heads): H ≈ 0.08 bits (very predictable)\n- Six-sided die: H ≈ 2.58 bits\n\nEntropy connects to dimensionality reduction: dimensions that carry **high entropy** are informative; low-entropy dimensions can often be discarded."
+      },
+      {
+        "heading": "Mutual Information",
+        "body": "**Mutual Information** I(X; Y) measures how much knowing X reduces uncertainty about Y (and vice versa):\n\n$$I(X; Y) = H(X) + H(Y) - H(X, Y)$$\n\nIt's like correlation but captures **nonlinear** relationships too. If X and Y are independent, I(X; Y) = 0.\n\nIn ML, mutual information is used for:\n- **Feature selection**: `sklearn.feature_selection.mutual_info_classif` ranks features by how much they tell you about the target. Unlike correlation, it catches nonlinear dependencies.\n- **Clustering evaluation**: normalized mutual information (NMI) measures how well cluster labels match true labels.\n- **Neural network analysis**: the Information Bottleneck theory suggests DNNs learn by compressing (reducing MI with input) while preserving prediction (maintaining MI with target).",
+        "example": {
+          "title": "Feature Selection with Mutual Information",
+          "body": "In a fraud detection dataset, 'transaction_amount' might have low correlation with 'is_fraud' (most transactions are small and legitimate). But the mutual information could be high because fraud tends to cluster at specific amounts (round numbers, amounts just below reporting thresholds). MI captures this nonlinear pattern that Pearson's r misses."
+        }
+      },
+      {
+        "heading": "KL Divergence",
+        "body": "**Kullback-Leibler divergence** measures how different two probability distributions are:\n\n$$D_{KL}(P \\| Q) = \\sum_i P(i) \\log \\frac{P(i)}{Q(i)}$$\n\nKey properties:\n- KL(P||Q) ≥ 0 (always non-negative)\n- KL(P||Q) = 0 iff P = Q\n- **Not symmetric**: KL(P||Q) ≠ KL(Q||P)\n\nIn ML:\n- **Loss function**: cross-entropy loss is KL divergence plus a constant\n- **VAEs**: the loss includes a KL term that keeps the latent space close to a prior distribution\n- **t-SNE**: minimizes KL divergence between high-dimensional and low-dimensional pairwise similarities\n- **Model compression**: knowledge distillation minimizes KL between teacher and student model outputs"
+      }
+    ],
+    "key_formulas": [
+      {"name": "Entropy", "latex": "H(X) = -\\sum_i p(x_i) \\log_2 p(x_i)"},
+      {"name": "Mutual Information", "latex": "I(X;Y) = H(X) + H(Y) - H(X,Y)"},
+      {"name": "KL Divergence", "latex": "D_{KL}(P \\| Q) = \\sum_i P(i) \\log \\frac{P(i)}{Q(i)}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "A fair coin has entropy of 1 bit. A biased coin (90/10) has:",
+      "options": ["Higher entropy", "Lower entropy", "The same entropy", "Undefined entropy"],
+      "correct": 1,
+      "explanation": "The fair coin is maximally uncertain (H=1). The biased coin is more predictable (mostly heads), so it has lower entropy (H≈0.47 bits)."
+    },
+    {
+      "question": "Mutual information is preferred over Pearson correlation for feature selection because:",
+      "options": ["It's faster to compute", "It captures nonlinear relationships", "It works only for continuous data", "It's always larger than correlation"],
+      "correct": 1,
+      "explanation": "Mutual information measures ANY statistical dependence between variables, including nonlinear relationships. Pearson correlation only captures linear associations."
+    },
+    {
+      "question": "KL divergence is NOT symmetric. This means:",
+      "options": ["It's always zero", "KL(P||Q) ≠ KL(Q||P) in general", "It can be negative", "It's not useful for ML"],
+      "correct": 1,
+      "explanation": "KL(P||Q) measures how different Q is from P, but this measurement isn't the same in reverse. This asymmetry matters: in t-SNE, the direction of KL is chosen carefully."
+    }
+  ],
+  "exercise": {
+    "title": "Information Theory Toolkit",
+    "description": "Implement entropy, mutual information, and KL divergence from scratch. Use MI for feature ranking.",
+    "difficulty": "Medium",
+    "hints": [
+      "For entropy: use np.histogram to estimate the probability distribution from data",
+      "Handle log(0) by filtering out zero-probability bins",
+      "For MI: compute H(X), H(Y), and H(X,Y) using 2D histogram (np.histogram2d)"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Information Theory Toolkit\nBuild entropy, MI, and KL divergence from scratch."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Entropy of Different Distributions\nVisualize how entropy relates to uncertainty."},
+      {"type": "code", "source": "def entropy(probs):\n    p = np.array(probs)\n    p = p[p > 0]\n    return -np.sum(p * np.log2(p))\n\ncoin_probs = np.linspace(0.01, 0.99, 100)\nentropies = [entropy([p, 1-p]) for p in coin_probs]\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.plot(coin_probs, entropies, color='#818cf8', linewidth=2.5)\nax.axhline(1, color='#fb7185', linestyle='--', alpha=0.5, label='Max entropy = 1 bit')\nax.set_xlabel('P(Heads)', fontsize=12)\nax.set_ylabel('Entropy (bits)', fontsize=12)\nax.set_title('Entropy of a Coin Flip', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/entropy.png', dpi=100)\nplt.show()\nprint(f'Fair coin (p=0.5): H = {entropy([0.5, 0.5]):.3f} bits')\nprint(f'Biased (p=0.9):    H = {entropy([0.9, 0.1]):.3f} bits')"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `mutual_information(x, y, bins)` that estimates MI from samples."},
+      {"type": "code", "source": "def mutual_information(x, y, bins=20):\n    \"\"\"Estimate mutual information between two continuous variables.\n    Returns: float (MI in bits)\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test: correlated vs independent\nx = np.random.normal(0, 1, 5000)\ny_dep = x + np.random.normal(0, 0.5, 5000)  # dependent\ny_ind = np.random.normal(0, 1, 5000)  # independent\n\nprint(f\"MI(x, dependent_y):  {mutual_information(x, y_dep):.3f} bits\")\nprint(f\"MI(x, independent_y): {mutual_information(x, y_ind):.3f} bits\")\nprint('Dependent should be much higher than independent!')"}
+    ],
+    "test_cases": [
+      {
+        "call": "mutual_information(np.random.normal(0,1,5000), np.random.normal(0,1,5000))",
+        "check": "result < 0.1",
+        "label": "Independent variables have near-zero MI"
+      },
+      {
+        "call": "mutual_information(np.arange(1000, dtype=float), np.arange(1000, dtype=float))",
+        "check": "result > 1.0",
+        "label": "Identical variables have high MI"
+      }
+    ],
+    "solution": "def mutual_information(x, y, bins=20):\n    x = np.array(x)\n    y = np.array(y)\n    hist_xy, _, _ = np.histogram2d(x, y, bins=bins)\n    pxy = hist_xy / hist_xy.sum()\n    px = pxy.sum(axis=1)\n    py = pxy.sum(axis=0)\n    hx = -np.sum(px[px > 0] * np.log2(px[px > 0]))\n    hy = -np.sum(py[py > 0] * np.log2(py[py > 0]))\n    hxy = -np.sum(pxy[pxy > 0] * np.log2(pxy[pxy > 0]))\n    return float(hx + hy - hxy)"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "gaussian-normal",
+  "section": "probability-statistics",
+  "number": 7,
+  "title": "Gaussian Normal Distribution",
+  "read_time_minutes": 15,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Why the Normal Distribution Is Everywhere",
+        "body": "The **normal (Gaussian) distribution** is the most important distribution in all of statistics and ML. It's the classic bell curve, symmetric around its mean.\n\nWhy does it show up everywhere? The **Central Limit Theorem** (coming in Chapter 11) says: when you average many independent random things, the result tends toward a normal distribution — regardless of what the original distribution looked like.\n\nHeights, test scores, measurement errors, stock returns (approximately), sensor noise — all roughly normal. And even when data isn't normal, many ML algorithms *assume* normality because it makes the math tractable."
+      },
+      {
+        "heading": "The PDF and Its Parameters",
+        "body": "A normal distribution is fully described by two parameters:\n\n- **μ (mu)**: the mean — where the peak sits\n- **σ (sigma)**: the standard deviation — how spread out it is\n\nThe PDF:\n$$f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$$\n\nThe **68-95-99.7 rule** (empirical rule):\n- 68% of data falls within 1σ of the mean\n- 95% within 2σ\n- 99.7% within 3σ\n\nAnything beyond 3σ is extremely rare — this is the basis for outlier detection."
+      },
+      {
+        "heading": "Standard Normal & Z-Scores",
+        "body": "The **standard normal** is N(0, 1) — mean 0, standard deviation 1.\n\nAny normal distribution can be converted to standard normal using **z-scores**:\n\n$$z = \\frac{x - \\mu}{\\sigma}$$\n\nA z-score tells you *how many standard deviations* a value is from the mean.\n\n- z = 0 → at the mean\n- z = 1.96 → top 2.5% (used for 95% confidence intervals)\n- z = 3 → top 0.13% (almost certainly an outlier)\n\nIn ML, **standardization** (converting features to z-scores) is critical preprocessing for algorithms like SVM, KNN, and gradient descent — it puts all features on the same scale.",
+        "example": {
+          "title": "Feature Scaling in Gradient Descent",
+          "body": "Imagine training a model with two features: house size (100-5000 sq ft) and number of bedrooms (1-6). Without standardization, gradient descent will zigzag — taking tiny steps in the size direction and huge steps in the bedrooms direction. After z-score normalization, both features have mean 0 and std 1, so gradient descent converges much faster."
+        }
+      },
+      {
+        "heading": "Multivariate Normal",
+        "body": "When you have multiple features, the **multivariate normal** extends the bell curve to higher dimensions:\n\n$$\\mathbf{x} \\sim \\mathcal{N}(\\boldsymbol{\\mu}, \\boldsymbol{\\Sigma})$$\n\nwhere **μ** is the mean vector and **Σ** is the covariance matrix (captures how features relate to each other).\n\nIn 2D, the multivariate normal looks like a 3D hill. The shape of its contours (circles vs ellipses) depends on the covariance.\n\nThis shows up in:\n- **Gaussian Mixture Models (GMMs)**: modeling data as a mix of several multivariate normals\n- **Gaussian Discriminant Analysis**: a classifier that fits one Gaussian per class\n- **Gaussian Processes**: a powerful Bayesian ML method for regression and uncertainty"
+      },
+      {
+        "heading": "When Normality Breaks Down",
+        "body": "Not everything is normal. Watch out for:\n\n- **Skewed data**: income, website visit duration, file sizes — these have long right tails. Log-transforming often fixes this.\n- **Heavy tails**: stock market crashes, earthquake magnitudes — extreme events are more common than a normal distribution predicts. This is why risk models that assume normality fail catastrophically.\n- **Bounded data**: proportions (0 to 1), counts (≥ 0) — these can't truly be normal since the normal extends from -∞ to +∞.\n- **Multimodal data**: if your data has two peaks (bimodal), no single normal will fit well — consider a mixture model.\n\nAlways **visualize your data** before assuming normality. A histogram or Q-Q plot takes seconds and can save you from a flawed analysis."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Normal PDF", "latex": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}"},
+      {"name": "Z-Score", "latex": "z = \\frac{x - \\mu}{\\sigma}"},
+      {"name": "68-95-99.7", "latex": "P(\\mu \\pm k\\sigma) \\approx 68\\%, 95\\%, 99.7\\% \\text{ for } k=1,2,3"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "What percentage of data falls within 2 standard deviations of the mean in a normal distribution?",
+      "options": ["68%", "95%", "99.7%", "50%"],
+      "correct": 1,
+      "explanation": "The 68-95-99.7 rule: about 95% of data in a normal distribution falls within 2 standard deviations of the mean."
+    },
+    {
+      "question": "A student scores 85 on a test with mean 70 and std 10. What is their z-score?",
+      "options": ["0.85", "1.5", "15", "8.5"],
+      "correct": 1,
+      "explanation": "z = (x - μ) / σ = (85 - 70) / 10 = 1.5. The student is 1.5 standard deviations above the mean."
+    },
+    {
+      "question": "Why do we standardize features before running KNN or SVM?",
+      "options": [
+        "To make the data normally distributed",
+        "To put all features on the same scale",
+        "To remove outliers",
+        "To reduce the number of features"
+      ],
+      "correct": 1,
+      "explanation": "Standardization (z-score normalization) ensures no single feature dominates the distance calculation just because it has larger raw values. It doesn't make data normal — it centers and scales it."
+    },
+    {
+      "question": "Income data is typically right-skewed. What transformation often makes it more normal?",
+      "options": ["Square root", "Log transform", "Squaring the values", "Subtracting the mean"],
+      "correct": 1,
+      "explanation": "Log transformation compresses the right tail and stretches the left, often making right-skewed data like income, prices, and durations approximately normal."
+    }
+  ],
+  "exercise": {
+    "title": "Explore the Normal Distribution Visually",
+    "description": "Build a function that standardizes data to z-scores and identifies outliers beyond a threshold. Then visualize how the 68-95-99.7 rule works.",
+    "difficulty": "Easy",
+    "hints": [
+      "z_scores = (data - mean) / std — use numpy for vectorized operations",
+      "Outliers are points where abs(z_score) > threshold",
+      "Use plt.axvline to draw vertical lines at ±1σ, ±2σ, ±3σ on a histogram"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Visualizing the Normal Distribution\nLet's build intuition for the bell curve, z-scores, and the 68-95-99.7 rule."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. The 68-95-99.7 Rule\nVisualize how much data falls within 1, 2, and 3 standard deviations."},
+      {"type": "code", "source": "mu, sigma = 100, 15  # IQ scores\nx = np.linspace(mu - 4*sigma, mu + 4*sigma, 300)\ny = stats.norm.pdf(x, mu, sigma)\n\nfig, ax = plt.subplots(figsize=(12, 5))\nax.plot(x, y, 'k', linewidth=2)\n\n# Shade regions\ncolors = [('#818cf8', 0.4), ('#c084fc', 0.25), ('#fb7185', 0.15)]\nlabels = ['68% (±1σ)', '95% (±2σ)', '99.7% (±3σ)']\nfor i, ((c, a), lbl) in enumerate(zip(colors, labels)):\n    k = i + 1\n    mask = (x >= mu - k*sigma) & (x <= mu + k*sigma)\n    ax.fill_between(x[mask], y[mask], alpha=a, color=c, label=lbl)\n\nfor k in [1, 2, 3]:\n    for sign in [-1, 1]:\n        ax.axvline(mu + sign*k*sigma, color='gray', linewidth=0.8, linestyle='--', alpha=0.5)\n\nax.set_xlabel('IQ Score', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('Normal Distribution: 68-95-99.7 Rule', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/normal_rule.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Effect of μ and σ\nSee how changing the mean and standard deviation shifts and stretches the curve."},
+      {"type": "code", "source": "fig, ax = plt.subplots(figsize=(10, 5))\nx = np.linspace(-10, 20, 300)\n\nfor mu, sigma, c, lbl in [(0, 1, '#818cf8', 'N(0,1)'), (5, 1, '#34d399', 'N(5,1)'),\n                           (0, 2, '#fbbf24', 'N(0,2)'), (0, 0.5, '#fb7185', 'N(0,0.5)')]:\n    ax.plot(x, stats.norm.pdf(x, mu, sigma), linewidth=2.5, label=lbl, color=c)\n\nax.set_xlabel('x', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('How μ and σ Change the Normal Curve', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/normal_params.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 3. Your Task\nWrite `standardize_and_detect(data, threshold=3)` that returns z-scores and outlier indices."},
+      {"type": "code", "source": "def standardize_and_detect(data, threshold=3):\n    \"\"\"Standardize data to z-scores, detect outliers.\n    Returns: dict with 'z_scores' (array), 'outliers' (list of indices),\n             'mean', 'std'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test with some data including outliers\ndata = np.concatenate([np.random.normal(50, 10, 1000), [150, -20]])\nresult = standardize_and_detect(data, threshold=3)\nprint(f\"Mean: {result['mean']:.2f}, Std: {result['std']:.2f}\")\nprint(f\"Outliers at indices: {result['outliers']}\")\nprint(f\"Outlier values: {data[result['outliers']]}\")\nprint(f\"Outlier z-scores: {result['z_scores'][result['outliers']]}\")\n"}
+    ],
+    "test_cases": [
+      {
+        "call": "standardize_and_detect(np.array([10, 20, 30, 40, 50]), threshold=2)",
+        "check": "abs(result['mean'] - 30) < 0.01 and len(result['outliers']) == 0",
+        "label": "No outliers in evenly spaced data"
+      },
+      {
+        "call": "standardize_and_detect(np.array([1,2,3,4,5,100]), threshold=2)",
+        "check": "5 in result['outliers'] and len(result['z_scores']) == 6",
+        "label": "Detects 100 as outlier in [1,2,3,4,5,100]"
+      },
+      {
+        "call": "standardize_and_detect(np.array([0,0,0,0,0,0]), threshold=3)",
+        "check": "result['std'] == 0 or len(result['outliers']) == 0",
+        "label": "Handles zero-variance data gracefully"
+      }
+    ],
+    "solution": "def standardize_and_detect(data, threshold=3):\n    data = np.array(data, dtype=float)\n    mean = np.mean(data)\n    std = np.std(data)\n    if std == 0:\n        return {'z_scores': np.zeros_like(data), 'outliers': [], 'mean': mean, 'std': 0.0}\n    z_scores = (data - mean) / std\n    outliers = list(np.where(np.abs(z_scores) > threshold)[0])\n    return {'z_scores': z_scores, 'outliers': outliers, 'mean': float(mean), 'std': float(std)}"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "hypothesis-testing",
+  "section": "probability-statistics",
+  "number": 15,
+  "title": "Hypothesis Testing",
+  "read_time_minutes": 14,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Core Question",
+        "body": "Hypothesis testing answers: **is this result real, or could it be due to chance?**\n\nYou run an A/B test. Version B has a 2% higher conversion rate. But with only 500 users per group, could this difference be random noise?\n\nThe framework:\n1. **Null hypothesis (H₀)**: nothing interesting is happening (no difference, no effect)\n2. **Alternative hypothesis (H₁)**: something real is happening\n3. Compute a **test statistic** that measures how far the data is from H₀\n4. Calculate the **p-value**: the probability of seeing results this extreme *if H₀ were true*\n5. If p-value < α (usually 0.05), **reject H₀** — the result is statistically significant"
+      },
+      {
+        "heading": "The p-value",
+        "body": "The **p-value** is NOT the probability that H₀ is true. It's the probability of getting data as extreme as yours, *assuming H₀ is true*.\n\nThink of it as: \"How surprised should I be by this result if nothing real is happening?\"\n\n- p = 0.01: very surprising under H₀ → strong evidence against H₀\n- p = 0.05: somewhat surprising → borderline evidence\n- p = 0.30: not surprising at all → no evidence against H₀\n\nCommon significance levels:\n- α = 0.05: standard in most fields\n- α = 0.01: more conservative (fewer false positives)\n- α = 5×10⁻⁸: genomics (because of massive multiple testing)",
+        "example": {
+          "title": "A/B Testing at Airbnb",
+          "body": "Airbnb tests a new search ranking algorithm. After 2 weeks with 100K users per group, bookings increased by 1.5% in the treatment group. The t-test gives p = 0.003. Since p < 0.05, they conclude the new algorithm genuinely improves bookings — it's not just random variation. But they also check effect size: a 1.5% increase on millions of bookings is worth millions of dollars."
+        }
+      },
+      {
+        "heading": "Type I and Type II Errors",
+        "body": "Two ways to be wrong:\n\n**Type I Error (False Positive)**: rejecting H₀ when it's actually true.\n- \"We concluded the new model is better, but it's actually the same.\"\n- Probability = α (significance level). With α = 0.05, you'll make this mistake 5% of the time.\n\n**Type II Error (False Negative)**: failing to reject H₀ when H₁ is actually true.\n- \"We concluded there's no difference, but there actually is one.\"\n- Probability = β. **Power** = 1 - β = probability of detecting a real effect.\n\nThe tradeoff: lowering α reduces false positives but increases false negatives. In ML:\n- **Type I** in model selection: deploying a model that's not actually better\n- **Type II** in model selection: sticking with a worse model when a better one exists"
+      },
+      {
+        "heading": "Common Tests for ML",
+        "body": "**Two-sample t-test**: are two means different?\n- Use for: comparing model A vs model B performance across CV folds\n- `scipy.stats.ttest_ind(scores_A, scores_B)`\n\n**Paired t-test**: are paired measurements different?\n- Use for: same test set, two models. Compare per-sample performance.\n- `scipy.stats.ttest_rel(scores_A, scores_B)`\n\n**Chi-squared test**: are two categorical distributions different?\n- Use for: testing if predictions differ significantly from expected\n- `scipy.stats.chi2_contingency(table)`\n\n**McNemar's test**: do two classifiers disagree differently?\n- Use for: comparing two classifiers on the same test set\n- Counts: items A got right but B got wrong, and vice versa"
+      }
+    ],
+    "key_formulas": [
+      {"name": "t-statistic", "latex": "t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}}}"},
+      {"name": "p-value", "latex": "p = P(T \\ge t_{obs} \\mid H_0)"},
+      {"name": "Power", "latex": "\\text{Power} = 1 - \\beta = P(\\text{reject } H_0 \\mid H_1 \\text{ is true})"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "A p-value of 0.03 means:",
+      "options": ["There's a 3% chance H₀ is true", "If H₀ is true, there's a 3% chance of seeing data this extreme", "The effect size is 3%", "The test is 97% accurate"],
+      "correct": 1,
+      "explanation": "The p-value is the probability of observing data as extreme as yours (or more extreme) under the null hypothesis. It is NOT the probability that H₀ is true."
+    },
+    {
+      "question": "You compare two models and get p = 0.08 (α = 0.05). You should:",
+      "options": ["Reject H₀ — 0.08 is close enough", "Fail to reject H₀ — no significant difference found", "Lower α to 0.10 so it becomes significant", "Collect more data until p < 0.05"],
+      "correct": 1,
+      "explanation": "With p = 0.08 > α = 0.05, you fail to reject H₀. This doesn't prove the models are equal — just that you don't have enough evidence to declare them different. Changing α after seeing the result is p-hacking."
+    },
+    {
+      "question": "A Type II error in model selection means:",
+      "options": ["Deploying a worse model thinking it's better", "Keeping the old model when a better one exists", "The test has low p-value", "The confidence interval is too wide"],
+      "correct": 1,
+      "explanation": "Type II (false negative): failing to detect a real improvement. You stick with model A when model B is genuinely better, because your test lacked the power to detect the difference."
+    },
+    {
+      "question": "To compare two classifiers on the SAME test set, the best test is:",
+      "options": ["Independent t-test", "Chi-squared test", "McNemar's test", "ANOVA"],
+      "correct": 2,
+      "explanation": "McNemar's test is designed for paired binary outcomes — it looks at the cases where the two classifiers disagree and tests whether the disagreement is symmetric. It properly handles the fact that predictions on the same data are not independent."
+    }
+  ],
+  "exercise": {
+    "title": "Run a Hypothesis Test",
+    "description": "Implement a two-sample comparison that tests whether two models are significantly different. Visualize the null distribution and the observed test statistic.",
+    "difficulty": "Medium",
+    "hints": [
+      "scipy.stats.ttest_ind returns (t_statistic, p_value)",
+      "For the visualization, generate the null distribution by permutation: shuffle the combined scores many times",
+      "The observed statistic should fall in the tail of the null distribution for significance"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Hypothesis Testing in Practice\nTest whether two models are truly different."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize the Null Distribution\nSee where the observed difference falls relative to what chance alone produces."},
+      {"type": "code", "source": "# Two models' accuracy on 20 CV folds\nmodel_a = np.random.normal(0.85, 0.03, 20)\nmodel_b = np.random.normal(0.87, 0.03, 20)  # slightly better\nobserved_diff = np.mean(model_b) - np.mean(model_a)\n\n# Permutation null distribution\ncombined = np.concatenate([model_a, model_b])\nnull_diffs = []\nfor _ in range(10000):\n    np.random.shuffle(combined)\n    null_diffs.append(np.mean(combined[20:]) - np.mean(combined[:20]))\nnull_diffs = np.array(null_diffs)\n\np_perm = np.mean(np.abs(null_diffs) >= abs(observed_diff))\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.hist(null_diffs, bins=60, color='#71717a', alpha=0.6, edgecolor='none', density=True, label='Null distribution')\nax.axvline(observed_diff, color='#fb7185', linewidth=2.5, label=f'Observed: {observed_diff:.4f}')\nax.axvline(-observed_diff, color='#fb7185', linewidth=2.5, linestyle='--', alpha=0.5)\nax.fill_betweenx([0, 20], observed_diff, 0.05, alpha=0.2, color='#fb7185')\nax.set_xlabel('Difference in Mean Accuracy', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title(f'Permutation Test: p = {p_perm:.4f}', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/hypothesis_test.png', dpi=100)\nplt.show()\nprint(f'p-value: {p_perm:.4f} — {\"Significant!\" if p_perm < 0.05 else \"Not significant\"}')"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `compare_models(scores_a, scores_b, test)` that performs a statistical comparison."},
+      {"type": "code", "source": "def compare_models(scores_a, scores_b, test='ttest'):\n    \"\"\"Compare two models' performance.\n    test: 'ttest' (independent), 'paired' (paired t-test), or 'permutation'\n    Returns: dict with 'mean_a', 'mean_b', 'difference', 'statistic', 'p_value', 'significant'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test\nresult = compare_models(model_a, model_b, 'paired')\nprint(f\"Model A: {result['mean_a']:.4f}\")\nprint(f\"Model B: {result['mean_b']:.4f}\")\nprint(f\"Difference: {result['difference']:.4f}\")\nprint(f\"p-value: {result['p_value']:.4f}\")\nprint(f\"Significant at α=0.05: {result['significant']}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "compare_models(np.random.normal(0.85, 0.02, 30), np.random.normal(0.85, 0.02, 30), 'ttest')",
+        "check": "result['significant'] == False",
+        "label": "Same distribution → not significant"
+      },
+      {
+        "call": "compare_models(np.random.normal(0.80, 0.01, 50), np.random.normal(0.90, 0.01, 50), 'ttest')",
+        "check": "result['significant'] == True and result['p_value'] < 0.001",
+        "label": "Very different models → highly significant"
+      },
+      {
+        "call": "compare_models(np.array([0.8,0.82,0.81]), np.array([0.85,0.87,0.86]), 'paired')",
+        "check": "'difference' in result and abs(result['difference'] - 0.05) < 0.01",
+        "label": "Correct difference computed for paired test"
+      }
+    ],
+    "solution": "def compare_models(scores_a, scores_b, test='ttest'):\n    a = np.array(scores_a)\n    b = np.array(scores_b)\n    mean_a, mean_b = float(np.mean(a)), float(np.mean(b))\n    diff = mean_b - mean_a\n    if test == 'paired':\n        stat, p = stats.ttest_rel(a, b)\n    elif test == 'permutation':\n        combined = np.concatenate([a, b])\n        n_a = len(a)\n        obs = abs(diff)\n        null = []\n        for _ in range(10000):\n            np.random.shuffle(combined)\n            null.append(abs(np.mean(combined[n_a:]) - np.mean(combined[:n_a])))\n        p = float(np.mean(np.array(null) >= obs))\n        stat = obs\n    else:\n        stat, p = stats.ttest_ind(a, b)\n    return {'mean_a': mean_a, 'mean_b': mean_b, 'difference': float(diff), 'statistic': float(stat), 'p_value': float(p), 'significant': float(p) < 0.05}"
+  }
+}

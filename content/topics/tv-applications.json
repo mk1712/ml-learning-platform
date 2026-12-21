@@ -1,0 +1,83 @@
+{
+  "id": "tv-applications",
+  "section": "text-vectorization",
+  "number": 8,
+  "title": "Applications & Best Practices",
+  "read_time_minutes": 11,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Choosing the Right Vectorization",
+        "body": "Quick decision guide:\n\n| Task | Recommended | Why |\n|------|------------|-----|\n| Spam detection | TF-IDF + Naive Bayes | Fast, interpretable, >95% accuracy |\n| Sentiment analysis | TF-IDF bigrams or BERT | Bigrams catch negation; BERT for best accuracy |\n| Topic modeling | TF-IDF + LDA | LDA expects word counts, not embeddings |\n| Semantic search | Sentence-BERT | Captures meaning, not just keywords |\n| Document clustering | TF-IDF or Doc2Vec | TF-IDF for interpretable clusters |\n| Question answering | BERT | Needs deep language understanding |\n| Multi-language | Multilingual BERT/SBERT | Cross-language embeddings |\n\nDefault: start with TF-IDF. If performance is insufficient, upgrade to embeddings."
+      },
+      {
+        "heading": "Practical Pipeline",
+        "body": "A production text classification pipeline:\n\n```python\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import GridSearchCV\n\npipe = Pipeline([\n    ('tfidf', TfidfVectorizer()),\n    ('clf', LogisticRegression(max_iter=1000))\n])\n\nparams = {\n    'tfidf__max_features': [5000, 10000, 50000],\n    'tfidf__ngram_range': [(1,1), (1,2)],\n    'tfidf__min_df': [1, 2, 5],\n    'clf__C': [0.1, 1, 10]\n}\n\nsearch = GridSearchCV(pipe, params, cv=5, scoring='f1_macro')\nsearch.fit(X_train, y_train)\nprint(f'Best: {search.best_score_:.3f}')\nprint(f'Params: {search.best_params_}')\n```\n\nThis searches over vectorization AND model hyperparameters jointly.",
+        "example": {
+          "title": "Real-World Text Pipeline at Airbnb",
+          "body": "Airbnb classifies listing descriptions into categories and detects policy violations using text classification. Their pipeline: clean text → TF-IDF with bigrams → logistic regression. For harder cases (sarcasm, implicit violations), they switch to BERT. The TF-IDF pipeline handles 80% of cases at 10× less cost."
+        }
+      },
+      {
+        "heading": "Common Mistakes",
+        "body": "**1. Not cleaning text**: URLs, HTML tags, special characters add noise.\n\n**2. Vocabulary too large**: 500K features is wasteful. Use `max_features=10000-50000` and `min_df=2`.\n\n**3. Ignoring class imbalance**: in text classification, some categories have 10× more documents. Use `class_weight='balanced'`.\n\n**4. Data leakage**: fitting TF-IDF on test+train data, or using stop word lists derived from the full dataset.\n\n**5. Using BERT when TF-IDF suffices**: BERT is 100× slower to infer. If TF-IDF + logistic regression gives 95% accuracy and BERT gives 96%, the extra complexity rarely justifies 1%.\n\n**6. Not evaluating on unseen vocabulary**: test sets should contain words not in training. How well does your vectorization generalize?"
+      }
+    ],
+    "key_formulas": [
+      {"name": "F1 Score", "latex": "F_1 = 2 \\cdot \\frac{\\text{precision} \\cdot \\text{recall}}{\\text{precision} + \\text{recall}}"},
+      {"name": "Macro F1", "latex": "F_{1,\\text{macro}} = \\frac{1}{C}\\sum_{c=1}^C F_{1,c}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "For a spam detection system processing millions of emails per day, the best vectorization is likely:",
+      "options": ["BERT", "TF-IDF", "Word2Vec", "Character n-grams only"],
+      "correct": 1,
+      "explanation": "TF-IDF is fast, interpretable, and highly effective for spam detection. BERT would be much slower and barely improve accuracy for this keyword-driven task."
+    },
+    {
+      "question": "The biggest risk of fitting TfidfVectorizer on train+test data together is:",
+      "options": ["It's too slow", "Data leakage — IDF values are influenced by test documents", "It produces NaN values", "The vocabulary is too small"],
+      "correct": 1,
+      "explanation": "If IDF is computed on train+test together, the model 'knows' which words are rare in the test set. This inflates evaluation metrics. Always fit_transform on train, then transform test."
+    },
+    {
+      "question": "When should you upgrade from TF-IDF to BERT?",
+      "options": ["Always — BERT is always better", "When TF-IDF accuracy is insufficient AND the task requires semantic understanding", "Never — TF-IDF is always enough", "When you have fewer than 100 samples"],
+      "correct": 1,
+      "explanation": "Upgrade to BERT when: (1) TF-IDF performance is insufficient for your needs, AND (2) the task involves semantic understanding (paraphrasing, implicit meaning). Many tasks don't need BERT."
+    }
+  ],
+  "exercise": {
+    "title": "Complete Text Classification Pipeline",
+    "description": "Build an end-to-end text classification pipeline with preprocessing, vectorization, model selection, and evaluation. Compare TF-IDF approaches with different settings.",
+    "difficulty": "Hard",
+    "hints": [
+      "Use sklearn.pipeline.Pipeline to chain all steps",
+      "Compare at least 3 configurations: unigrams, bigrams, different max_features",
+      "Report precision, recall, and F1 — not just accuracy"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## End-to-End Text Classification\nBuild a production-quality text pipeline and optimize it."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Compare Pipeline Configurations\nTest different TF-IDF settings on a real dataset."},
+      {"type": "code", "source": "from sklearn.datasets import fetch_20newsgroups\n\ncats = ['sci.med', 'sci.space', 'rec.sport.baseball', 'talk.politics.guns']\ntrain = fetch_20newsgroups(subset='train', categories=cats, remove=('headers', 'footers', 'quotes'))\n\nconfigs = {\n    'Unigrams (5K)': {'ngram_range': (1,1), 'max_features': 5000},\n    'Bigrams (10K)': {'ngram_range': (1,2), 'max_features': 10000},\n    'Bigrams (50K)': {'ngram_range': (1,2), 'max_features': 50000},\n    'Trigrams (10K)': {'ngram_range': (1,3), 'max_features': 10000},\n}\n\nresults = {}\nfor name, params in configs.items():\n    pipe = Pipeline([\n        ('tfidf', TfidfVectorizer(**params, min_df=2, max_df=0.95)),\n        ('clf', LogisticRegression(max_iter=1000, random_state=42))\n    ])\n    scores = cross_val_score(pipe, train.data, train.target, cv=5, scoring='f1_macro')\n    results[name] = {'mean': np.mean(scores), 'std': np.std(scores)}\n    print(f'{name:20s}: F1 = {np.mean(scores):.3f} ± {np.std(scores):.3f}')\n\nfig, ax = plt.subplots(figsize=(10, 5))\nnames = list(results.keys())\nmeans = [r['mean'] for r in results.values()]\nstds = [r['std'] for r in results.values()]\ncolors = ['#818cf8', '#34d399', '#fbbf24', '#fb7185']\nax.bar(range(len(names)), means, yerr=stds, color=colors, alpha=0.8, capsize=5)\nax.set_xticks(range(len(names)))\nax.set_xticklabels(names, fontsize=10)\nax.set_ylabel('Macro F1', fontsize=12)\nax.set_title('Pipeline Configuration Comparison', fontsize=13)\nax.set_ylim(0.7, 1.0)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/pipeline_compare.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `optimize_text_pipeline(train_texts, train_labels)` that finds the best configuration."},
+      {"type": "code", "source": "def optimize_text_pipeline(train_texts, train_labels):\n    \"\"\"Find the best TF-IDF + LogReg configuration.\n    Returns: dict with 'best_config' (name), 'best_f1', 'all_results' (dict of name: f1),\n             'best_pipeline' (fitted Pipeline)\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "result = optimize_text_pipeline(train.data, train.target)\nprint(f\"Best config: {result['best_config']}\")\nprint(f\"Best F1: {result['best_f1']:.3f}\")\nprint(f\"\\nAll results:\")\nfor name, f1 in sorted(result['all_results'].items(), key=lambda x: -x[1]):\n    print(f\"  {name}: {f1:.3f}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "optimize_text_pipeline(train.data[:200], train.target[:200])",
+        "check": "'best_config' in result and 'best_f1' in result and result['best_f1'] > 0.3",
+        "label": "Returns best configuration with reasonable F1"
+      },
+      {
+        "call": "optimize_text_pipeline(['good']*20+['bad']*20, [1]*20+[0]*20)",
+        "check": "len(result['all_results']) >= 2",
+        "label": "Tests multiple configurations"
+      }
+    ],
+    "solution": "def optimize_text_pipeline(train_texts, train_labels):\n    configs = {\n        'uni_5k': {'ngram_range': (1,1), 'max_features': 5000},\n        'bi_10k': {'ngram_range': (1,2), 'max_features': 10000},\n        'bi_50k': {'ngram_range': (1,2), 'max_features': 50000},\n    }\n    all_results = {}\n    best_name, best_f1, best_pipe = None, -1, None\n    for name, params in configs.items():\n        pipe = Pipeline([\n            ('tfidf', TfidfVectorizer(**params, min_df=2, max_df=0.95)),\n            ('clf', LogisticRegression(max_iter=1000, random_state=42))\n        ])\n        scores = cross_val_score(pipe, train_texts, train_labels, cv=3, scoring='f1_macro')\n        f1 = float(np.mean(scores))\n        all_results[name] = f1\n        if f1 > best_f1:\n            best_f1 = f1\n            best_name = name\n            best_pipe = pipe\n    best_pipe.fit(train_texts, train_labels)\n    return {'best_config': best_name, 'best_f1': best_f1, 'all_results': all_results, 'best_pipeline': best_pipe}"
+  }
+}

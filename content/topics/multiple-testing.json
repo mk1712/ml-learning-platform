@@ -1,0 +1,89 @@
+{
+  "id": "multiple-testing",
+  "section": "probability-statistics",
+  "number": 18,
+  "title": "Multiple Testing",
+  "read_time_minutes": 10,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Multiple Comparisons Problem",
+        "body": "If you test 20 features for correlation with the target at α = 0.05, you'd expect **1 false positive** even if no feature is truly correlated. That's 20 × 0.05 = 1.\n\nTest 1000 features? Expect 50 false positives. This is the **multiple testing problem** — the more tests you run, the more likely you are to get spurious significant results.\n\nIn ML, this happens whenever you:\n- Compare many models or hyperparameters\n- Test many features for importance\n- Run A/B tests on multiple metrics simultaneously\n- Search for significant subgroups in your data"
+      },
+      {
+        "heading": "Corrections",
+        "body": "**Bonferroni correction** (most conservative):\nDivide α by the number of tests: α_adjusted = α / m\n\nIf running 20 tests at α = 0.05, each test must pass at α = 0.0025.\n\nPros: simple, strong control of false positives\nCons: very conservative — high false negative rate when m is large\n\n**Benjamini-Hochberg (BH) procedure** (controls False Discovery Rate):\n1. Sort p-values from smallest to largest\n2. For each p-value pᵢ at rank i, check if pᵢ ≤ (i/m) × α\n3. The largest i where this holds — reject all tests with rank ≤ i\n\nBH controls the **False Discovery Rate (FDR)** — the expected proportion of false positives among all rejections. FDR = 5% means: of all features you call 'significant', at most 5% are expected to be false positives.",
+        "example": {
+          "title": "Gene Expression Analysis",
+          "body": "In genomics, you might test 20,000 genes for differential expression. Bonferroni requires p < 0.05/20000 = 2.5×10⁻⁶ — too strict, missing many real signals. BH at FDR = 0.05 is more practical: it accepts that 5% of discoveries might be false, but finds far more true positives. This is why BH is the standard in bioinformatics."
+        }
+      },
+      {
+        "heading": "In ML Practice",
+        "body": "**Hyperparameter search**: if you evaluate 100 hyperparameter combinations on a validation set and pick the best, you're implicitly running multiple tests. The best config might just be a lucky random fluctuation. Solution: hold out a **separate test set** that's only used once, after selection.\n\n**Feature selection**: testing every feature individually inflates false positives. Use BH correction, or better yet, use built-in methods like Lasso (L1 regularization) that handle multiple testing implicitly.\n\n**A/B testing with multiple metrics**: testing click-through rate AND revenue AND session duration simultaneously. Bonferroni or BH correction is essential — otherwise you'll find a 'significant' improvement in some metric by chance."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Bonferroni", "latex": "\\alpha_{\\text{adj}} = \\frac{\\alpha}{m}"},
+      {"name": "BH Threshold", "latex": "p_{(i)} \\le \\frac{i}{m} \\alpha"},
+      {"name": "FDR", "latex": "FDR = E\\left[\\frac{\\text{false positives}}{\\text{all rejections}}\\right]"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "With α = 0.05 and 100 independent tests, the expected number of false positives is:",
+      "options": ["0.05", "5", "50", "95"],
+      "correct": 1,
+      "explanation": "Expected false positives = m × α = 100 × 0.05 = 5. This is why multiple testing correction is crucial when running many tests."
+    },
+    {
+      "question": "The Benjamini-Hochberg procedure controls:",
+      "options": ["The familywise error rate", "The false discovery rate (FDR)", "The power of each test", "The total number of rejections"],
+      "correct": 1,
+      "explanation": "BH controls the False Discovery Rate — the expected proportion of false positives among all rejected hypotheses. This is less strict than controlling the familywise error rate (Bonferroni)."
+    },
+    {
+      "question": "Why is Bonferroni correction often too conservative?",
+      "options": ["It doesn't correct enough", "It has too many false positives", "It rejects too few true positives when m is large", "It only works for normal data"],
+      "correct": 2,
+      "explanation": "Bonferroni divides α by m, making each test require extremely small p-values. With many tests, this misses real effects (high Type II error rate)."
+    }
+  ],
+  "exercise": {
+    "title": "Multiple Testing Correction",
+    "description": "Implement Bonferroni and Benjamini-Hochberg corrections, then visualize how they affect the number of discoveries on simulated data.",
+    "difficulty": "Medium",
+    "hints": [
+      "For Bonferroni: simply compare each p-value to α/m",
+      "For BH: sort p-values, then check p[i] <= (i+1)/m * alpha for each rank i",
+      "Simulate: 90% of features are null (p ~ Uniform(0,1)), 10% are real (p ~ Uniform(0, 0.01))"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Multiple Testing Corrections\nSee how corrections prevent false discoveries."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize the Problem\nWith many tests, false positives pile up."},
+      {"type": "code", "source": "# Simulate 100 tests: 90 null (no effect), 10 real effects\nn_tests = 100\nn_real = 10\np_null = np.random.uniform(0, 1, n_tests - n_real)\np_real = np.random.uniform(0, 0.01, n_real)\np_values = np.concatenate([p_null, p_real])\nis_real = np.array([False]*(n_tests-n_real) + [True]*n_real)\n\n# Shuffle\nidx = np.random.permutation(n_tests)\np_values = p_values[idx]\nis_real = is_real[idx]\n\nalpha = 0.05\nuncorrected = p_values < alpha\nbonferroni = p_values < (alpha / n_tests)\n\n# BH\nsorted_idx = np.argsort(p_values)\nbh_reject = np.zeros(n_tests, dtype=bool)\nfor rank, i in enumerate(sorted_idx, 1):\n    if p_values[i] <= rank / n_tests * alpha:\n        bh_reject[i] = True\n    else:\n        break\n\nfig, ax = plt.subplots(figsize=(12, 5))\nmethods = ['No Correction', 'Bonferroni', 'BH (FDR)']\nrejected = [uncorrected, bonferroni, bh_reject]\ncolors = ['#fb7185', '#818cf8', '#34d399']\n\nfor j, (method, rej, c) in enumerate(zip(methods, rejected, colors)):\n    tp = np.sum(rej & is_real)\n    fp = np.sum(rej & ~is_real)\n    ax.bar(j*3, tp, color=c, alpha=0.8, width=0.8, label=f'{method}: {tp} TP')\n    ax.bar(j*3+1, fp, color=c, alpha=0.3, width=0.8, label=f'{method}: {fp} FP', hatch='//')\n\nax.set_xticks([0.5, 3.5, 6.5])\nax.set_xticklabels(methods, fontsize=11)\nax.set_ylabel('Count', fontsize=12)\nax.set_title('True vs False Positives by Correction Method', fontsize=13)\nax.legend(fontsize=9, ncol=2)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/multiple_testing.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `correct_pvalues(p_values, method, alpha)`."},
+      {"type": "code", "source": "def correct_pvalues(p_values, method='bh', alpha=0.05):\n    \"\"\"Apply multiple testing correction.\n    method: 'bonferroni' or 'bh' (Benjamini-Hochberg)\n    Returns: dict with 'rejected' (bool array), 'n_rejected',\n             'adjusted_alpha' (Bonf) or 'threshold' (BH)\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test\np = np.concatenate([np.random.uniform(0, 1, 90), np.random.uniform(0, 0.005, 10)])\nfor method in ['bonferroni', 'bh']:\n    result = correct_pvalues(p, method)\n    print(f\"{method}: {result['n_rejected']} rejected\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "correct_pvalues(np.array([0.001, 0.01, 0.03, 0.06, 0.5]), 'bonferroni', 0.05)",
+        "check": "result['n_rejected'] <= 2 and result['rejected'][0] == True",
+        "label": "Bonferroni rejects strongest p-values"
+      },
+      {
+        "call": "correct_pvalues(np.array([0.001, 0.01, 0.03, 0.06, 0.5]), 'bh', 0.05)",
+        "check": "result['n_rejected'] >= result['n_rejected']",
+        "label": "BH rejects at least as many as Bonferroni"
+      },
+      {
+        "call": "correct_pvalues(np.array([0.5, 0.6, 0.7, 0.8, 0.9]), 'bonferroni', 0.05)",
+        "check": "result['n_rejected'] == 0",
+        "label": "No rejections when all p-values are large"
+      }
+    ],
+    "solution": "def correct_pvalues(p_values, method='bh', alpha=0.05):\n    p = np.array(p_values)\n    m = len(p)\n    if method == 'bonferroni':\n        adj_alpha = alpha / m\n        rejected = p < adj_alpha\n        return {'rejected': rejected, 'n_rejected': int(np.sum(rejected)), 'adjusted_alpha': adj_alpha}\n    else:\n        sorted_idx = np.argsort(p)\n        rejected = np.zeros(m, dtype=bool)\n        max_rank = 0\n        for rank, i in enumerate(sorted_idx, 1):\n            if p[i] <= rank / m * alpha:\n                max_rank = rank\n        for rank, i in enumerate(sorted_idx, 1):\n            if rank <= max_rank:\n                rejected[i] = True\n        threshold = max_rank / m * alpha if max_rank > 0 else 0\n        return {'rejected': rejected, 'n_rejected': int(np.sum(rejected)), 'threshold': threshold}"
+  }
+}

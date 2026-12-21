@@ -1,0 +1,93 @@
+{
+  "id": "dr-linalg",
+  "section": "dimensionality-reduction",
+  "number": 2,
+  "title": "Linear Algebra Foundations",
+  "read_time_minutes": 13,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Why Linear Algebra?",
+        "body": "Dimensionality reduction is fundamentally a **linear algebra** operation. PCA, SVD, and many other methods are built on eigenvalues, eigenvectors, and matrix decompositions.\n\nThe good news: you don't need a full linear algebra course. You need a solid grasp of four key concepts: vectors, matrices, eigendecomposition, and projections."
+      },
+      {
+        "heading": "Vectors and Dot Products",
+        "body": "A data point with d features is a **vector** in d-dimensional space: x = [x₁, x₂, ..., x_d].\n\nThe **dot product** measures how aligned two vectors are:\n$$\\mathbf{a} \\cdot \\mathbf{b} = \\sum_i a_i b_i = ||a|| \\cdot ||b|| \\cdot \\cos\\theta$$\n\n- Positive: vectors point in similar directions\n- Zero: perpendicular (orthogonal)\n- Negative: pointing in opposite directions\n\n**Projection** of vector a onto direction b:\n$$\\text{proj}_{\\mathbf{b}}\\mathbf{a} = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{||\\mathbf{b}||^2} \\mathbf{b}$$\n\nThis is exactly what PCA does: project data onto the directions that capture the most variance."
+      },
+      {
+        "heading": "Eigenvalues and Eigenvectors",
+        "body": "For a square matrix A, an **eigenvector** v and **eigenvalue** λ satisfy:\n$$A\\mathbf{v} = \\lambda \\mathbf{v}$$\n\nThe matrix stretches v by factor λ without changing its direction.\n\nFor the **covariance matrix** of your data:\n- Eigenvectors = the principal directions of variation (principal components)\n- Eigenvalues = the amount of variance along each direction\n- Largest eigenvalue → direction of maximum variance → first principal component\n\nSorting eigenvectors by eigenvalue (largest first) gives you the most important directions. Keep the top k and you've reduced from d dimensions to k.",
+        "example": {
+          "title": "PCA as Shadow Casting",
+          "body": "Imagine a 3D cloud of data points (a swarm of bees). PCA finds the angle to shine a flashlight that casts the longest shadow on the wall (1D projection with max variance). The second PC is the angle perpendicular to the first that gives the next longest shadow. These two shadows (2D projection) capture most of the 3D structure."
+        }
+      },
+      {
+        "heading": "Matrix Decomposition Intuition",
+        "body": "Every matrix operation in ML can be understood as a combination of three things: **rotation**, **scaling**, and **another rotation**. This is the Singular Value Decomposition (SVD):\n\n$$A = U \\Sigma V^T$$\n\n- U: rotates the input\n- Σ: scales (diagonal matrix of singular values)\n- V^T: rotates the output\n\nSingular values (diagonal of Σ) tell you how much each dimension matters. Small singular values correspond to noise — throw them away and you've denoised your data.\n\nIn numpy:\n```python\nU, S, Vt = np.linalg.svd(X, full_matrices=False)\nX_reduced = X @ Vt[:k].T  # keep top k components\n```"
+      }
+    ],
+    "key_formulas": [
+      {"name": "Eigenvalue Equation", "latex": "A\\mathbf{v} = \\lambda \\mathbf{v}"},
+      {"name": "SVD", "latex": "A = U \\Sigma V^T"},
+      {"name": "Projection", "latex": "\\text{proj}_{\\mathbf{b}}\\mathbf{a} = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{||\\mathbf{b}||^2}\\mathbf{b}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "In PCA, eigenvectors of the covariance matrix represent:",
+      "options": ["The data points themselves", "The principal directions of variation", "The mean of each feature", "The correlation coefficients"],
+      "correct": 1,
+      "explanation": "Eigenvectors of the covariance matrix point in the directions of maximum variance in the data. These are the principal components."
+    },
+    {
+      "question": "If two eigenvectors of a covariance matrix have eigenvalues 50 and 2, the first captures approximately how much more variance?",
+      "options": ["2x more", "25x more", "50x more", "48x more"],
+      "correct": 1,
+      "explanation": "Eigenvalues are proportional to variance along each direction. 50/2 = 25, so the first eigenvector captures 25 times more variance than the second."
+    },
+    {
+      "question": "The dot product of two orthogonal vectors is:",
+      "options": ["1", "0", "-1", "Undefined"],
+      "correct": 1,
+      "explanation": "Orthogonal (perpendicular) vectors have zero dot product, since cos(90°) = 0. In PCA, all principal components are orthogonal to each other."
+    }
+  ],
+  "exercise": {
+    "title": "Linear Algebra for Dimensionality Reduction",
+    "description": "Compute eigendecomposition of a covariance matrix, sort by explained variance, and project data onto the top components.",
+    "difficulty": "Medium",
+    "hints": [
+      "np.linalg.eigh returns eigenvalues and eigenvectors for symmetric matrices (like covariance matrices)",
+      "Eigenvalues from eigh are in ascending order — reverse them for largest-first",
+      "Explained variance ratio = eigenvalue_k / sum(all eigenvalues)"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Linear Algebra for Dimensionality Reduction\nSee eigendecomposition in action on real-ish data."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Eigenvectors as Principal Directions\nVisualize how eigenvectors of the covariance matrix point along the data's spread."},
+      {"type": "code", "source": "# Create correlated 2D data\nmean = [3, 7]\ncov = [[4, 3], [3, 5]]\ndata = np.random.multivariate_normal(mean, cov, 300)\n\n# Compute covariance matrix and eigenvectors\ncov_matrix = np.cov(data.T)\neigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)\n# Sort by largest eigenvalue first\nidx = eigenvalues.argsort()[::-1]\neigenvalues = eigenvalues[idx]\neigenvectors = eigenvectors[:, idx]\n\nfig, ax = plt.subplots(figsize=(8, 8))\nax.scatter(data[:, 0], data[:, 1], alpha=0.3, s=20, color='#818cf8')\n\ncolors = ['#fb7185', '#34d399']\nfor i, (val, vec, c) in enumerate(zip(eigenvalues, eigenvectors.T, colors)):\n    scale = np.sqrt(val) * 2\n    ax.annotate('', xy=np.array(mean) + vec * scale,\n                xytext=mean, arrowprops=dict(arrowstyle='->', color=c, lw=3))\n    ax.text(*(np.array(mean) + vec * scale * 1.1), f'PC{i+1} (λ={val:.1f})',\n            fontsize=11, color=c, fontweight='bold')\n\nax.set_xlabel('Feature 1', fontsize=12)\nax.set_ylabel('Feature 2', fontsize=12)\nax.set_title('Eigenvectors Point Along Max Variance', fontsize=13)\nax.set_aspect('equal')\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/eigenvectors.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `manual_pca(X, n_components)` that performs PCA from scratch using eigendecomposition."},
+      {"type": "code", "source": "def manual_pca(X, n_components):\n    \"\"\"PCA from scratch using eigendecomposition.\n    Returns: dict with 'transformed' (projected data), 'components' (eigenvectors),\n             'eigenvalues', 'explained_variance_ratio'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test on 5D data\nX = np.random.randn(200, 5) @ np.diag([5, 3, 1, 0.5, 0.1]) @ np.random.randn(5, 5)\nresult = manual_pca(X, 2)\nprint(f\"Original shape: {X.shape}\")\nprint(f\"Transformed shape: {result['transformed'].shape}\")\nprint(f\"Explained variance ratios: {result['explained_variance_ratio']}\")\nprint(f\"Total variance explained: {sum(result['explained_variance_ratio']):.1%}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "manual_pca(np.random.randn(100, 5), 2)",
+        "check": "result['transformed'].shape == (100, 2) and len(result['explained_variance_ratio']) == 2",
+        "label": "Correct output shape and number of components"
+      },
+      {
+        "call": "manual_pca(np.random.randn(50, 3), 3)",
+        "check": "abs(sum(result['explained_variance_ratio']) - 1.0) < 0.01",
+        "label": "All components explain 100% of variance"
+      },
+      {
+        "call": "manual_pca(np.random.randn(100, 10), 2)",
+        "check": "result['eigenvalues'][0] >= result['eigenvalues'][1]",
+        "label": "Eigenvalues sorted descending"
+      }
+    ],
+    "solution": "def manual_pca(X, n_components):\n    X = np.array(X)\n    X_centered = X - np.mean(X, axis=0)\n    cov_matrix = np.cov(X_centered.T)\n    eigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)\n    idx = eigenvalues.argsort()[::-1]\n    eigenvalues = eigenvalues[idx]\n    eigenvectors = eigenvectors[:, idx]\n    components = eigenvectors[:, :n_components]\n    transformed = X_centered @ components\n    total_var = np.sum(eigenvalues)\n    evr = (eigenvalues[:n_components] / total_var).tolist()\n    return {'transformed': transformed, 'components': components, 'eigenvalues': eigenvalues[:n_components].tolist(), 'explained_variance_ratio': evr}"
+  }
+}

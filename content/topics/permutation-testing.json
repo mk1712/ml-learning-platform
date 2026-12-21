@@ -1,0 +1,94 @@
+{
+  "id": "permutation-testing",
+  "section": "probability-statistics",
+  "number": 16,
+  "title": "Permutation Testing",
+  "read_time_minutes": 11,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "What Is a Permutation Test?",
+        "body": "A **permutation test** (also called a randomization test) is a non-parametric hypothesis test. It makes **no assumptions** about the underlying distribution.\n\nThe idea: if there's truly no difference between groups, then shuffling the group labels shouldn't change the statistic. So we:\n1. Compute the observed statistic (e.g., difference in means)\n2. Randomly shuffle group labels thousands of times\n3. Recompute the statistic each time → builds the null distribution\n4. See where the observed statistic falls in this null distribution\n\nIf the observed value is in the extreme tail, the difference is probably real."
+      },
+      {
+        "heading": "Why Permutation Tests Matter in ML",
+        "body": "In ML model comparison, permutation tests are often **more appropriate** than t-tests because:\n\n- No normality assumption needed (model scores are often not normal)\n- Works for any test statistic: difference in means, medians, AUC, F1 — anything\n- Exact p-values for small samples (where t-tests are unreliable)\n- Naturally handles paired data\n\nThe downside: they're computationally expensive. With n₁ + n₂ = 20, there are over 184,000 possible permutations. In practice, we approximate with 10,000-100,000 random permutations.",
+        "example": {
+          "title": "Comparing Two NLP Models",
+          "body": "You fine-tune BERT and RoBERTa on a sentiment dataset. BERT gets 91.2% accuracy, RoBERTa gets 92.1%. With only 500 test examples, is this 0.9% difference real? A permutation test shuffles the per-example correct/incorrect labels between models 10,000 times. If fewer than 5% of shuffled differences exceed 0.9%, the difference is significant."
+        }
+      },
+      {
+        "heading": "Permutation Feature Importance",
+        "body": "Beyond model comparison, permutation tests power one of the most useful ML tools: **permutation feature importance**.\n\nIdea: if a feature is important, **shuffling its values** (breaking the relationship with the target) should hurt model performance.\n\n1. Train model, get baseline score on test set\n2. For each feature: randomly shuffle that feature's column, re-score the model\n3. Importance = baseline_score - shuffled_score\n\nAdvantages over built-in feature importance:\n- Works for any model (not just trees)\n- Accounts for feature interactions\n- Uses the test set → reflects real generalization\n\nThis is what `sklearn.inspection.permutation_importance()` does."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Permutation p-value", "latex": "p = \\frac{\\#\\{|T^*| \\ge |T_{obs}|\\} + 1}{B + 1}"},
+      {"name": "Feature Importance", "latex": "I_j = s - \\frac{1}{K}\\sum_{k=1}^K s_{j,k}^{\\text{permuted}}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "A permutation test builds the null distribution by:",
+      "options": ["Assuming a theoretical distribution", "Randomly shuffling group labels", "Adding noise to the data", "Removing outliers"],
+      "correct": 1,
+      "explanation": "Permutation tests create the null distribution empirically by randomly reassigning group labels many times and recomputing the test statistic each time."
+    },
+    {
+      "question": "What is the main advantage of permutation tests over t-tests?",
+      "options": ["They're faster", "No distributional assumptions needed", "They give smaller p-values", "They work only for large samples"],
+      "correct": 1,
+      "explanation": "Permutation tests are non-parametric — they make no assumptions about the shape of the data distribution, making them valid even when normality doesn't hold."
+    },
+    {
+      "question": "In permutation feature importance, a feature is important if:",
+      "options": ["It has high variance", "Shuffling it significantly hurts model performance", "It's correlated with other features", "It has many unique values"],
+      "correct": 1,
+      "explanation": "If randomly shuffling a feature's values (breaking its relationship with the target) causes a large drop in model performance, that feature is important for predictions."
+    },
+    {
+      "question": "With 10,000 permutations, the smallest possible p-value is approximately:",
+      "options": ["0", "0.0001", "0.001", "0.01"],
+      "correct": 1,
+      "explanation": "With B permutations, the smallest p-value is 1/(B+1). With 10,000 permutations, that's about 0.0001. For smaller p-values, you need more permutations."
+    }
+  ],
+  "exercise": {
+    "title": "Build a Permutation Test",
+    "description": "Implement a general-purpose permutation test from scratch, then use it to compare two classifiers and to compute permutation feature importance.",
+    "difficulty": "Medium",
+    "hints": [
+      "np.random.shuffle works in-place — make a copy first with .copy()",
+      "For the p-value: count how many permuted statistics are >= the observed (two-sided: use absolute values)",
+      "Add 1 to both numerator and denominator for a valid p-value estimate"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Permutation Testing\nBuild a permutation test from scratch and see how it creates the null distribution."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize a Permutation Test\nCompare two groups and see the null distribution."},
+      {"type": "code", "source": "# Two models' per-sample scores on 50 test examples\nmodel_a = np.random.binomial(1, 0.82, 200)  # 82% accuracy\nmodel_b = np.random.binomial(1, 0.87, 200)  # 87% accuracy\nobs_diff = np.mean(model_b) - np.mean(model_a)\n\n# Permutation test\ncombined = np.concatenate([model_a, model_b])\nn_perms = 10000\nperm_diffs = np.zeros(n_perms)\nfor i in range(n_perms):\n    perm = combined.copy()\n    np.random.shuffle(perm)\n    perm_diffs[i] = np.mean(perm[200:]) - np.mean(perm[:200])\n\np_value = (np.sum(np.abs(perm_diffs) >= abs(obs_diff)) + 1) / (n_perms + 1)\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.hist(perm_diffs, bins=50, color='#71717a', alpha=0.6, edgecolor='none', density=True)\nax.axvline(obs_diff, color='#fb7185', linewidth=2.5, label=f'Observed diff: {obs_diff:.3f}')\nax.axvline(-obs_diff, color='#fb7185', linewidth=2.5, linestyle='--', alpha=0.5)\nax.set_xlabel('Difference in Accuracy', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title(f'Permutation Test (p = {p_value:.4f})', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/perm_test.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `permutation_test(group_a, group_b, stat_func, n_permutations)`."},
+      {"type": "code", "source": "def permutation_test(group_a, group_b, stat_func=None, n_permutations=10000):\n    \"\"\"General-purpose permutation test.\n    stat_func: function(a, b) -> scalar. Default: difference of means.\n    Returns: dict with 'observed', 'p_value', 'null_distribution'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test: compare two sets of model scores\na = np.random.normal(0.85, 0.05, 30)\nb = np.random.normal(0.88, 0.05, 30)\nresult = permutation_test(a, b)\nprint(f\"Observed diff: {result['observed']:.4f}\")\nprint(f\"p-value: {result['p_value']:.4f}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "permutation_test(np.random.normal(0, 1, 50), np.random.normal(0, 1, 50), n_permutations=5000)",
+        "check": "result['p_value'] > 0.05",
+        "label": "Same distribution → not significant"
+      },
+      {
+        "call": "permutation_test(np.random.normal(0, 1, 100), np.random.normal(2, 1, 100), n_permutations=5000)",
+        "check": "result['p_value'] < 0.01",
+        "label": "Very different distributions → significant"
+      },
+      {
+        "call": "permutation_test(np.array([1,2,3]), np.array([4,5,6]), n_permutations=1000)",
+        "check": "len(result['null_distribution']) == 1000 and 'observed' in result",
+        "label": "Returns correct structure"
+      }
+    ],
+    "solution": "def permutation_test(group_a, group_b, stat_func=None, n_permutations=10000):\n    a = np.array(group_a)\n    b = np.array(group_b)\n    if stat_func is None:\n        stat_func = lambda x, y: np.mean(y) - np.mean(x)\n    observed = float(stat_func(a, b))\n    combined = np.concatenate([a, b])\n    n_a = len(a)\n    null_dist = np.zeros(n_permutations)\n    for i in range(n_permutations):\n        perm = combined.copy()\n        np.random.shuffle(perm)\n        null_dist[i] = stat_func(perm[:n_a], perm[n_a:])\n    p_value = (np.sum(np.abs(null_dist) >= abs(observed)) + 1) / (n_permutations + 1)\n    return {'observed': observed, 'p_value': float(p_value), 'null_distribution': null_dist}"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "continuous-distributions",
+  "section": "probability-statistics",
+  "number": 6,
+  "title": "Continuous Distributions",
+  "read_time_minutes": 14,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "From Discrete to Continuous",
+        "body": "Discrete distributions handle countable outcomes — rolling a die, counting website clicks. But many real-world quantities are **continuous**: temperature, weight, stock prices, model prediction scores.\n\nThe key shift: for continuous variables, the probability of any *exact* value is zero. P(height = 175.0000... cm) = 0. Instead, we ask about **ranges**: P(170 < height < 180).\n\nThis is where the **probability density function (PDF)** comes in. The area under the PDF curve between two points gives you the probability of falling in that range."
+      },
+      {
+        "heading": "Uniform Distribution",
+        "body": "The simplest continuous distribution: every value in the range [a, b] is equally likely.\n\n- PDF: `f(x) = 1/(b-a)` for a ≤ x ≤ b\n- Mean: `(a+b)/2`\n- Variance: `(b-a)²/12`\n\nWhere you'll see it in ML: **random initialization** of neural network weights, **random search** for hyperparameter tuning, and generating random numbers for simulations.\n\nPython's `random.uniform(a, b)` draws from this distribution.",
+        "example": {
+          "title": "Random Hyperparameter Search",
+          "body": "Instead of trying every combination (grid search), you sample hyperparameters from uniform distributions: learning_rate ~ Uniform(0.0001, 0.1), dropout ~ Uniform(0.1, 0.5). Bergstra & Bengio (2012) showed random search finds good hyperparameters faster than grid search because it explores more unique values per dimension."
+        }
+      },
+      {
+        "heading": "Exponential Distribution",
+        "body": "Models the **time between events** when events happen at a constant average rate λ.\n\n- PDF: `f(x) = λ·e^(-λx)` for x ≥ 0\n- Mean: `1/λ` (average time between events)\n- Variance: `1/λ²`\n\nKey property: **memoryless**. If you've waited 5 minutes for a bus, the expected additional wait is the same as if you'd just arrived. The past doesn't help predict the future.\n\nIn ML, the exponential distribution models inter-arrival times in streaming data, time between user sessions, and is the basis for **Poisson processes** used in anomaly detection.",
+        "example": {
+          "title": "Server Request Monitoring",
+          "body": "If a web server gets 10 requests per second on average (λ = 10), the time between requests follows Exp(10). Mean gap = 0.1 seconds. If a gap exceeds 3× the mean (0.3s), that might signal a problem. This is how anomaly detection in monitoring systems works — flag events that fall in the extreme tail."
+        }
+      },
+      {
+        "heading": "Beta Distribution",
+        "body": "The **Beta(α, β)** distribution lives on [0, 1] — perfect for modeling probabilities and proportions.\n\n- If α = β = 1, it's just a Uniform[0,1]\n- α > β skews right (more weight near 1)\n- α < β skews left (more weight near 0)\n- Larger α + β = more concentrated (less uncertain)\n\nThe Beta distribution is the **conjugate prior** for the Binomial — meaning if your prior belief about a coin's fairness is Beta, and you observe some flips, your updated belief is also Beta.\n\nThis makes it the backbone of **Bayesian A/B testing**: start with a prior Beta(1,1), observe conversions, update to Beta(1 + successes, 1 + failures).",
+        "example": {
+          "title": "Bayesian A/B Testing at Google",
+          "body": "You're testing two ad variants. After 1000 impressions, Ad A has 120 clicks and Ad B has 95 clicks. Instead of a p-value, you model each click rate as Beta(1+clicks, 1+non-clicks). Then you can directly compute P(rate_A > rate_B) by sampling — giving you a clear probability that A is better, not just 'statistically significant or not'."
+        }
+      },
+      {
+        "heading": "Gamma Distribution",
+        "body": "The **Gamma(α, β)** distribution generalizes the exponential. While Exp models time to the *first* event, Gamma models time to the **α-th** event.\n\n- α (shape): how many events you're waiting for\n- β (rate): how fast events happen\n- When α = 1, Gamma = Exponential\n\nIn ML, the Gamma distribution shows up in:\n- **Bayesian inference**: as a prior for positive-valued parameters like precision (inverse variance)\n- **Regularization**: the L1 penalty in Lasso has connections to a Laplace prior, while the L2 penalty connects to Gaussian — but for positive parameters, Gamma priors are natural\n- **Survival analysis**: modeling customer lifetime or time-to-churn"
+      }
+    ],
+    "key_formulas": [
+      {"name": "Uniform PDF", "latex": "f(x) = \\frac{1}{b-a}, \\quad a \\le x \\le b"},
+      {"name": "Exponential PDF", "latex": "f(x) = \\lambda e^{-\\lambda x}, \\quad x \\ge 0"},
+      {"name": "Beta PDF", "latex": "f(x) = \\frac{x^{\\alpha-1}(1-x)^{\\beta-1}}{B(\\alpha,\\beta)}"},
+      {"name": "Gamma PDF", "latex": "f(x) = \\frac{\\beta^\\alpha x^{\\alpha-1} e^{-\\beta x}}{\\Gamma(\\alpha)}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "What is the probability of getting exactly x = 3.5 from a continuous uniform distribution on [0, 10]?",
+      "options": ["0.1", "0.35", "0", "0.5"],
+      "correct": 2,
+      "explanation": "For any continuous distribution, the probability of a single exact point is always 0. We can only compute probabilities for ranges (intervals)."
+    },
+    {
+      "question": "If server requests arrive at rate λ = 5 per minute, what's the average time between requests?",
+      "options": ["5 minutes", "0.2 minutes", "0.5 minutes", "2 minutes"],
+      "correct": 1,
+      "explanation": "For an Exponential(λ) distribution, the mean is 1/λ = 1/5 = 0.2 minutes (12 seconds)."
+    },
+    {
+      "question": "Which distribution would you use to model a click-through rate that must be between 0 and 1?",
+      "options": ["Normal", "Beta", "Exponential", "Uniform"],
+      "correct": 1,
+      "explanation": "The Beta distribution is defined on [0, 1], making it ideal for modeling probabilities, proportions, and rates. It's also the conjugate prior for Binomial data."
+    },
+    {
+      "question": "The exponential distribution is 'memoryless'. What does this mean?",
+      "options": [
+        "It has no mean",
+        "Past waiting time doesn't change expected future wait",
+        "It always produces the same value",
+        "It forgets outliers"
+      ],
+      "correct": 1,
+      "explanation": "Memoryless means P(X > s+t | X > s) = P(X > t). If you've already waited 5 minutes, the remaining wait has the same distribution as if you just started."
+    }
+  ],
+  "exercise": {
+    "title": "Visualize & Compare Continuous Distributions",
+    "description": "Create a function that generates samples from Uniform, Exponential, and Beta distributions, then computes summary statistics. This will help you build intuition for how these distributions behave.",
+    "difficulty": "Easy",
+    "hints": [
+      "Use numpy.random for sampling: np.random.uniform(), np.random.exponential(), np.random.beta()",
+      "The mean of Exponential(λ) is 1/λ, but numpy uses scale = 1/λ as the parameter",
+      "For the Beta distribution, try different (α, β) pairs like (2,5), (5,2), and (5,5) to see how shape changes"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Visualizing Continuous Distributions\nLet's see how Uniform, Exponential, and Beta distributions look and behave."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Uniform vs Exponential vs Beta\nPlot histograms of 10,000 samples from each distribution side by side."},
+      {"type": "code", "source": "fig, axes = plt.subplots(1, 3, figsize=(14, 4))\n\n# Uniform\ndata_u = np.random.uniform(0, 10, 10000)\naxes[0].hist(data_u, bins=50, color='#818cf8', alpha=0.8, edgecolor='none')\naxes[0].set_title('Uniform(0, 10)', fontsize=12)\naxes[0].set_xlabel('Value')\n\n# Exponential\ndata_e = np.random.exponential(scale=2, size=10000)\naxes[1].hist(data_e, bins=50, color='#34d399', alpha=0.8, edgecolor='none')\naxes[1].set_title('Exponential(λ=0.5)', fontsize=12)\naxes[1].set_xlabel('Value')\n\n# Beta\ndata_b = np.random.beta(2, 5, 10000)\naxes[2].hist(data_b, bins=50, color='#c084fc', alpha=0.8, edgecolor='none')\naxes[2].set_title('Beta(2, 5)', fontsize=12)\naxes[2].set_xlabel('Value')\n\nfor ax in axes:\n    ax.set_ylabel('Count')\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/cont_dist.png', dpi=100, bbox_inches='tight')\nplt.show()\nprint('Plot saved!')"},
+      {"type": "markdown", "source": "### 2. How Beta Shape Parameters Work\nSee how α and β control the shape of the Beta distribution."},
+      {"type": "code", "source": "fig, ax = plt.subplots(figsize=(10, 5))\nx = np.linspace(0, 1, 200)\nfrom scipy import stats\n\nparams = [(0.5, 0.5), (1, 1), (2, 5), (5, 2), (5, 5), (10, 10)]\ncolors = ['#fb7185', '#fbbf24', '#34d399', '#818cf8', '#c084fc', '#2dd4bf']\nfor (a, b), c in zip(params, colors):\n    y = stats.beta.pdf(x, a, b)\n    ax.plot(x, y, linewidth=2, label=f'α={a}, β={b}', color=c)\n\nax.set_xlabel('x', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('Beta Distribution: Effect of α and β', fontsize=13)\nax.legend(fontsize=10)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/beta_shapes.png', dpi=100, bbox_inches='tight')\nplt.show()"},
+      {"type": "markdown", "source": "### 3. Your Task\nWrite `distribution_stats(dist_name, n_samples, **params)` that returns a dict with mean, std, min, max, and median."},
+      {"type": "code", "source": "def distribution_stats(dist_name, n_samples, **params):\n    \"\"\"Generate samples and compute stats.\n    dist_name: 'uniform', 'exponential', or 'beta'\n    Returns: dict with mean, std, min, max, median\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test it\nresult = distribution_stats('beta', 100000, a=2, b=5)\nprint(result)\n# Expected: mean ≈ 0.286, std ≈ 0.16"}
+    ],
+    "test_cases": [
+      {
+        "call": "distribution_stats('uniform', 100000, low=0, high=10)",
+        "check": "abs(result['mean'] - 5.0) < 0.1 and abs(result['std'] - 2.887) < 0.1",
+        "label": "Uniform(0,10): mean ≈ 5.0, std ≈ 2.89"
+      },
+      {
+        "call": "distribution_stats('exponential', 100000, scale=2)",
+        "check": "abs(result['mean'] - 2.0) < 0.1",
+        "label": "Exponential(scale=2): mean ≈ 2.0"
+      },
+      {
+        "call": "distribution_stats('beta', 100000, a=2, b=5)",
+        "check": "abs(result['mean'] - 0.286) < 0.02 and 'median' in result",
+        "label": "Beta(2,5): mean ≈ 0.286, includes median"
+      }
+    ],
+    "solution": "def distribution_stats(dist_name, n_samples, **params):\n    if dist_name == 'uniform':\n        samples = np.random.uniform(params.get('low', 0), params.get('high', 1), n_samples)\n    elif dist_name == 'exponential':\n        samples = np.random.exponential(params.get('scale', 1), n_samples)\n    elif dist_name == 'beta':\n        samples = np.random.beta(params.get('a', 1), params.get('b', 1), n_samples)\n    else:\n        raise ValueError(f'Unknown distribution: {dist_name}')\n    return {\n        'mean': float(np.mean(samples)),\n        'std': float(np.std(samples)),\n        'min': float(np.min(samples)),\n        'max': float(np.max(samples)),\n        'median': float(np.median(samples))\n    }"
+  }
+}

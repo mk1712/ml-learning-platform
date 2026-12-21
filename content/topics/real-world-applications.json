@@ -1,0 +1,98 @@
+{
+  "id": "real-world-applications",
+  "section": "probability-statistics",
+  "number": 20,
+  "title": "Real-World Applications",
+  "read_time_minutes": 12,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Putting It All Together",
+        "body": "You've learned the building blocks of probability and statistics. Now let's see how they combine in real ML pipelines. This chapter walks through three complete case studies that use multiple concepts together."
+      },
+      {
+        "heading": "Case 1: A/B Testing Pipeline",
+        "body": "**Scenario**: You're testing whether a new recommendation algorithm increases click-through rate.\n\n**The pipeline**:\n1. **Sample size calculation** (confidence intervals + power): how many users do we need? Use SE = √(p(1-p)/n) to find n that gives an acceptably narrow CI.\n2. **Stratified sampling** (Chapter 12): ensure both groups have similar distributions of user segments.\n3. **Run the experiment**: collect data for 2 weeks.\n4. **Hypothesis test** (Chapter 15): two-proportion z-test on click-through rates.\n5. **Multiple testing correction** (Chapter 18): if testing multiple metrics (CTR, revenue, session time), apply BH correction.\n6. **Bootstrap CI** (Chapter 14): compute the CI for the difference in CTR.\n7. **Decision**: if the CI for the difference excludes 0 AND the effect is practically meaningful, ship it.",
+        "example": {
+          "title": "Netflix Recommendation A/B Test",
+          "body": "Netflix runs hundreds of A/B tests simultaneously. Each test affects millions of users. They use stratification by user tier and region, Bonferroni corrections across metrics, and require both statistical significance AND practical significance (minimum detectable effect of 0.1% in engagement). A test that's statistically significant but improves engagement by only 0.01% isn't worth the engineering complexity to maintain."
+        }
+      },
+      {
+        "heading": "Case 2: Model Monitoring Dashboard",
+        "body": "**Scenario**: Your fraud detection model is in production. You need to know when it starts failing.\n\n**The pipeline**:\n1. **Distribution monitoring** (KS test, Chapter 17): for each input feature, compare the last 24 hours against the training distribution. Alert if D > threshold.\n2. **Prediction distribution** (Chapter 7): monitor the distribution of model output scores. If it shifts (e.g., suddenly predicting higher probabilities), something changed.\n3. **Performance metrics with CIs** (Chapter 13): track precision@k and recall with bootstrap CIs. Flag degradation when the lower CI bound drops below the SLA.\n4. **Anomaly detection** (Chebyshev, Chapter 19): for latency and throughput, flag when values exceed k standard deviations — works even without knowing the exact distribution.\n5. **Concept drift** (heavy tails, Chapter 8): if the relationship between features and target changes, model retraining is needed."
+      },
+      {
+        "heading": "Case 3: Building a Robust ML Pipeline",
+        "body": "**Scenario**: Building a customer churn predictor from scratch.\n\n**The pipeline**:\n1. **EDA with distributions** (Chapters 6-9): plot each feature's distribution. Log-transform heavy-tailed features. Check for multimodality.\n2. **Correlation analysis** (Chapter 10): compute correlation matrix, drop redundant features (|r| > 0.95). Visualize with heatmap.\n3. **Stratified split** (Chapter 12): split data 80/20 with stratify=y to maintain class balance.\n4. **Feature selection**: permutation importance (Chapter 16) to find truly useful features.\n5. **Model training**: train multiple models.\n6. **Model comparison** (Chapter 15): paired t-test or permutation test on cross-validation scores.\n7. **Final evaluation**: report accuracy, precision, recall with 95% bootstrap CIs (Chapter 14).\n8. **Deployment monitoring**: KS tests (Chapter 17) on a schedule."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Sample Size (proportions)", "latex": "n = \\frac{(z_{\\alpha/2})^2 \\cdot 2p(1-p)}{\\delta^2}"},
+      {"name": "Effect Size (Cohen's d)", "latex": "d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{\\text{pooled}}}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "In an A/B test pipeline, why apply multiple testing correction?",
+      "options": ["To increase power", "Because testing multiple metrics inflates false positive rate", "To reduce sample size", "To make p-values smaller"],
+      "correct": 1,
+      "explanation": "When you test multiple metrics simultaneously (CTR, revenue, engagement), the probability of at least one false positive increases. Corrections like BH keep the overall false positive rate under control."
+    },
+    {
+      "question": "Which tool would you use to detect that input feature distributions have shifted in production?",
+      "options": ["Confidence interval", "KS test", "Correlation matrix", "Bootstrap"],
+      "correct": 1,
+      "explanation": "The KS test compares the current distribution of features against the training distribution. A significant result indicates data drift, suggesting the model may need retraining."
+    },
+    {
+      "question": "A statistically significant A/B test result with tiny effect size should:",
+      "options": ["Always be shipped", "Be investigated for practical significance", "Be ignored", "Have the test repeated"],
+      "correct": 1,
+      "explanation": "Statistical significance tells you the effect is real (not chance). Practical significance tells you it matters. A real but tiny improvement might not justify the engineering cost."
+    },
+    {
+      "question": "In a robust ML pipeline, when should you compute permutation feature importance?",
+      "options": ["Before data collection", "During hyperparameter tuning", "After model training, using the test set", "Only during deployment"],
+      "correct": 2,
+      "explanation": "Permutation importance is computed after training, using the test set. It measures each feature's contribution to generalization performance, helping identify truly useful features."
+    }
+  ],
+  "exercise": {
+    "title": "Complete ML Evaluation Pipeline",
+    "description": "Build a function that takes two models' predictions and runs a complete statistical comparison: confidence intervals, hypothesis test, and effect size.",
+    "difficulty": "Hard",
+    "hints": [
+      "Combine bootstrap CI, permutation test, and Cohen's d effect size in one function",
+      "Effect size categories: small (d<0.2), medium (0.2-0.8), large (d>0.8)",
+      "Report both statistical significance AND practical significance"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Complete ML Evaluation Pipeline\nCombine everything we've learned into a production-grade model comparison."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom scipy import stats\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize a Full Model Comparison\nCompare two classifiers with every tool we've learned."},
+      {"type": "code", "source": "# Simulate per-sample predictions from two models on 500 test examples\ny_true = np.random.binomial(1, 0.3, 500)\nmodel_a_probs = np.clip(y_true * 0.7 + (1-y_true)*0.2 + np.random.normal(0, 0.15, 500), 0, 1)\nmodel_b_probs = np.clip(y_true * 0.75 + (1-y_true)*0.18 + np.random.normal(0, 0.12, 500), 0, 1)\nmodel_a_preds = (model_a_probs > 0.5).astype(int)\nmodel_b_preds = (model_b_probs > 0.5).astype(int)\n\nacc_a = np.mean(model_a_preds == y_true)\nacc_b = np.mean(model_b_preds == y_true)\n\n# Bootstrap CIs\ndef boot_ci(preds, true, n=5000):\n    accs = [np.mean(np.random.choice(preds == true, len(true), replace=True)) for _ in range(n)]\n    return np.percentile(accs, [2.5, 97.5])\n\nci_a = boot_ci(model_a_preds, y_true)\nci_b = boot_ci(model_b_preds, y_true)\n\nfig, axes = plt.subplots(1, 3, figsize=(15, 4))\n\n# Panel 1: Accuracy with CIs\nfor i, (name, acc, ci, c) in enumerate([\n    ('Model A', acc_a, ci_a, '#818cf8'),\n    ('Model B', acc_b, ci_b, '#34d399')\n]):\n    axes[0].barh(i, acc, color=c, alpha=0.7, height=0.4)\n    axes[0].plot(ci, [i, i], 'k-', linewidth=2)\n    axes[0].plot(ci, [i, i], 'k|', markersize=15)\n    axes[0].text(acc + 0.005, i, f'{acc:.1%} [{ci[0]:.1%}, {ci[1]:.1%}]', va='center', fontsize=10)\naxes[0].set_yticks([0, 1])\naxes[0].set_yticklabels(['Model A', 'Model B'])\naxes[0].set_xlabel('Accuracy')\naxes[0].set_title('Accuracy with 95% CI', fontsize=12)\n\n# Panel 2: Bootstrap difference distribution\nn_boot = 10000\ndiffs = []\nfor _ in range(n_boot):\n    idx = np.random.choice(len(y_true), len(y_true), replace=True)\n    diffs.append(np.mean(model_b_preds[idx]==y_true[idx]) - np.mean(model_a_preds[idx]==y_true[idx]))\ndiffs = np.array(diffs)\naxes[1].hist(diffs, bins=50, color='#c084fc', alpha=0.7, edgecolor='none')\naxes[1].axvline(0, color='#fb7185', linewidth=2, linestyle='--', label='No difference')\nci_diff = np.percentile(diffs, [2.5, 97.5])\naxes[1].axvline(ci_diff[0], color='#fbbf24', linewidth=1.5, linestyle='--')\naxes[1].axvline(ci_diff[1], color='#fbbf24', linewidth=1.5, linestyle='--')\naxes[1].set_xlabel('Accuracy Difference (B - A)')\naxes[1].set_title(f'Difference CI: [{ci_diff[0]:.3f}, {ci_diff[1]:.3f}]', fontsize=12)\naxes[1].legend()\n\n# Panel 3: Score distributions\naxes[2].hist(model_a_probs, bins=30, alpha=0.5, color='#818cf8', label='Model A', edgecolor='none')\naxes[2].hist(model_b_probs, bins=30, alpha=0.5, color='#34d399', label='Model B', edgecolor='none')\naxes[2].set_xlabel('Predicted Probability')\naxes[2].set_title('Score Distributions', fontsize=12)\naxes[2].legend()\n\nfor ax in axes:\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/full_comparison.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `compare_classifiers(y_true, preds_a, preds_b)` — a complete comparison."},
+      {"type": "code", "source": "def compare_classifiers(y_true, preds_a, preds_b, n_bootstrap=5000):\n    \"\"\"Complete statistical comparison of two classifiers.\n    Returns: dict with 'acc_a', 'acc_b', 'ci_a', 'ci_b' (95% CIs),\n             'diff', 'ci_diff', 'p_value' (permutation test),\n             'significant' (bool), 'cohens_d',\n             'effect_category' ('negligible'/'small'/'medium'/'large')\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test\nresult = compare_classifiers(y_true, model_a_preds, model_b_preds)\nprint(f\"Model A: {result['acc_a']:.1%} {result['ci_a']}\")\nprint(f\"Model B: {result['acc_b']:.1%} {result['ci_b']}\")\nprint(f\"Difference: {result['diff']:.3f} CI: {result['ci_diff']}\")\nprint(f\"p-value: {result['p_value']:.4f}, Significant: {result['significant']}\")\nprint(f\"Cohen's d: {result['cohens_d']:.3f} ({result['effect_category']})\")\nprint(f\"\\nVerdict: {'Model B is significantly better' if result['significant'] else 'No significant difference'}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "compare_classifiers(np.array([0,1]*100), np.array([0,1]*100), np.array([0,1]*100), 1000)",
+        "check": "result['diff'] == 0 and result['significant'] == False",
+        "label": "Identical models → no difference"
+      },
+      {
+        "call": "compare_classifiers(np.ones(100, dtype=int), np.ones(100, dtype=int), np.zeros(100, dtype=int), 1000)",
+        "check": "result['significant'] == True and result['acc_a'] > result['acc_b']",
+        "label": "Perfect vs wrong → significant difference"
+      },
+      {
+        "call": "compare_classifiers(np.array([0,1,0,1,1]), np.array([0,1,0,1,1]), np.array([0,1,0,0,1]), 500)",
+        "check": "'cohens_d' in result and 'effect_category' in result",
+        "label": "Returns effect size information"
+      }
+    ],
+    "solution": "def compare_classifiers(y_true, preds_a, preds_b, n_bootstrap=5000):\n    y = np.array(y_true)\n    a = np.array(preds_a)\n    b = np.array(preds_b)\n    acc_a = float(np.mean(a == y))\n    acc_b = float(np.mean(b == y))\n    diff = acc_b - acc_a\n    correct_a = (a == y).astype(float)\n    correct_b = (b == y).astype(float)\n    boot_a, boot_b, boot_diff = [], [], []\n    for _ in range(n_bootstrap):\n        idx = np.random.choice(len(y), len(y), replace=True)\n        boot_a.append(np.mean(correct_a[idx]))\n        boot_b.append(np.mean(correct_b[idx]))\n        boot_diff.append(np.mean(correct_b[idx]) - np.mean(correct_a[idx]))\n    ci_a = [float(np.percentile(boot_a, 2.5)), float(np.percentile(boot_a, 97.5))]\n    ci_b = [float(np.percentile(boot_b, 2.5)), float(np.percentile(boot_b, 97.5))]\n    ci_diff = [float(np.percentile(boot_diff, 2.5)), float(np.percentile(boot_diff, 97.5))]\n    combined = np.concatenate([correct_a, correct_b])\n    n_a = len(correct_a)\n    perm_diffs = []\n    for _ in range(n_bootstrap):\n        p = combined.copy()\n        np.random.shuffle(p)\n        perm_diffs.append(np.mean(p[n_a:]) - np.mean(p[:n_a]))\n    p_value = float((np.sum(np.abs(perm_diffs) >= abs(diff)) + 1) / (n_bootstrap + 1))\n    pooled_std = np.sqrt((np.var(correct_a) + np.var(correct_b)) / 2)\n    cohens_d = abs(diff) / pooled_std if pooled_std > 0 else 0.0\n    if cohens_d < 0.2: cat = 'negligible'\n    elif cohens_d < 0.5: cat = 'small'\n    elif cohens_d < 0.8: cat = 'medium'\n    else: cat = 'large'\n    return {'acc_a': acc_a, 'acc_b': acc_b, 'ci_a': ci_a, 'ci_b': ci_b, 'diff': float(diff), 'ci_diff': ci_diff, 'p_value': p_value, 'significant': p_value < 0.05, 'cohens_d': float(cohens_d), 'effect_category': cat}"
+  }
+}

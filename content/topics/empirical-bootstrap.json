@@ -1,0 +1,94 @@
+{
+  "id": "empirical-bootstrap",
+  "section": "probability-statistics",
+  "number": 14,
+  "title": "Empirical Bootstrap",
+  "read_time_minutes": 11,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "The Bootstrap Idea",
+        "body": "What if you don't know the theoretical formula for a confidence interval? What if your statistic is something complex like the difference in median F1 scores between two models?\n\nThe **bootstrap** is beautifully simple: treat your sample as if it *is* the population, and resample from it with replacement.\n\n1. Take your original sample of size n\n2. Draw n values *with replacement* (some get picked multiple times, some not at all)\n3. Compute your statistic on this bootstrap sample\n4. Repeat steps 2-3 thousands of times\n5. The distribution of bootstrap statistics estimates the sampling distribution\n\nNo formulas needed. No distributional assumptions. It just works."
+      },
+      {
+        "heading": "Bootstrap Confidence Intervals",
+        "body": "The **percentile method** (simplest):\n- Compute the statistic on 10,000 bootstrap samples\n- Take the 2.5th and 97.5th percentiles → 95% CI\n\nThe **BCa (bias-corrected and accelerated) method** is more accurate but computationally heavier. `scipy.stats.bootstrap` implements it.\n\nWhen to use bootstrap vs. formula-based CI:\n- **Bootstrap**: any statistic, no assumptions, great for medians, ratios, AUC, complex metrics\n- **Formula**: faster, works well for means and proportions with large n\n- **Neither**: extremely small samples (n < 10) — bootstrap struggles too",
+        "example": {
+          "title": "Comparing Two Models' AUC",
+          "body": "You have Model A (AUC = 0.892) and Model B (AUC = 0.878) evaluated on the same 1000-sample test set. Is A really better? Bootstrap the test set 10,000 times, compute AUC_A - AUC_B each time. If the 95% CI of the difference excludes 0, the difference is statistically significant."
+        }
+      },
+      {
+        "heading": "Bootstrap in ML",
+        "body": "Bootstrap is everywhere in ML:\n\n**Random Forests**: each tree is trained on a bootstrap sample of the data. The ~37% of samples left out form the **out-of-bag (OOB)** set, used as a free validation set.\n\n**Bagging (Bootstrap Aggregating)**: train multiple models on bootstrap samples, average their predictions. Reduces variance without increasing bias.\n\n**Model evaluation**: bootstrap the test set to get CIs for accuracy, AUC, F1, or any metric. More reliable than cross-validation CIs when you have a fixed test set.\n\n**Feature importance**: bootstrap to get CIs on feature importance scores. A feature with an importance CI that includes 0 may not be truly important."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Bootstrap CI", "latex": "CI = [\\theta^*_{\\alpha/2}, \\theta^*_{1-\\alpha/2}]"},
+      {"name": "OOB Probability", "latex": "P(\\text{not selected}) = \\left(1-\\frac{1}{n}\\right)^n \\approx e^{-1} \\approx 0.368"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "What does 'sampling with replacement' mean in bootstrap?",
+      "options": ["Each sample can only be chosen once", "Chosen samples are put back so they can be chosen again", "Samples are replaced with synthetic data", "The sample size changes each iteration"],
+      "correct": 1,
+      "explanation": "With replacement means after drawing a sample, it goes back into the pool. Some original samples will appear multiple times in a bootstrap sample, while ~37% won't appear at all."
+    },
+    {
+      "question": "In a Random Forest, approximately what fraction of training samples is left out of each tree's bootstrap sample?",
+      "options": ["50%", "25%", "37%", "10%"],
+      "correct": 2,
+      "explanation": "The probability of NOT being selected in n draws with replacement from n items is (1-1/n)^n ≈ e^(-1) ≈ 0.368 or about 37%. These form the out-of-bag (OOB) set."
+    },
+    {
+      "question": "Bootstrap is most useful when:",
+      "options": ["You have millions of data points", "There's no formula for the CI of your statistic", "The data is normally distributed", "You need exact p-values"],
+      "correct": 1,
+      "explanation": "Bootstrap shines when you need CIs for complex statistics (medians, ratios, AUC differences) where no clean formula exists. It makes no distributional assumptions."
+    },
+    {
+      "question": "To get a 95% bootstrap CI using the percentile method, you take:",
+      "options": ["Mean ± 2 standard deviations", "2.5th and 97.5th percentiles of bootstrap statistics", "The middle 95 bootstrap samples", "5th and 95th percentiles"],
+      "correct": 1,
+      "explanation": "The percentile method takes the 2.5th percentile as the lower bound and the 97.5th as the upper bound of the bootstrap distribution, leaving 2.5% in each tail."
+    }
+  ],
+  "exercise": {
+    "title": "Build a Bootstrap CI Calculator",
+    "description": "Implement bootstrap confidence intervals from scratch, then use them to compare two classifiers' performance on the same test set.",
+    "difficulty": "Medium",
+    "hints": [
+      "np.random.choice(data, size=len(data), replace=True) creates one bootstrap sample",
+      "For the percentile CI: np.percentile(bootstrap_stats, [2.5, 97.5])",
+      "To compare two models: bootstrap the difference in their metrics"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Bootstrap Confidence Intervals\nLearn to compute CIs for any statistic without formulas."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize the Bootstrap Process\nSee how resampling builds up a distribution of the statistic."},
+      {"type": "code", "source": "# Original sample: test scores\nscores = np.array([72, 85, 91, 68, 77, 83, 95, 70, 88, 79, 92, 65, 73, 86, 90])\n\nboot_means = []\nfor _ in range(10000):\n    boot_sample = np.random.choice(scores, size=len(scores), replace=True)\n    boot_means.append(np.mean(boot_sample))\nboot_means = np.array(boot_means)\n\nci_low, ci_high = np.percentile(boot_means, [2.5, 97.5])\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.hist(boot_means, bins=50, color='#818cf8', alpha=0.7, edgecolor='none', density=True)\nax.axvline(np.mean(scores), color='#fafafa', linewidth=2, linestyle='-', label=f'Sample mean: {np.mean(scores):.1f}')\nax.axvline(ci_low, color='#fb7185', linewidth=2, linestyle='--', label=f'95% CI: [{ci_low:.1f}, {ci_high:.1f}]')\nax.axvline(ci_high, color='#fb7185', linewidth=2, linestyle='--')\nax.fill_betweenx([0, ax.get_ylim()[1]*0.1], ci_low, ci_high, alpha=0.15, color='#fb7185')\nax.set_xlabel('Bootstrap Mean', fontsize=12)\nax.set_ylabel('Density', fontsize=12)\nax.set_title('Bootstrap Distribution of the Mean (10,000 resamples)', fontsize=13)\nax.legend(fontsize=11)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/bootstrap_demo.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `bootstrap_ci(data, stat_func, n_bootstrap, confidence)` — a general bootstrap CI."},
+      {"type": "code", "source": "def bootstrap_ci(data, stat_func=np.mean, n_bootstrap=10000, confidence=0.95):\n    \"\"\"Compute bootstrap confidence interval for any statistic.\n    Args: data (array), stat_func (callable), n_bootstrap (int), confidence (float)\n    Returns: dict with 'estimate', 'ci_lower', 'ci_upper', 'bootstrap_distribution'\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test: CI for the median (no formula exists!)\ndata = np.random.exponential(5, 100)\nresult = bootstrap_ci(data, stat_func=np.median)\nprint(f\"Median: {result['estimate']:.2f}\")\nprint(f\"95% CI: [{result['ci_lower']:.2f}, {result['ci_upper']:.2f}]\")\n\n# Test: CI for the interquartile range\nresult2 = bootstrap_ci(data, stat_func=lambda x: np.percentile(x, 75) - np.percentile(x, 25))\nprint(f\"\\nIQR: {result2['estimate']:.2f}\")\nprint(f\"95% CI: [{result2['ci_lower']:.2f}, {result2['ci_upper']:.2f}]\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "bootstrap_ci(np.random.normal(50, 10, 200), np.mean, 5000, 0.95)",
+        "check": "result['ci_lower'] < 50 < result['ci_upper'] and len(result['bootstrap_distribution']) == 5000",
+        "label": "95% CI for mean contains true value"
+      },
+      {
+        "call": "bootstrap_ci(np.array([1,2,3,4,5,6,7,8,9,10]), np.median, 5000, 0.95)",
+        "check": "result['estimate'] == 5.5",
+        "label": "Correct point estimate for median"
+      },
+      {
+        "call": "bootstrap_ci(np.random.normal(0, 1, 100), np.mean, 1000, 0.90)",
+        "check": "result['ci_upper'] - result['ci_lower'] < 1.0",
+        "label": "90% CI for N(0,1) is reasonably narrow"
+      }
+    ],
+    "solution": "def bootstrap_ci(data, stat_func=np.mean, n_bootstrap=10000, confidence=0.95):\n    data = np.array(data)\n    estimate = float(stat_func(data))\n    boot_stats = []\n    for _ in range(n_bootstrap):\n        boot_sample = np.random.choice(data, size=len(data), replace=True)\n        boot_stats.append(stat_func(boot_sample))\n    boot_stats = np.array(boot_stats)\n    alpha = 1 - confidence\n    ci_lower = float(np.percentile(boot_stats, 100 * alpha / 2))\n    ci_upper = float(np.percentile(boot_stats, 100 * (1 - alpha / 2)))\n    return {'estimate': estimate, 'ci_lower': ci_lower, 'ci_upper': ci_upper, 'bootstrap_distribution': boot_stats}"
+  }
+}

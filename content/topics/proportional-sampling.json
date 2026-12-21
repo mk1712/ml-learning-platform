@@ -1,0 +1,98 @@
+{
+  "id": "proportional-sampling",
+  "section": "probability-statistics",
+  "number": 12,
+  "title": "Proportional Sampling",
+  "read_time_minutes": 10,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Why Sampling Strategy Matters",
+        "body": "In ML, your model is only as good as your data. **How** you sample can introduce bias that no algorithm can fix.\n\nConsider: you want to predict customer churn. If you randomly sample 10,000 customers but only 2% churn, you get 200 positive examples. Your model might just predict \"no churn\" for everyone and get 98% accuracy — while being completely useless.\n\nSampling strategy is about getting **representative** data efficiently."
+      },
+      {
+        "heading": "Simple Random Sampling",
+        "body": "Every member of the population has an equal chance of being selected. This is the baseline.\n\n**Pros**: Unbiased, easy to implement (`np.random.choice(population, n, replace=False)`)\n**Cons**: May miss rare subgroups. If 1% of your users are from a small country, a sample of 1000 might have zero users from that country.\n\nIn ML: `train_test_split(X, y, test_size=0.2, random_state=42)` does simple random sampling."
+      },
+      {
+        "heading": "Stratified Sampling",
+        "body": "**Stratified sampling** ensures each subgroup (stratum) is represented proportionally.\n\nSteps:\n1. Divide the population into strata (groups)\n2. Sample from each stratum proportionally to its size\n3. Combine the samples\n\nIn ML, this is critical for **imbalanced classification**:\n- Use `train_test_split(X, y, stratify=y)` to maintain class proportions in train/test\n- Cross-validation: `StratifiedKFold` ensures each fold has the same class balance\n\nWithout stratification, your test set might have very few examples of the minority class, making your evaluation unreliable.",
+        "example": {
+          "title": "Medical Diagnosis Dataset",
+          "body": "A dataset has 95% healthy patients and 5% sick patients. Without stratification, a small test set of 100 might have only 2-3 sick patients — not enough to reliably evaluate your classifier. Stratified sampling guarantees exactly 5 sick patients in every test set of 100, giving consistent evaluation."
+        }
+      },
+      {
+        "heading": "Over & Under Sampling for Imbalance",
+        "body": "When classes are severely imbalanced, proportional sampling alone isn't enough. You need to rebalance:\n\n**Oversampling the minority class**:\n- Random duplication: simple but can cause overfitting\n- **SMOTE** (Synthetic Minority Oversampling): creates *new* synthetic examples by interpolating between existing minority samples\n\n**Undersampling the majority class**:\n- Random removal: loses information\n- Cluster-based: keep representative examples\n\n**Combined approaches**: SMOTE + undersampling (SMOTETomek, SMOTEENN) often works best.\n\nRule of thumb: try stratified sampling first, then SMOTE if performance on the minority class is still poor. Never oversample/undersample the test set — only the training set."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Stratified Size", "latex": "n_k = n \\cdot \\frac{N_k}{N}"},
+      {"name": "Sampling Error", "latex": "SE_p = \\sqrt{\\frac{p(1-p)}{n}}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "You have 95% class A and 5% class B. When splitting into train/test, you should use:",
+      "options": ["Simple random split", "Stratified split", "Only class B samples in test", "No splitting needed"],
+      "correct": 1,
+      "explanation": "Stratified splitting (stratify=y) ensures both train and test sets maintain the 95/5 ratio, giving reliable evaluation of both classes."
+    },
+    {
+      "question": "SMOTE generates synthetic minority samples by:",
+      "options": ["Duplicating existing samples", "Interpolating between existing minority samples", "Adding random noise to majority samples", "Sampling from a fitted distribution"],
+      "correct": 1,
+      "explanation": "SMOTE picks a minority sample, finds its k nearest minority neighbors, and creates new samples along the line segments connecting them — producing diverse synthetic examples."
+    },
+    {
+      "question": "Should you apply SMOTE to the test set?",
+      "options": ["Yes, always", "Only for cross-validation", "Never", "Only if accuracy is below 80%"],
+      "correct": 2,
+      "explanation": "Never resample the test set. It should reflect the real distribution. SMOTE is only applied to training data to help the model learn the minority class better."
+    },
+    {
+      "question": "A model predicting rare fraud (0.1%) achieves 99.9% accuracy. This is:",
+      "options": ["Excellent performance", "Likely just predicting 'no fraud' for everything", "Proof the model works", "Impossible to achieve"],
+      "correct": 1,
+      "explanation": "With 0.1% fraud rate, always predicting 'no fraud' gives 99.9% accuracy. This accuracy paradox is why you need metrics like precision, recall, and F1 for imbalanced data."
+    }
+  ],
+  "exercise": {
+    "title": "Implement Stratified Sampling",
+    "description": "Build a stratified sampler that maintains class proportions, then visualize the difference between random and stratified sampling on imbalanced data.",
+    "difficulty": "Easy",
+    "hints": [
+      "Group data by class, then sample n_k = round(n * count_k / total) from each class",
+      "Use np.random.choice with replace=False for each stratum",
+      "Compare class distributions in random vs stratified samples using bar charts"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Stratified Sampling\nSee why sampling strategy matters for imbalanced datasets."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Random vs Stratified: Visual Comparison\nCreate an imbalanced dataset and compare sampling methods."},
+      {"type": "code", "source": "# Imbalanced dataset: 90% class 0, 8% class 1, 2% class 2\nN = 10000\nlabels = np.array([0]*9000 + [1]*800 + [2]*200)\nnp.random.shuffle(labels)\n\n# Random samples of size 100\nrandom_counts = []\nfor _ in range(50):\n    sample = np.random.choice(labels, 100, replace=False)\n    random_counts.append([np.sum(sample==c) for c in [0, 1, 2]])\nrandom_counts = np.array(random_counts)\n\nfig, axes = plt.subplots(1, 2, figsize=(12, 4))\n\n# Left: random sampling variance\nfor i, (c, color) in enumerate(zip([0, 1, 2], ['#818cf8', '#34d399', '#fb7185'])):\n    axes[0].boxplot(random_counts[:, i], positions=[i], widths=0.6,\n                    patch_artist=True, boxprops=dict(facecolor=color, alpha=0.6))\naxes[0].set_xticklabels(['Class 0\\n(90%)', 'Class 1\\n(8%)', 'Class 2\\n(2%)'])\naxes[0].set_ylabel('Count in sample of 100')\naxes[0].set_title('Random Sampling: High Variance', fontsize=12)\naxes[0].axhline(90, color='#818cf8', linestyle='--', alpha=0.5)\naxes[0].axhline(8, color='#34d399', linestyle='--', alpha=0.5)\naxes[0].axhline(2, color='#fb7185', linestyle='--', alpha=0.5)\n\n# Right: stratified always hits the target\nstrat = [90, 8, 2]  # Exact proportions\naxes[1].bar([0, 1, 2], strat, color=['#818cf8', '#34d399', '#fb7185'], alpha=0.8)\naxes[1].set_xticks([0, 1, 2])\naxes[1].set_xticklabels(['Class 0\\n(90%)', 'Class 1\\n(8%)', 'Class 2\\n(2%)'])\naxes[1].set_ylabel('Count in sample of 100')\naxes[1].set_title('Stratified: Exact Proportions Every Time', fontsize=12)\n\nfor ax in axes:\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/sampling_compare.png', dpi=100)\nplt.show()\nprint('Random sampling can miss class 2 entirely!')"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `stratified_sample(data, labels, n)` that samples n items maintaining class proportions."},
+      {"type": "code", "source": "def stratified_sample(data, labels, n):\n    \"\"\"Stratified sampling maintaining class proportions.\n    Returns: (sampled_data, sampled_labels) arrays\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test\ndata = np.arange(1000)\nlabels = np.array([0]*900 + [1]*80 + [2]*20)\nsd, sl = stratified_sample(data, labels, 100)\nfor c in [0, 1, 2]:\n    print(f\"Class {c}: {np.sum(sl==c)} samples (expected: {[90,8,2][c]})\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "stratified_sample(np.arange(1000), np.array([0]*900+[1]*80+[2]*20), 100)",
+        "check": "len(result[0]) == 100 and len(result[1]) == 100",
+        "label": "Returns correct total sample size"
+      },
+      {
+        "call": "stratified_sample(np.arange(1000), np.array([0]*900+[1]*80+[2]*20), 100)",
+        "check": "abs(np.sum(result[1]==0) - 90) <= 1 and abs(np.sum(result[1]==1) - 8) <= 1",
+        "label": "Maintains approximate class proportions"
+      },
+      {
+        "call": "stratified_sample(np.arange(100), np.array([0]*50+[1]*50), 20)",
+        "check": "np.sum(result[1]==0) == 10 and np.sum(result[1]==1) == 10",
+        "label": "50/50 split maintained"
+      }
+    ],
+    "solution": "def stratified_sample(data, labels, n):\n    data = np.array(data)\n    labels = np.array(labels)\n    classes = np.unique(labels)\n    total = len(labels)\n    sampled_idx = []\n    for c in classes:\n        class_idx = np.where(labels == c)[0]\n        n_c = max(1, round(n * len(class_idx) / total))\n        chosen = np.random.choice(class_idx, min(n_c, len(class_idx)), replace=False)\n        sampled_idx.extend(chosen)\n    sampled_idx = np.array(sampled_idx[:n])\n    return data[sampled_idx], labels[sampled_idx]"
+  }
+}

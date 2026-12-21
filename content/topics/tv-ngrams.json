@@ -1,0 +1,78 @@
+{
+  "id": "tv-ngrams",
+  "section": "text-vectorization",
+  "number": 3,
+  "title": "N-grams & Feature Engineering",
+  "read_time_minutes": 10,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "Beyond Single Words",
+        "body": "Bag of words loses word order. 'Not good' becomes two separate tokens: 'not' and 'good' — the negation is lost! **N-grams** partially solve this by considering sequences of N consecutive words.\n\n- **Unigrams** (N=1): individual words — ['not', 'good']\n- **Bigrams** (N=2): pairs — ['not good']\n- **Trigrams** (N=3): triples — ['is not good']\n\nBigrams capture local context: 'not good' vs 'very good', 'machine learning', 'New York'. Trigrams capture more context but explode the vocabulary size."
+      },
+      {
+        "heading": "Using N-grams in Practice",
+        "body": "In scikit-learn:\n```python\n# Unigrams + bigrams\nvec = TfidfVectorizer(ngram_range=(1, 2))\n\n# Only bigrams\nvec = TfidfVectorizer(ngram_range=(2, 2))\n\n# Up to trigrams\nvec = TfidfVectorizer(ngram_range=(1, 3), max_features=50000)\n```\n\n**Always use max_features with n-grams.** The vocabulary grows exponentially: a 50K-word vocabulary has up to 50K² = 2.5 billion possible bigrams. In practice, most don't appear, but you'll still get millions of features without a cap.\n\nRule of thumb: use (1, 2) — unigrams + bigrams. Trigrams rarely help enough to justify the added dimensionality.",
+        "example": {
+          "title": "Sentiment Analysis",
+          "body": "On the IMDB movie review dataset, unigrams alone achieve ~87% accuracy for sentiment classification. Adding bigrams bumps it to ~89% — because bigrams capture patterns like 'not good', 'very bad', 'highly recommend' that unigrams miss. Adding trigrams gives only ~89.3% — diminishing returns at a much higher computational cost."
+        }
+      },
+      {
+        "heading": "Character N-grams",
+        "body": "Instead of word n-grams, you can use **character n-grams**: sequences of characters.\n\n'hello' with n=3: ['hel', 'ell', 'llo']\n\nCharacter n-grams are useful for:\n- **Language detection**: different languages have different character patterns ('tion' in English, 'ung' in German)\n- **Handling misspellings**: 'recieve' and 'receive' share most character trigrams\n- **Morphologically rich languages**: Turkish, Finnish where words have many forms\n- **Sub-word features**: capture prefixes ('un-', 'pre-') and suffixes ('-ing', '-tion')\n\n```python\nvec = TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 5))\n```\n\n`char_wb` = character n-grams within word boundaries (doesn't cross word gaps)."
+      }
+    ],
+    "key_formulas": [
+      {"name": "N-gram count", "latex": "\\text{Possible n-grams} \\le V^n \\text{ (usually much less)}"},
+      {"name": "Bigram probability", "latex": "P(w_n | w_{n-1}) = \\frac{\\text{count}(w_{n-1}, w_n)}{\\text{count}(w_{n-1})}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "Why do bigrams help with sentiment analysis?",
+      "options": ["They make the vocabulary smaller", "They capture negation patterns like 'not good'", "They remove stop words", "They're faster to compute"],
+      "correct": 1,
+      "explanation": "Bigrams preserve local word order. 'Not good' as a bigram captures the negation that's lost when 'not' and 'good' are separate unigrams."
+    },
+    {
+      "question": "Character n-grams are particularly useful for:",
+      "options": ["Long documents", "Handling misspellings and rare words", "Removing punctuation", "Reducing vocabulary size"],
+      "correct": 1,
+      "explanation": "Character n-grams make the model robust to misspellings because similar words share most of their character sequences. 'recieve' and 'receive' share 'eive', 'ceiv', etc."
+    },
+    {
+      "question": "Using ngram_range=(1,3) without max_features is risky because:",
+      "options": ["It's too slow to compute", "The vocabulary explodes to millions of features", "Trigrams are always useless", "It removes useful features"],
+      "correct": 1,
+      "explanation": "Trigrams combined with bigrams and unigrams create a massive feature space. Without max_features to cap the vocabulary, you get millions of sparse features that slow everything down."
+    }
+  ],
+  "exercise": {
+    "title": "N-gram Feature Engineering",
+    "description": "Compare unigram, bigram, and trigram features for text classification. Measure how n-gram range affects accuracy and vocabulary size.",
+    "difficulty": "Easy",
+    "hints": [
+      "Use TfidfVectorizer with different ngram_range settings",
+      "Compare vocabulary sizes: vec.get_feature_names_out() after fitting",
+      "Use a simple classifier like LogisticRegression with cross_val_score"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## N-gram Feature Engineering\nSee how n-grams capture patterns that individual words miss."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Visualize N-gram Effects\nCompare vocabulary sizes and example features across n-gram ranges."},
+      {"type": "code", "source": "sample_docs = [\n    'the movie was not good at all',\n    'a very good and entertaining film',\n    'terrible acting and poor direction',\n    'highly recommended must watch film',\n    'not worth watching waste of time',\n    'absolutely brilliant performance by the cast'\n]\n\nconfigs = {\n    'Unigrams (1,1)': (1, 1),\n    'Uni+Bigrams (1,2)': (1, 2),\n    'Uni+Bi+Trigrams (1,3)': (1, 3)\n}\n\nfig, ax = plt.subplots(figsize=(8, 5))\nnames, sizes = [], []\nfor name, (lo, hi) in configs.items():\n    vec = TfidfVectorizer(ngram_range=(lo, hi))\n    vec.fit(sample_docs)\n    n_features = len(vec.get_feature_names_out())\n    names.append(name)\n    sizes.append(n_features)\n    # Show some example features\n    feats = vec.get_feature_names_out()\n    multi_word = [f for f in feats if ' ' in f][:5]\n    print(f'{name}: {n_features} features. Sample multi-word: {multi_word}')\n\nax.bar(names, sizes, color=['#818cf8', '#34d399', '#fb7185'], alpha=0.8)\nfor i, s in enumerate(sizes):\n    ax.text(i, s + 1, str(s), ha='center', fontsize=12, fontweight='bold')\nax.set_ylabel('Vocabulary Size', fontsize=12)\nax.set_title('Feature Space Explosion with N-grams', fontsize=13)\nax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/ngram_sizes.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `compare_ngrams(documents, labels, ngram_configs)` that tests different n-gram settings."},
+      {"type": "code", "source": "def compare_ngrams(documents, labels, ngram_configs=None):\n    \"\"\"Compare n-gram ranges for text classification.\n    Returns: list of dicts with 'ngram_range', 'vocab_size', 'accuracy'\n    \"\"\"\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import cross_val_score\n    from sklearn.pipeline import Pipeline\n    if ngram_configs is None:\n        ngram_configs = [(1,1), (1,2), (1,3), (2,2)]\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test with synthetic labeled data\nfrom sklearn.datasets import fetch_20newsgroups\ncats = ['sci.space', 'rec.sport.baseball']\ndata = fetch_20newsgroups(subset='train', categories=cats, remove=('headers', 'footers'))\nresults = compare_ngrams(data.data[:200], data.target[:200])\nfor r in results:\n    print(f\"ngram_range={r['ngram_range']}: vocab={r['vocab_size']:,}, accuracy={r['accuracy']:.1%}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "compare_ngrams(['good movie', 'bad movie', 'great film', 'terrible film']*25, [1,0,1,0]*25, [(1,1), (1,2)])",
+        "check": "len(result) == 2 and result[1]['vocab_size'] >= result[0]['vocab_size']",
+        "label": "Bigrams produce larger vocabulary than unigrams"
+      }
+    ],
+    "solution": "def compare_ngrams(documents, labels, ngram_configs=None):\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import cross_val_score\n    from sklearn.pipeline import Pipeline\n    if ngram_configs is None:\n        ngram_configs = [(1,1), (1,2), (1,3), (2,2)]\n    results = []\n    for ngr in ngram_configs:\n        pipe = Pipeline([\n            ('tfidf', TfidfVectorizer(ngram_range=ngr, max_features=10000)),\n            ('clf', LogisticRegression(max_iter=1000, random_state=42))\n        ])\n        scores = cross_val_score(pipe, documents, labels, cv=3)\n        vec = TfidfVectorizer(ngram_range=ngr, max_features=10000)\n        vec.fit(documents)\n        results.append({'ngram_range': ngr, 'vocab_size': len(vec.get_feature_names_out()), 'accuracy': float(np.mean(scores))})\n    return results"
+  }
+}

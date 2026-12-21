@@ -1,0 +1,94 @@
+{
+  "id": "dr-pca",
+  "section": "dimensionality-reduction",
+  "number": 3,
+  "title": "PCA (Principal Component Analysis)",
+  "read_time_minutes": 14,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "PCA: The Workhorse of Dimensionality Reduction",
+        "body": "**PCA** finds the directions (principal components) that capture the most variance in your data, then projects the data onto those directions.\n\nSteps:\n1. Center the data (subtract the mean)\n2. Compute the covariance matrix\n3. Find eigenvectors and eigenvalues\n4. Sort by eigenvalue (largest = most variance)\n5. Keep top k eigenvectors as your new axes\n6. Project data onto these k directions\n\nResult: d-dimensional data compressed to k dimensions, keeping as much information as possible."
+      },
+      {
+        "heading": "Choosing the Number of Components",
+        "body": "How many components to keep? Two common strategies:\n\n**1. Explained variance threshold**: keep enough components to explain 95% (or 90%, 99%) of the total variance. Plot the **cumulative explained variance** and find the elbow.\n\n**2. Kaiser criterion**: keep components with eigenvalue > 1 (above average contribution).\n\n**3. Cross-validation**: use the downstream model's performance to pick k. The 'right' number of components depends on the task.\n\nIn practice, you often find that 10-50 components capture >95% of variance even for data with hundreds or thousands of features. This is because real-world data is highly correlated — the **intrinsic dimensionality** is much lower than the nominal dimensionality.",
+        "example": {
+          "title": "MNIST Digit Recognition",
+          "body": "MNIST images are 28×28 = 784 pixels. But PCA shows that just 50 components capture ~85% of the variance, and 150 components capture ~95%. A classifier trained on 150 PCA components achieves nearly the same accuracy as one trained on all 784 pixels — but trains 5× faster and uses 5× less memory."
+        }
+      },
+      {
+        "heading": "PCA Assumptions and Limitations",
+        "body": "PCA assumes the most important structure is captured by **linear** relationships and **variance**:\n\n**Works well when**:\n- Features are correlated (there's redundancy to exploit)\n- The signal is in the high-variance directions\n- You need a fast, interpretable method\n\n**Breaks down when**:\n- Important structure is **nonlinear** (a Swiss roll, a spiral) → use kernel PCA or UMAP\n- Important features have **low variance** (e.g., a rare binary indicator) → PCA might discard them\n- Features are on different scales → **always standardize first** (z-score normalization)\n\nCritical: PCA is sensitive to scale. If feature A ranges [0, 1000] and feature B ranges [0, 1], PCA will think A has more variance even if B is more informative. Always standardize."
+      },
+      {
+        "heading": "PCA in scikit-learn",
+        "body": "```python\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\n\n# Always scale first!\nscaler = StandardScaler()\nX_scaled = scaler.fit_transform(X)\n\n# Fit PCA\npca = PCA(n_components=0.95)  # keep 95% variance\nX_reduced = pca.fit_transform(X_scaled)\n\nprint(f'Components kept: {pca.n_components_}')\nprint(f'Variance explained: {sum(pca.explained_variance_ratio_):.1%}')\n```\n\nUseful attributes:\n- `pca.components_`: the principal component directions\n- `pca.explained_variance_ratio_`: variance explained by each component\n- `pca.inverse_transform(X_reduced)`: reconstruct back to original space (lossy)"
+      }
+    ],
+    "key_formulas": [
+      {"name": "PCA Objective", "latex": "\\max_{\\mathbf{w}} \\mathbf{w}^T \\Sigma \\mathbf{w} \\quad \\text{s.t.} \\quad ||\\mathbf{w}|| = 1"},
+      {"name": "Explained Variance Ratio", "latex": "\\frac{\\lambda_k}{\\sum_{i=1}^d \\lambda_i}"},
+      {"name": "Reconstruction", "latex": "\\hat{X} = X_{reduced} W^T + \\mu"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "Before applying PCA, you should always:",
+      "options": ["Remove all outliers", "Standardize the features", "Remove correlated features", "Apply log transform"],
+      "correct": 1,
+      "explanation": "PCA is sensitive to feature scale. Without standardization, high-magnitude features dominate the principal components regardless of their actual importance."
+    },
+    {
+      "question": "PCA(n_components=0.95) in scikit-learn means:",
+      "options": ["Keep exactly 95 components", "Keep 95% of features", "Keep enough components to explain 95% of variance", "Reduce to 95 dimensions"],
+      "correct": 2,
+      "explanation": "When n_components is a float between 0 and 1, PCA automatically selects the minimum number of components needed to explain that fraction of total variance."
+    },
+    {
+      "question": "PCA would fail to capture the structure in data arranged in a spiral because:",
+      "options": ["Spirals have no variance", "PCA only finds linear patterns", "The data is too small", "PCA requires normally distributed data"],
+      "correct": 1,
+      "explanation": "PCA finds linear directions of maximum variance. A spiral's structure is nonlinear — projecting onto a line loses the spiral pattern. Kernel PCA or manifold methods handle this."
+    },
+    {
+      "question": "If the first 3 PCA components explain 95% of variance in a 100-dimensional dataset, this suggests:",
+      "options": ["The data is high quality", "The intrinsic dimensionality is about 3", "You should use exactly 3 features", "The other 97 features are noise"],
+      "correct": 1,
+      "explanation": "If 3 components capture 95% of variance, the data effectively lives on a ~3-dimensional manifold within the 100-dimensional space. The intrinsic dimensionality is much lower than the nominal."
+    }
+  ],
+  "exercise": {
+    "title": "PCA from Scratch with Visualization",
+    "description": "Implement PCA from scratch, visualize the scree plot and explained variance, then compare your implementation with scikit-learn.",
+    "difficulty": "Medium",
+    "hints": [
+      "Center the data first: X_centered = X - X.mean(axis=0)",
+      "Use np.linalg.eigh on the covariance matrix for efficiency (it's symmetric)",
+      "The scree plot shows eigenvalues in descending order — look for the 'elbow'"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## PCA from Scratch\nBuild PCA step by step and visualize what it does."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import make_classification\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Scree Plot & Explained Variance\nVisualize how much each component contributes."},
+      {"type": "code", "source": "# Create a 20-dimensional dataset with structure\nX, y = make_classification(n_samples=500, n_features=20, n_informative=5, n_redundant=10, n_classes=2, random_state=42)\n\n# Center and compute covariance\nX_centered = X - X.mean(axis=0)\ncov_mat = np.cov(X_centered.T)\nevals, evecs = np.linalg.eigh(cov_mat)\nevals = evals[::-1]\nevecs = evecs[:, ::-1]\nevr = evals / evals.sum()\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 5))\n\n# Scree plot\naxes[0].bar(range(1, 21), evr, color='#818cf8', alpha=0.7, edgecolor='none')\naxes[0].set_xlabel('Component', fontsize=12)\naxes[0].set_ylabel('Explained Variance Ratio', fontsize=12)\naxes[0].set_title('Scree Plot', fontsize=13)\n\n# Cumulative\ncumulative = np.cumsum(evr)\naxes[1].plot(range(1, 21), cumulative, 'o-', color='#34d399', linewidth=2.5)\naxes[1].axhline(0.95, color='#fb7185', linestyle='--', label='95% threshold')\nn_95 = np.argmax(cumulative >= 0.95) + 1\naxes[1].axvline(n_95, color='#fb7185', linestyle='--', alpha=0.5)\naxes[1].annotate(f'{n_95} components for 95%', xy=(n_95, 0.95), xytext=(n_95+2, 0.85),\n    arrowprops=dict(arrowstyle='->', color='#fb7185'), fontsize=11, color='#fb7185')\naxes[1].set_xlabel('Number of Components', fontsize=12)\naxes[1].set_ylabel('Cumulative Variance Explained', fontsize=12)\naxes[1].set_title('How Many Components?', fontsize=13)\naxes[1].legend(fontsize=11)\n\nfor ax in axes:\n    ax.spines[['top','right']].set_visible(False)\nplt.tight_layout()\nplt.savefig('/tmp/pca_scree.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite a PCA class with fit, transform, and explained variance."},
+      {"type": "code", "source": "class SimplePCA:\n    def __init__(self, n_components):\n        self.n_components = n_components\n    \n    def fit(self, X):\n        \"\"\"Compute principal components.\"\"\"\n        # Your code here\n        pass\n        return self\n    \n    def transform(self, X):\n        \"\"\"Project data onto principal components.\"\"\"\n        # Your code here\n        pass\n    \n    def fit_transform(self, X):\n        return self.fit(X).transform(X)"},
+      {"type": "code", "source": "# Test\npca = SimplePCA(n_components=3)\nX_reduced = pca.fit_transform(X)\nprint(f\"Original: {X.shape} → Reduced: {X_reduced.shape}\")\nprint(f\"Explained variance ratio: {pca.explained_variance_ratio_}\")\nprint(f\"Total: {sum(pca.explained_variance_ratio_):.1%}\")"}
+    ],
+    "test_cases": [
+      {
+        "call": "SimplePCA(2).fit_transform(np.random.randn(100, 5))",
+        "check": "result.shape == (100, 2)",
+        "label": "Correct output dimensions"
+      },
+      {
+        "call": "SimplePCA(3).fit(np.random.randn(50, 10)).explained_variance_ratio_",
+        "check": "len(result) == 3 and all(r >= 0 for r in result)",
+        "label": "Returns 3 non-negative variance ratios"
+      }
+    ],
+    "solution": "class SimplePCA:\n    def __init__(self, n_components):\n        self.n_components = n_components\n    \n    def fit(self, X):\n        self.mean_ = np.mean(X, axis=0)\n        X_c = X - self.mean_\n        cov = np.cov(X_c.T)\n        evals, evecs = np.linalg.eigh(cov)\n        idx = evals.argsort()[::-1]\n        evals = evals[idx]\n        evecs = evecs[:, idx]\n        self.components_ = evecs[:, :self.n_components].T\n        self.explained_variance_ratio_ = (evals[:self.n_components] / evals.sum()).tolist()\n        return self\n    \n    def transform(self, X):\n        return (X - self.mean_) @ self.components_.T\n    \n    def fit_transform(self, X):\n        return self.fit(X).transform(X)"
+  }
+}

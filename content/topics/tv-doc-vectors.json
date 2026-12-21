@@ -1,0 +1,83 @@
+{
+  "id": "tv-doc-vectors",
+  "section": "text-vectorization",
+  "number": 6,
+  "title": "Document Vectors",
+  "read_time_minutes": 10,
+  "lesson": {
+    "sections": [
+      {
+        "heading": "From Words to Documents",
+        "body": "Word embeddings give vectors for individual words. But ML tasks usually operate on **documents** — sentences, paragraphs, or entire articles. We need a fixed-size vector for each document.\n\nMethods from simple to sophisticated:\n1. **Average word vectors** — fast and surprisingly effective\n2. **TF-IDF weighted average** — give important words more weight\n3. **Doc2Vec** — learns document vectors directly\n4. **Sentence transformers** — BERT-based, state of the art"
+      },
+      {
+        "heading": "Weighted Averaging",
+        "body": "Simple averaging treats all words equally. But 'the' shouldn't count as much as 'quantum' in a physics paper.\n\n**TF-IDF weighted averaging**:\n$$\\mathbf{d} = \\frac{\\sum_{w \\in d} \\text{tfidf}(w, d) \\cdot \\mathbf{e}_w}{\\sum_{w \\in d} \\text{tfidf}(w, d)}$$\n\n**SIF (Smooth Inverse Frequency)**: a theoretically motivated alternative that downweights common words:\n$$\\mathbf{d} = \\frac{1}{|d|} \\sum_{w \\in d} \\frac{a}{a + p(w)} \\cdot \\mathbf{e}_w$$\n\nwhere p(w) is the word frequency and a ≈ 0.001. Then subtract the first principal component (removes the common discourse vector).\n\nSIF often outperforms both simple averaging and TF-IDF weighting.",
+        "example": {
+          "title": "Semantic Search",
+          "body": "To build a semantic search engine: convert all documents to vectors (SIF or sentence transformers), index them with FAISS or Annoy, and at query time, convert the query to a vector and find nearest neighbors. This finds documents that are semantically similar to the query, not just those sharing exact keywords. 'How to fix a leaky faucet' matches 'plumbing repair guide' even without shared words."
+        }
+      },
+      {
+        "heading": "Doc2Vec",
+        "body": "**Doc2Vec** (Paragraph Vectors) extends Word2Vec by adding a document-specific vector that participates in the prediction task.\n\nTwo variants:\n- **PV-DM** (Distributed Memory): like CBOW but adds a document vector as extra context\n- **PV-DBOW** (Distributed Bag of Words): like Skip-gram for documents — predict words from the document vector alone\n\n```python\nfrom gensim.models.doc2vec import Doc2Vec, TaggedDocument\n\ntagged = [TaggedDocument(doc.split(), [i]) for i, doc in enumerate(documents)]\nmodel = Doc2Vec(tagged, vector_size=100, window=5, epochs=20)\ndoc_vec = model.infer_vector('new document text'.split())\n```\n\nDoc2Vec produces good document embeddings but requires training on your corpus. For most tasks, pre-trained sentence transformers are now preferred."
+      }
+    ],
+    "key_formulas": [
+      {"name": "Weighted Average", "latex": "\\mathbf{d} = \\frac{\\sum_{w} \\alpha_w \\cdot \\mathbf{e}_w}{\\sum_{w} \\alpha_w}"},
+      {"name": "SIF Weight", "latex": "\\alpha_w = \\frac{a}{a + p(w)}"}
+    ]
+  },
+  "quiz": [
+    {
+      "question": "SIF weighting downweights words based on:",
+      "options": ["Document length", "Word frequency — common words get lower weight", "Alphabetical order", "Part of speech"],
+      "correct": 1,
+      "explanation": "SIF uses α = a/(a + p(w)), where p(w) is the word's frequency. Very common words like 'the' get nearly zero weight, while rare, meaningful words get high weight."
+    },
+    {
+      "question": "The simplest way to get a document vector from word embeddings is:",
+      "options": ["Use the last word's embedding", "Average all word embeddings", "Concatenate all embeddings", "Use only nouns"],
+      "correct": 1,
+      "explanation": "Averaging word vectors is the simplest baseline. Despite losing word order, it's surprisingly effective for many tasks and serves as a strong baseline."
+    },
+    {
+      "question": "Doc2Vec differs from Word2Vec in that:",
+      "options": ["It's faster", "It learns a unique vector for each document alongside word vectors", "It doesn't use neural networks", "It only works for short texts"],
+      "correct": 1,
+      "explanation": "Doc2Vec adds a document ID vector that participates in the prediction task, learning a fixed-size representation for each document that captures its overall theme."
+    }
+  ],
+  "exercise": {
+    "title": "Document Vector Methods Comparison",
+    "description": "Implement different document vectorization strategies and compare them for a text classification task.",
+    "difficulty": "Medium",
+    "hints": [
+      "For TF-IDF weighted averaging, multiply each word's embedding by its TF-IDF weight",
+      "For SIF, use word frequency as weight: a/(a+freq), then remove the first principal component",
+      "Compare using cosine similarity and simple classification accuracy"
+    ],
+    "notebook_cells": [
+      {"type": "markdown", "source": "## Document Vectors\nCompare different methods for creating document-level representations."},
+      {"type": "code", "source": "import numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport re\n\nnp.random.seed(42)"},
+      {"type": "markdown", "source": "### 1. Build Simple Document Vectors\nCompare average vs weighted approaches."},
+      {"type": "code", "source": "# Create simple word embeddings (random for demo)\nvocab_words = ['king', 'queen', 'man', 'woman', 'throne', 'crown', 'dog', 'cat', 'pet', 'walk', 'run', 'play', 'code', 'program', 'computer', 'software']\nembedding_dim = 50\n# Cluster related words nearby\nemb = {}\nfor i, w in enumerate(vocab_words):\n    group = i // 4\n    emb[w] = np.random.randn(embedding_dim) * 0.3 + np.eye(embedding_dim)[group % embedding_dim] * 2\n\ndocs = [\n    'the king and queen sat on the throne with the crown',\n    'the man and woman walked their dog and cat',\n    'the computer program runs the software code',\n    'the queen wore the crown on the throne'\n]\n\ndef avg_doc_vec(doc, embeddings, dim=50):\n    words = re.findall(r'\\b\\w+\\b', doc.lower())\n    vecs = [embeddings[w] for w in words if w in embeddings]\n    return np.mean(vecs, axis=0) if vecs else np.zeros(dim)\n\n# Compute similarities\nvecs = [avg_doc_vec(d, emb) for d in docs]\nsim_matrix = np.zeros((4, 4))\nfor i in range(4):\n    for j in range(4):\n        sim_matrix[i,j] = np.dot(vecs[i], vecs[j]) / (np.linalg.norm(vecs[i]) * np.linalg.norm(vecs[j]))\n\nfig, ax = plt.subplots(figsize=(6, 5))\nim = ax.imshow(sim_matrix, cmap='RdBu_r', vmin=-1, vmax=1)\nlabels = ['Royalty', 'Pets', 'Tech', 'Royalty 2']\nax.set_xticks(range(4))\nax.set_xticklabels(labels, fontsize=10)\nax.set_yticks(range(4))\nax.set_yticklabels(labels, fontsize=10)\nfor i in range(4):\n    for j in range(4):\n        ax.text(j, i, f'{sim_matrix[i,j]:.2f}', ha='center', va='center', fontsize=10)\nplt.colorbar(im, shrink=0.8)\nax.set_title('Document Similarity (Averaged Embeddings)', fontsize=12)\nplt.tight_layout()\nplt.savefig('/tmp/doc_similarity.png', dpi=100)\nplt.show()"},
+      {"type": "markdown", "source": "### 2. Your Task\nWrite `weighted_doc_vector(doc, embeddings, word_weights)` for TF-IDF weighted averaging."},
+      {"type": "code", "source": "def weighted_doc_vector(doc, embeddings, word_weights=None, dim=50):\n    \"\"\"Compute weighted average document vector.\n    word_weights: dict mapping word -> weight (e.g., TF-IDF scores)\n    If None, uses uniform weights (simple average).\n    Returns: numpy array of shape (dim,)\n    \"\"\"\n    # Your code here\n    pass"},
+      {"type": "code", "source": "# Test with custom weights (simulating TF-IDF)\nweights = {'king': 2.0, 'queen': 2.0, 'throne': 3.0, 'crown': 3.0, 'the': 0.1, 'and': 0.1, 'on': 0.1}\nv_uniform = weighted_doc_vector(docs[0], emb)\nv_weighted = weighted_doc_vector(docs[0], emb, weights)\nprint(f'Uniform norm: {np.linalg.norm(v_uniform):.3f}')\nprint(f'Weighted norm: {np.linalg.norm(v_weighted):.3f}')\nprint(f'Vectors differ: {np.linalg.norm(v_uniform - v_weighted):.3f}')"}
+    ],
+    "test_cases": [
+      {
+        "call": "weighted_doc_vector('king queen', emb, None)",
+        "check": "result.shape == (50,) and np.linalg.norm(result) > 0",
+        "label": "Returns correct shape with uniform weights"
+      },
+      {
+        "call": "weighted_doc_vector('king queen', emb, {'king': 2.0, 'queen': 0.5})",
+        "check": "result.shape == (50,)",
+        "label": "Works with custom weights"
+      }
+    ],
+    "solution": "def weighted_doc_vector(doc, embeddings, word_weights=None, dim=50):\n    words = re.findall(r'\\b\\w+\\b', doc.lower())\n    vecs, weights_list = [], []\n    for w in words:\n        if w in embeddings:\n            vecs.append(embeddings[w])\n            weights_list.append(word_weights.get(w, 1.0) if word_weights else 1.0)\n    if not vecs:\n        return np.zeros(dim)\n    vecs = np.array(vecs)\n    weights_arr = np.array(weights_list)\n    return np.average(vecs, axis=0, weights=weights_arr)"
+  }
+}
