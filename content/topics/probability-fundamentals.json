@@ -74,6 +74,14 @@
     "description": "The Monty Hall Problem: there are 3 doors. Behind one is a car; behind the others, goats. You pick a door. The host opens another door showing a goat. Should you switch?\n\nWrite a function `monty_hall(n_simulations)` that returns a dict with the win rate for 'stay' and 'switch' strategies over n simulations.",
     "difficulty": "Easy",
     "starter_code": "import random\n\ndef monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }",
+    "notebook_cells": [
+      { "type": "markdown", "source": "## Setup\nImport the libraries you'll need for the simulation." },
+      { "type": "code", "source": "import random" },
+      { "type": "markdown", "source": "## Your Solution\nImplement the `monty_hall` function. For each simulation:\n1. Randomly place the car behind one of 3 doors\n2. Player picks a door\n3. Host opens a door with a goat (not the player's door, not the car door)\n4. Track wins for **stay** and **switch** strategies" },
+      { "type": "code", "source": "def monty_hall(n_simulations):\n    \"\"\"Simulate the Monty Hall problem.\n    Returns: {'stay': win_rate, 'switch': win_rate}\n    \"\"\"\n    stay_wins = 0\n    switch_wins = 0\n    \n    for _ in range(n_simulations):\n        # Your code here\n        pass\n    \n    return {\n        'stay': stay_wins / n_simulations,\n        'switch': switch_wins / n_simulations\n    }" },
+      { "type": "markdown", "source": "## Test It\nRun the simulation and see the results." },
+      { "type": "code", "source": "result = monty_hall(10000)\nprint(f\"Stay win rate:   {result['stay']:.3f}\")\nprint(f\"Switch win rate: {result['switch']:.3f}\")" }
+    ],
     "test_cases": [
       {
         "call": "monty_hall(100000)",

@@ -12,6 +12,7 @@ from db.database import (
     get_recent_submissions, get_section_progress
 )
 from executor.sandbox import run_code, run_tests
+from executor.kernel import kernel_manager
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -144,9 +145,24 @@ def api_update_progress(chapter_id):
 def api_run():
     data = request.json
     code = data.get('code', '')
-    result = run_code(code)
+    kernel_id = data.get('kernel_id')
+    if kernel_id:
+        kernel = kernel_manager.get_or_create(kernel_id)
+        result = kernel.execute(code)
+    else:
+        result = run_code(code)
     record_daily_activity(code_runs=1)
     return jsonify(result)
+
+@app.route('/api/kernel', methods=['POST'])
+def api_kernel_create():
+    kernel = kernel_manager.get_or_create()
+    return jsonify({'kernel_id': kernel.kernel_id})
+
+@app.route('/api/kernel/<kernel_id>/restart', methods=['POST'])
+def api_kernel_restart(kernel_id):
+    kernel_manager.restart(kernel_id)
+    return jsonify({'ok': True})
 
 @app.route('/api/submit/<chapter_id>', methods=['POST'])
 def api_submit(chapter_id):

@@ -69,6 +69,12 @@
     "description": "Given a list of discrete values, compute the PMF (probability of each unique value) and CDF (cumulative probability). Return them as sorted dictionaries.",
     "difficulty": "Easy",
     "starter_code": "def compute_pmf_cdf(data):\n    \"\"\"Compute PMF and CDF from a list of discrete values.\n    Returns: {'pmf': {value: probability}, 'cdf': {value: cumulative_prob}}\n    Both dicts should be sorted by value.\n    \"\"\"\n    pass",
+    "notebook_cells": [
+      { "type": "markdown", "source": "## Goal\nCompute the **PMF** (probability mass function) and **CDF** (cumulative distribution function) from raw data." },
+      { "type": "code", "source": "def compute_pmf_cdf(data):\n    \"\"\"Compute PMF and CDF from a list of discrete values.\n    Returns: {'pmf': {value: probability}, 'cdf': {value: cumulative_prob}}\n    Both dicts should be sorted by value.\n    \"\"\"\n    pass" },
+      { "type": "markdown", "source": "## Test It\nTry your function on sample dice rolls." },
+      { "type": "code", "source": "import random\nrolls = [random.randint(1, 6) for _ in range(1000)]\nresult = compute_pmf_cdf(rolls)\nprint('PMF:', {k: round(v, 3) for k, v in result['pmf'].items()})\nprint('CDF:', {k: round(v, 3) for k, v in result['cdf'].items()})" }
+    ],
     "test_cases": [
       {
         "call": "compute_pmf_cdf([1, 2, 2, 3, 3, 3])",

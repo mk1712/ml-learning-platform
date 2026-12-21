@@ -59,6 +59,12 @@
     "description": "Write a function that takes a list of (value, probability) tuples representing a discrete distribution and returns the expected value and variance.",
     "difficulty": "Easy",
     "starter_code": "def ev_variance(distribution):\n    \"\"\"Compute E[X] and Var(X) for a discrete distribution.\n    Args:\n        distribution: list of (value, probability) tuples\n    Returns: {'expected_value': float, 'variance': float}\n    \"\"\"\n    pass",
+    "notebook_cells": [
+      { "type": "markdown", "source": "## Expected Value & Variance\nImplement a function that computes **E[X]** and **Var(X)** from a discrete probability distribution." },
+      { "type": "code", "source": "def ev_variance(distribution):\n    \"\"\"Compute E[X] and Var(X) for a discrete distribution.\n    Args:\n        distribution: list of (value, probability) tuples\n    Returns: {'expected_value': float, 'variance': float}\n    \"\"\"\n    pass" },
+      { "type": "markdown", "source": "## Test It\nTry with a fair die distribution." },
+      { "type": "code", "source": "fair_die = [(i, 1/6) for i in range(1, 7)]\nresult = ev_variance(fair_die)\nprint(f\"E[X] = {result['expected_value']:.4f}\")\nprint(f\"Var(X) = {result['variance']:.4f}\")" }
+    ],
     "test_cases": [
       {
         "call": "ev_variance([(1, 1/6), (2, 1/6), (3, 1/6), (4, 1/6), (5, 1/6), (6, 1/6)])",

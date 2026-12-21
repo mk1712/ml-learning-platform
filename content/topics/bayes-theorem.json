@@ -58,6 +58,12 @@
     "description": "Implement a simple Bayesian spam classifier. Given prior probabilities and word likelihoods, compute the posterior probability that a message is spam.",
     "difficulty": "Medium",
     "starter_code": "def spam_probability(prior_spam, word_probs, message_words):\n    \"\"\"Compute P(spam|words) using Bayes' theorem.\n    Args:\n        prior_spam: P(spam) - float\n        word_probs: dict mapping word -> (P(word|spam), P(word|not_spam))\n        message_words: list of words in the message\n    Returns: P(spam|words) as a float\n    \"\"\"\n    pass",
+    "notebook_cells": [
+      { "type": "markdown", "source": "## Bayesian Spam Classifier\nUse **Bayes' theorem** to compute the posterior probability that a message is spam, given word likelihoods." },
+      { "type": "code", "source": "def spam_probability(prior_spam, word_probs, message_words):\n    \"\"\"Compute P(spam|words) using Bayes' theorem.\n    Args:\n        prior_spam: P(spam) - float\n        word_probs: dict mapping word -> (P(word|spam), P(word|not_spam))\n        message_words: list of words in the message\n    Returns: P(spam|words) as a float\n    \"\"\"\n    pass" },
+      { "type": "markdown", "source": "## Test It\nClassify a sample message with known word probabilities." },
+      { "type": "code", "source": "word_probs = {\n    'free':  (0.8, 0.1),\n    'money': (0.7, 0.05),\n    'hello': (0.3, 0.6),\n}\nresult = spam_probability(0.3, word_probs, ['free', 'money'])\nprint(f\"P(spam | 'free money') = {result:.4f}\")" }
+    ],
     "test_cases": [
       {
         "call": "spam_probability(0.3, {'free': (0.8, 0.1), 'money': (0.7, 0.05)}, ['free', 'money'])",

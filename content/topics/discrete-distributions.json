@@ -63,6 +63,13 @@
     "description": "Implement the Poisson PMF from scratch (no scipy). Given λ and k, return P(X=k). Also implement a function that returns the probability of seeing at most k events.",
     "difficulty": "Easy",
     "starter_code": "import math\n\ndef poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass",
+    "notebook_cells": [
+      { "type": "markdown", "source": "## Poisson Distribution\nImplement the **Poisson PMF** and **CDF** from scratch (no scipy)." },
+      { "type": "code", "source": "import math" },
+      { "type": "code", "source": "def poisson_pmf(lam, k):\n    \"\"\"P(X = k) for Poisson(lambda).\"\"\"\n    pass\n\ndef poisson_cdf(lam, k):\n    \"\"\"P(X <= k) for Poisson(lambda).\"\"\"\n    pass" },
+      { "type": "markdown", "source": "## Test It\nCheck probabilities for a server receiving 3 requests/minute on average." },
+      { "type": "code", "source": "lam = 3\nfor k in range(8):\n    print(f\"P(X={k}) = {poisson_pmf(lam, k):.4f}   P(X<={k}) = {poisson_cdf(lam, k):.4f}\")" }
+    ],
     "test_cases": [
       {
         "call": "poisson_pmf(3, 3)",

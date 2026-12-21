@@ -51,6 +51,14 @@ function switchTab(tabName) {
         btn.classList.add('bg-surface2', 'text-cream', 'shadow-sm');
         btn.classList.remove('text-dim');
     }
+    // Refresh CodeMirror editors when their tab becomes visible
+    if (target) {
+        setTimeout(() => {
+            target.querySelectorAll('.CodeMirror').forEach(el => {
+                if (el.CodeMirror) el.CodeMirror.refresh();
+            });
+        }, 50);
+    }
 }
 
 document.querySelectorAll('.chapter-tab').forEach(btn => {
